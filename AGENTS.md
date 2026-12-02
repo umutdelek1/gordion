@@ -33,3 +33,25 @@ It is rate-limited to 60 requests per minute. It never executes anything; deploy
 11. Before declaring the project ready, run `node scripts/check-submission.mjs` and fix everything it reports.
 
 A filled-in example of the README is in `docs/EXAMPLE_README.md`, and of the manifest in `docs/example.hackathon.json`.
+
+---
+
+## Project notes: Gordion
+
+Gordion settles debtor-accepted supply-chain invoices against each other with the least cash; where a debt chain
+cannot close without money, the **Pim vault** (ERC-4626) lends just enough, backed by the borrower's accepted
+receivables, and the borrower's later payouts repay it first. One `settle` call applies every leg or reverts.
+
+- Plan, decisions, sources, jury Q&A: `docs/DECISIONS.md` (Turkish). Contract invariants and the attack → test
+  matrix: `docs/SPEC.md`. Read both before planning work.
+- Layout: `contracts/` (Foundry), `packages/solver/` (TypeScript solver, written at the event), `app/` (frontend).
+- Hard rules: `settle` legs strictly ascending by invoice id, debtor/seller read from storage; per member
+  payIn = max(−net, 0) ≤ budget + creditLine, draw = max(0, −net − budget), payout = budget + net + draw; claims pay
+  only the fixed payout address; one directed Foundry test per attack row; error names as in `docs/SPEC.md`.
+- Settlement token is a parameter (6-decimal ERC-20). Turkey today = netting-only mode; never claim crypto payments
+  are legal in Turkey. Synthetic figures are labelled "simulation"; market figures carry a source link.
+- Avoid in UI/README (EN and TR): first/ilk, private/gizli, anonymous/anonim, provably optimal, legally final,
+  revolutionary/devrim, seamless/kusursuz, magic/sihir.
+- Cloud sandbox only: forge cannot download solc there; use a static solc from GitHub releases with
+  `FOUNDRY_SOLC=/path/to/solc-0.8.28 FOUNDRY_OFFLINE=true`. The Fuji RPC is not reachable from the sandbox;
+  deploys run from the team's machine with the key in `.env`.

@@ -29,3 +29,6 @@ artifacts/
 !.vscode/extensions.json
 !.vscode/mcp.json
 *.log
+
+# Local anvil runs of the deploy script
+contracts/deployments/31337.json

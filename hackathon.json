@@ -2,15 +2,23 @@
   "$schema": "https://avax-defi-hackathon.vercel.app/template/hackathon.schema.json",
   "event": "defi-hackathon-2026-12",
   "project": {
-    "name": "TODO",
-    "oneLiner": "TODO: one sentence, what it does and for whom",
-    "tracks": ["TODO: trading | lending | payments | infra | rwa | tokenization"]
+    "name": "Gordion",
+    "oneLiner": "Multilateral invoice netting for supply-chain firms on Avalanche: closes the most debt with the least cash in one transaction, with cycle-locked Pim credit.",
+    "tracks": [
+      "payments",
+      "lending",
+      "rwa"
+    ]
   },
   "team": [
-    { "name": "TODO", "github": "TODO", "role": "TODO" }
+    {
+      "name": "TODO",
+      "github": "TODO",
+      "role": "TODO"
+    }
   ],
   "links": {
-    "repository": "TODO: https://github.com/you/your-fork",
+    "repository": "https://github.com/umutdelek1/gordion-avalanche",
     "demoVideo": "TODO: public link, 2.5 minutes at most",
     "liveDemo": "TODO: deployed frontend URL (Vercel or similar)",
     "pitchDeck": ""
@@ -29,8 +37,12 @@
     }
   ],
   "demoTransactions": [
-    { "what": "TODO: the user action this transaction shows", "chainId": 43113, "txHash": "" }
+    {
+      "what": "TODO: the user action this transaction shows",
+      "chainId": 43113,
+      "txHash": ""
+    }
   ],
   "mocked": [],
-  "aiTools": "TODO: which AI tools you used and what for, or None"
+  "aiTools": "Claude (Anthropic): research, product decisions, contracts and tests, solver, docs; the team reviews and decides."
 }

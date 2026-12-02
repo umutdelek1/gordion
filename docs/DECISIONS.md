@@ -3,38 +3,48 @@
 Bu dosya ekibin ortak hafızası. Hackathon boyunca alınan kararlar burada güncellenir.
 Son güncelleme: 2 Aralık 2026, akşam.
 
-## 1. Hackathon (Avalanche DeFi Hackathon, Team1 Türkiye)
+## 1. Hackathon (DeFi Hackathon · 4Vision × Team1 Türkiye)
+
+Kurallar: [HACKATHON.md](https://hackathon.4visiontalks.com/HACKATHON.md) · Kaynaklar: https://hackathon.4visiontalks.com
 
 | | |
 |---|---|
-| Kickoff | Çarşamba 2 Aralık, online |
-| Geliştirme | 3–4 Aralık, online; destek Telegram'da |
-| Final | Cumartesi 5 Aralık, Arkhaus, 11.00–18.30 |
-| **Son teslim** | **Cumartesi 16.30** (sonraki değişiklikler değerlendirmeye girmez) |
-| Jüri | 16.30–18.30 demo + soru-cevap + tanışma; 18.30 kazananlar sahnede |
-| Cuma sabahı | Pre-hackathon formu (takım, fikir, track, mentor ihtiyacı; eşleştirme buna göre) |
+| Kickoff | Çarşamba 2 Aralık, 19.00 İstanbul (16.00 UTC) |
+| Geliştirme | Online; destek Telegram'da; takım sayfası 4Vision'da (link mail ile) |
+| **Feature freeze** | **Cuma 4 Aralık akşamı** |
+| Cumartesi 5 Aralık | Arkhaus İstanbul (Terrace Fulya Center 2, Kat 18, Teşvikiye): 11.00 açılış · 11.45 geliştirme/mentor |
+| **Son teslim** | **Cumartesi 16.30** (takım sayfasından: repo, video, canlı demo) |
+| Jüri | 16.30–18.00; takım başına **≤ 2,5 dk video + 2 dk soru**; 18.00 kazananlar kesin, akşam 4Vision Live sahnesi |
 
-**Dashboard'a yüklenecekler:** açıklama (problem, çözüm, hedef kullanıcı) · açık GitHub reposu + kurulum adımlı README ·
-en fazla **2,5 dakikalık** video (çalışan ürün) · varsa jürinin deneyebileceği canlı demo linki · contract adresleri ve
-explorer linkleri.
+**Kesin kurallar:**
+- **Kickoff öncesi kod ve var olan projeler kabul edilmiyor.** En eski proje commit'i ve bütün deploy'lar kickoff
+  sonrası olmalı (kontrol ediliyor). Daha önceki bir **fikir** serbest; sıfırdan yazılır.
+- Repo **şablonun fork'u** olmalı (Fork butonu, "Use this template" değil); adı değiştirilebilir. Bizim fork:
+  `umutdelek1/gordion-avalanche`. **Geçmiş yeniden yazılmaz** (force-push yok).
+- README şablonun bölüm yapısında kalır; `hackathon.json` eksiksiz; `node scripts/check-submission.mjs` geçmeli.
+- **Canlı demo şart:** Vercel gibi bir yerde yayında, kontratlarla gerçekten çalışan frontend. Localhost/tünel olmaz.
+- Mock sadece canlı çalışamayan özellik için; README bölüm 13'te ve arayüzde belirtilir.
+- AI serbest; README bölüm 4'te hangi araç neyin için kullanıldı yazılır (`hackathon.json` → `aiTools`).
+- Fuji yeterli; kontratlar deploy edilmiş ve explorer'da **doğrulanmış** olmalı. Repo sonuçlara kadar public.
+- Teslimde hata olursa tekrar gönderilmez; kapanıştan önce Telegram grubuna yazılır.
 
-**Video notu (organizatörden):** İdeali önce pitch deck üzerinden sunum, ardından proje demosu. Şart değil; doğrudan
-landing page ya da ürün üzerinden de çekilebilir. Problem, iş modeli ve teknik altyapı en iyi nasıl anlatılıyorsa öyle.
-Sunum için **pptx/pdf template gönderilecek** — geldiğinde deck'i ona aktarıyoruz.
+**Puanlama (100 + 5):** Technical Execution & Security %25 · Market Need & Problem %20 · Avalanche Integration %20 ·
+Business Plan %10 · UI/UX %10 · Pitch %10 · Innovation %5. Eşitlikte önce Technical, sonra Market.
+**L1 bonusu +5**, üç koşulun hepsiyle: demoda L1'de gerçek işlem · L1 RPC/explorer'dan doğrulanabilir · neden C-Chain
+değil de kendi L1'imiz, açıklaması.
 
-**Jüri kriterleri:** Technical Execution · Market Need & Problem · Avalanche Integration · Business Plan · UI/UX &
-Branding · Pitching & Presentation · Innovation & Originality · L1 Deployment. Jüri ekibe de bakıyor: "hackathondan
-sonra sürdürecek misiniz?"
+**Jüri soruları (HACKATHON.md):** mock ile gerçek kısımlar · güvenlik riskleri · kullanıcılar · neden Avalanche ·
+L1 gerekçesi · gelir · önceki çalışma · etkinlik sonrası plan ve 3 aylık hedefler.
 
-**DeFi ile anlamlı bağ:** değer onchain hareket etmeli · DeFi ürünün kalbinde olmalı · problem ve kullanıcı gerçek olmalı.
-Track'ler yol gösterici, puanı etkilemiyor. Bizim alanımız: Payments & Stablecoins (+ Lending/RWA, Pim Kasası ile).
+**Video notu (organizatörden):** İdeali önce pitch deck, ardından demo; doğrudan landing page/ürün üzerinden de olur.
+Problem, iş modeli ve teknik altyapı en iyi nasıl anlatılıyorsa. Sunum template'i (pptx/pdf) gönderilecek.
 
-**Ödüller:** 1.000 $ / 600 $ / 400 $ + her biri 10.000 $ DT Cloud kredisi + Boundless kredisi; ScaleX Build Forward
-(yatırım ekibiyle seans, ilk müşteri yolunda takip). Sonrası: Team1 Mini Grant (10K $'a kadar), Accelerator (30K $'a
-kadar), Seed Sprint.
+**Teknik:** Fuji, chain id 43113, RPC `https://api.avax-test.network/ext/bc/C/rpc`, explorer `testnet.snowtrace.io`.
+Faucet: https://build.avax.network/console/primary-network/faucet. Avalanche MCP şablonda hazır. Fuji'de Uniswap
+v2/v3/v4 test havuzları var: https://hackathon.4visiontalks.com/test
 
-**Teknik:** Fuji C-Chain, chain id 43113, RPC `https://api.avax-test.network/ext/bc/C/rpc`, explorer
-`testnet.snowtrace.io`. Test AVAX: Builder Console faucet. Foundry/Hardhat, viem/wagmi, Core/MetaMask, OpenZeppelin.
+**Ödüller:** 1.000 $ / 600 $ / 400 $ + her biri 10.000 $ DT Cloud kredisi + Boundless kredisi; ScaleX Build Forward.
+Sonrası: Team1 Mini Grant (10K $'a kadar), Accelerator (30K $'a kadar), Seed Sprint.
 
 ## 2. İsim ve hikâye
 
@@ -98,12 +108,13 @@ konsorsiyum L1 kurulum + lisans. İlk müşteri: tek bir büyük alıcının ted
 | Pim kredisi batarsa? | Limit kabul edilmiş alacaklarla sınırlı, vadesi bir round, geri ödeme otomatik; ilk LP tedarikçilerini tanıyan anchor. |
 | Operatör kötü niyetli olursa? | Parayı hareket ettiremez, faturayı değiştiremez; sahte firmaya karşı borçlu onayı + itiraz süresi + zincirde sözleşme. |
 | Solver en iyisini mi buluyor? | Deterministik; zincir geçerliliği kontrol eder; audit sayfası solver'ı tarayıcıda yeniden çalıştırır. |
+| Daha önce başladınız mı? | Kod ve deploy'ların hepsi kickoff sonrası (commit geçmişi ve deploy tx'leri). Fikir daha önceki bir prototipten; kod sıfırdan. |
 | Cycles'tan farkınız? | E-fatura tabanlı borçlu onayı · döngüye kilitli Pim kredisi · konsorsiyum L1 · Türkiye çek/vade pazarı. |
 
 ## 6. Kapsam
 
 - **Mutlaka:** Solidity kontrat (Düğüm + basit Pim Kasası) · Foundry saldırı testleri · Fuji deploy + Snowtrace
-  doğrulama · solver (✅ taşındı, testler geçiyor) · arayüz (Gordion markası, Türk tekstil zinciri demo
+  doğrulama · solver (etkinlikte sıfırdan yazılıyor) · arayüz (sıfırdan; Gordion markası, Türk tekstil zinciri demo
   verisi, Pim ekranı) · cüzdansız sandbox (relayer yerine yeni cüzdanlara test AVAX "damlatma") · audit sayfası.
 - **Vakit kalırsa:** Gordion L1 testnet + köprü · UBL-TR parser · ödeme sicili ekranı.
 - **Yol haritası (demoya girmez):** yapay zekâ asistanı · tokenize alacak pazarı · kasadaki boş paranın Aave'de
@@ -120,20 +131,22 @@ konsorsiyum L1 kurulum + lisans. İlk müşteri: tek bir büyük alıcının ted
 | 1:35–1:50 | Karşılıksız çek denemesi → `BudgetDeficit` |
 | 1:50–2:30 | Audit ekranı, iş modeli, Cycles karşılaştırması, "Avalanche'ın netleştirme katmanı" |
 
-Video **cuma gecesi** çekilir; yerel zincirde yedek kayıt da hazırlanır.
+Video **cuma** çekilir (feature freeze öncesi); yedek kayıt da hazırlanır.
 
 ## 8. Takvim
 
 | Zaman | İş |
 |---|---|
-| Çarşamba gece / Perşembe | Kontrat, testler, Fuji deploy |
-| Perşembe–Cuma | Zincir katmanı (viem), arayüz, Pim Kasası, demo verisi |
-| Cuma akşamı | Uçtan uca test, video çekimi |
-| Cumartesi sabahı | Düzeltme ve teslim; 16.30 öncesi tampon |
+| Çarşamba gece | ✅ Kontratlar + 27 test · solver (sıfırdan) · deploy script'i |
+| Perşembe | Fuji deploy + doğrulama · frontend (sıfırdan) · Vercel |
+| Cuma | Uçtan uca demo, README/`hackathon.json`, video; **akşam feature freeze** |
+| Cumartesi | Sadece sunum hazırlığı, `check-submission` ve teslim (16.30) |
 
 ## 9. Açık işler
 
-- [ ] Claude ayarlarından paket kurulum izni (Foundry/npm) — derleme ve test için şart.
+- [x] Paket kurulum izni (Foundry/npm).
+- [ ] Eski `umutdelek1/gordion` reposunun durumu (silinsin mi?).
+- [ ] `hackathon.json` → `team` (1–3 kişi: ad, GitHub, rol).
 - [ ] Ekip rolleri (kim Solidity, kim frontend, kim pitch).
 - [ ] 3–5 kullanıcı görüşmesi (üretici/tedarikçi + mali müşavir); bir alıntı veya niyet mektubu.
 - [ ] Cuma sabahı pre-hackathon formu.

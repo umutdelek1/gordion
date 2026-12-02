@@ -28,19 +28,40 @@
   "l1": null,
   "deployments": [
     {
-      "name": "TODO: contract name",
-      "role": "TODO: what it does in the product",
+      "name": "Gordion",
+      "role": "Clusters, members, invoices, rounds; atomic settle with Pim draws; claims that repay Pim loans first",
       "chainId": 43113,
-      "address": "0x0000000000000000000000000000000000000000",
-      "deployTx": "",
-      "verified": false
+      "address": "0x19B74a906cf7aB7f670F9B7764645d970c47Fd74",
+      "deployTx": "0x77753b7639394788bbaa45dfb35531aa40b4c22d7cee50b7724714056b35b9d7",
+      "verified": true
+    },
+    {
+      "name": "PimVault",
+      "role": "ERC-4626 vault of the settlement token; lends to Gordion inside settle; withdrawals limited to idle assets",
+      "chainId": 43113,
+      "address": "0x720CD106f729E2499fcceE542249F892cB2F9E47",
+      "deployTx": "0xc3b0d17f70196deccabc5ab9f0ad41ac1c86aa7d5ce3a120899a8ebfa6d927ec",
+      "verified": true
+    },
+    {
+      "name": "GordionTestToken",
+      "role": "tEUR: 6-decimal test settlement token for the Fuji sandbox",
+      "chainId": 43113,
+      "address": "0xC3040e2909b2f3C64C019281018C4B08c5938a5B",
+      "deployTx": "0x4e8577e96a30ad3254d3400e63a5748565fb99c3180be670595a73f2c7032ddd",
+      "verified": true
     }
   ],
   "demoTransactions": [
     {
-      "what": "TODO: the user action this transaction shows",
+      "what": "Pim vault wired to Gordion as its only borrower",
       "chainId": 43113,
-      "txHash": ""
+      "txHash": "0x72207a6eea1132a7ef12992a5fbc6458e65c4d038c9848cf75485663bf6f8d65"
+    },
+    {
+      "what": "Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault (ERC-4626 shares minted)",
+      "chainId": 43113,
+      "txHash": "0xb94fa70151063c05b54237922ccf532308ece8342dba4a0a0f704458bcf5f385"
     }
   ],
   "mocked": [],

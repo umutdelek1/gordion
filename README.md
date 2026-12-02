@@ -23,7 +23,7 @@
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | TODO: Yes / No. If yes, fill in section 3.3 |
 | **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver; frontend in progress |
-| **Team** | TODO: names, linked to the [Team](#14-team) section |
+| **Team** | [Umut Delek](#14-team) (solo) |
 | **Status** | In progress: contracts and tests done; solver, Fuji deployment and frontend in progress |
 
 ## 2. Event partner technologies
@@ -249,7 +249,7 @@ TODO: a short tree of the important folders and files, e.g.
 
 | Name | Role in this project | GitHub | Contact (X / LinkedIn) |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| Umut Delek | Founder: product, engineering, pitch | [@umutdelek1](https://github.com/umutdelek1) | [X](https://x.com/1umutdelek) · [LinkedIn](https://www.linkedin.com/in/umut-delek-09a391441) |
 
 **After the hackathon:** TODO: will you keep building, and how much time can the team give it?
 

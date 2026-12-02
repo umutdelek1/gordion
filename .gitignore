@@ -32,3 +32,6 @@ artifacts/
 
 # Local anvil runs of the deploy script
 contracts/deployments/31337.json
+
+# TypeScript incremental build info
+*.tsbuildinfo

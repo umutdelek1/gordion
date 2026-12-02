@@ -1,0 +1,582 @@
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+  Gordion palette: natural kilim dyes. Indigo vat for the ground, undyed wool for text, weld yellow for Pim
+  liquidity (the pin), madder red only for on-chain rejections, a woad-and-weld green for closed debt.
+*/
+:root {
+  --indigo-950: #0e1530;
+  --indigo-900: #141d3d;
+  --indigo-800: #1c2952;
+  --indigo-700: #283a6d;
+  --indigo-600: #3a4f8c;
+  --wool: #efe8d9;
+  --wool-soft: #c9c2b2;
+  --wool-faint: #8f8a80;
+  --weld: #e8ab2e;
+  --weld-soft: #f3cd7a;
+  --madder: #e06a55;
+  --madder-deep: #b23a2e;
+  --sage: #93bb8c;
+
+  --font: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --measure: 66ch;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius-control: 6px;
+  --radius-panel: 3px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--indigo-900);
+  color: var(--wool);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--weld-soft);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--weld);
+}
+
+:focus-visible {
+  outline: 2px solid var(--weld);
+  outline-offset: 3px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ------------------------------------------------------------------ type scale (1.25) */
+
+.display {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+h2 {
+  font-stretch: 118%;
+  font-weight: 750;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6em;
+}
+
+h3 {
+  font-stretch: 110%;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0 0 0.35em;
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: var(--measure);
+}
+
+.lede {
+  font-size: 1.18rem;
+  color: var(--wool-soft);
+  max-width: 58ch;
+}
+
+.small {
+  font-size: 0.85rem;
+  color: var(--wool-faint);
+}
+
+/* ------------------------------------------------------------------ chrome */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.1rem var(--gutter);
+  border-bottom: 1px solid var(--indigo-700);
+}
+
+.wordmark {
+  font-stretch: 125%;
+  font-weight: 850;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+  color: var(--wool);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.wordmark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.4rem;
+  flex: 1;
+}
+
+.site-nav a {
+  color: var(--wool-soft);
+  text-decoration: none;
+  font-weight: 550;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--wool);
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--indigo-600);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.lang-switch button {
+  background: transparent;
+  color: var(--wool-soft);
+  border: 0;
+  padding: 0.3rem 0.65rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--wool);
+  color: var(--indigo-900);
+}
+
+.site-footer {
+  border-top: 1px solid var(--indigo-700);
+  padding: 2.5rem var(--gutter) 3rem;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  color: var(--wool-soft);
+  font-size: 0.9rem;
+}
+
+.site-footer dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.site-footer dt {
+  color: var(--wool-faint);
+}
+
+.site-footer dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.25rem;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  font-stretch: 110%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--weld);
+  color: var(--indigo-950);
+}
+
+.button-primary:hover {
+  background: var(--weld-soft);
+  color: var(--indigo-950);
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--wool);
+  border-color: var(--indigo-600);
+}
+
+.button-quiet:hover {
+  border-color: var(--wool-soft);
+  color: var(--wool);
+}
+
+.button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--weld-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ landing */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(2rem, 6vw, 5rem) var(--gutter) clamp(2rem, 5vw, 4rem);
+}
+
+.hero .lede {
+  margin-top: 1.6rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.section {
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter);
+  border-top: 1px solid var(--indigo-700);
+}
+
+.section-intro {
+  max-width: 60ch;
+  margin-bottom: 2rem;
+}
+
+/* Facts: a ledger, one row per figure, each with its source. */
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ledger td {
+  padding: 1.1rem 1.25rem 1.1rem 0;
+  border-bottom: 1px solid var(--indigo-700);
+  vertical-align: baseline;
+}
+
+.ledger tr:first-child td {
+  border-top: 1px solid var(--indigo-700);
+}
+
+.ledger .figure {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  white-space: nowrap;
+  color: var(--wool);
+  width: 1%;
+}
+
+.ledger .source {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+/* Steps: a real sequence, so it is numbered. */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+.steps li {
+  counter-increment: step;
+  padding: 0 1.5rem 0 0;
+  border-left: 1px solid var(--indigo-600);
+  padding-left: 1.1rem;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--weld);
+  margin-bottom: 0.7rem;
+}
+
+.steps p {
+  color: var(--wool-soft);
+  font-size: 0.95rem;
+}
+
+/* The demo result: the chain in three lines. */
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 2rem 4rem;
+  align-items: start;
+}
+
+.result-lines {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+
+.result-lines div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--indigo-700);
+}
+
+.result-lines dt {
+  color: var(--wool-soft);
+}
+
+.result-lines dd {
+  margin: 0;
+  font-weight: 750;
+  font-stretch: 112%;
+  text-align: right;
+}
+
+.result-lines .closed {
+  color: var(--sage);
+}
+
+.result-lines .pim {
+  color: var(--weld);
+}
+
+.note {
+  border-left: 3px solid var(--weld);
+  padding: 0.2rem 0 0.2rem 1rem;
+  color: var(--wool-soft);
+  font-size: 0.95rem;
+}
+
+/* ------------------------------------------------------------------ the loom */
+
+.loom {
+  margin: 0;
+}
+
+.loom svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.loom figcaption button {
+  white-space: nowrap;
+}
+
+.loom figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--wool-faint);
+  margin-top: 0.4rem;
+}
+
+.thread {
+  fill: none;
+  stroke: var(--wool);
+  stroke-width: var(--w);
+  stroke-linecap: round;
+  opacity: 0.88;
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.thread-round1 {
+  animation:
+    draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i) * 70ms) forwards,
+    loosen 1.1s ease-in-out 2.4s forwards;
+}
+
+.thread-round2 {
+  animation:
+    draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i) * 70ms) forwards,
+    loosen 1.1s ease-in-out 4.3s forwards;
+}
+
+.thread-open {
+  animation:
+    draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i) * 70ms) forwards,
+    thin 1.1s ease-in-out 4.3s forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes loosen {
+  to {
+    stroke-dashoffset: 0;
+    stroke: var(--sage);
+    opacity: 0.55;
+    stroke-width: 1.6px;
+    d: var(--slack);
+  }
+}
+
+@keyframes thin {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.7;
+  }
+}
+
+.pin rect,
+.pin circle {
+  fill: var(--weld);
+}
+
+.pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pull 1s cubic-bezier(0.6, 0, 0.3, 1) 3.6s forwards;
+}
+
+@keyframes pull {
+  60% {
+    transform: translateY(-90px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-120px) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.firm circle {
+  fill: var(--indigo-900);
+  stroke: var(--wool);
+  stroke-width: 2.5;
+}
+
+.firm-name {
+  fill: var(--wool);
+  font-weight: 700;
+  font-stretch: 110%;
+  font-size: 17px;
+}
+
+.firm-role {
+  fill: var(--wool-faint);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread,
+  .thread-round1,
+  .thread-round2,
+  .thread-open,
+  .pin {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .thread-round1,
+  .thread-round2 {
+    stroke: var(--sage);
+    opacity: 0.38;
+    stroke-width: 1.5px;
+  }
+  .pin {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ responsive */
+
+@media (max-width: 900px) {
+  .hero,
+  .result {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 0;
+  }
+  .site-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    flex-wrap: wrap;
+    gap: 0.8rem 1.2rem;
+  }
+  .site-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .ledger .source {
+    display: block;
+    text-align: left;
+  }
+  .ledger td {
+    display: block;
+    padding: 0.4rem 0;
+    border: 0;
+  }
+  .ledger tr {
+    display: block;
+    border-bottom: 1px solid var(--indigo-700);
+    padding: 0.8rem 0;
+  }
+}

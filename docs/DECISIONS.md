@@ -20,7 +20,7 @@ Kurallar: [HACKATHON.md](https://hackathon.4visiontalks.com/HACKATHON.md) · Kay
 - **Kickoff öncesi kod ve var olan projeler kabul edilmiyor.** En eski proje commit'i ve bütün deploy'lar kickoff
   sonrası olmalı (kontrol ediliyor). Daha önceki bir **fikir** serbest; sıfırdan yazılır.
 - Repo **şablonun fork'u** olmalı (Fork butonu, "Use this template" değil); adı değiştirilebilir. Bizim fork:
-  `umutdelek1/gordion-avalanche`. **Geçmiş yeniden yazılmaz** (force-push yok).
+  `umutdelek1/gordion`. **Geçmiş yeniden yazılmaz** (force-push yok).
 - README şablonun bölüm yapısında kalır; `hackathon.json` eksiksiz; `node scripts/check-submission.mjs` geçmeli.
 - **Canlı demo şart:** Vercel gibi bir yerde yayında, kontratlarla gerçekten çalışan frontend. Localhost/tünel olmaz.
 - Mock sadece canlı çalışamayan özellik için; README bölüm 13'te ve arayüzde belirtilir.

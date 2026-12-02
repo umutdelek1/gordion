@@ -315,7 +315,7 @@ main > section {
 /* ------------------------------------------------------------------ hero */
 
 .hero {
-  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-top: clamp(2.5rem, 5vw, 3.75rem);
 }
 
 .hero-top {
@@ -339,10 +339,19 @@ main > section {
 
 /* ------------------------------------------------------------------ frieze */
 
+.mosaic-border {
+  display: block;
+}
+
 .frieze {
   background: var(--slab);
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+}
+
+.frieze-caption {
+  font-size: 0.86rem;
+  color: var(--basalt-soft);
+  padding: 0.25rem 0 1rem;
+  min-height: 2.6em;
 }
 
 .frieze-figure {
@@ -359,10 +368,27 @@ main > section {
   display: none;
 }
 
+.frieze .slab {
+  cursor: default;
+  outline: none;
+}
+
 .frieze .slab rect {
   fill: var(--stone);
   stroke: var(--basalt);
   stroke-width: 1.5;
+  transition: stroke-width 120ms;
+}
+
+.frieze .slab .slab-inset {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.frieze .slab.on rect:first-child,
+.frieze .slab:focus-visible rect:first-child {
+  stroke-width: 3;
 }
 
 .frieze .slab-name {
@@ -400,6 +426,33 @@ main > section {
 
 .frieze .band polygon {
   fill: var(--brick);
+}
+
+.frieze .band > path,
+.frieze .band > polygon,
+.frieze .band-label {
+  transition:
+    stroke-width 900ms var(--ease-fold),
+    opacity 150ms linear;
+}
+
+.frieze .band.dim > path,
+.frieze .band.dim > polygon,
+.frieze .band.dim .band-label {
+  opacity: 0.14;
+}
+
+.frieze .band-label rect {
+  fill: var(--slab);
+  stroke: var(--brick);
+  stroke-width: 1;
+}
+
+.frieze .band-label text {
+  fill: var(--basalt);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .frieze .band.gone {
@@ -480,7 +533,7 @@ main > section {
   display: block;
   font-variation-settings: "SHRP" 100;
   font-weight: 700;
-  font-size: 1.6rem;
+  font-size: 1.9rem;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -516,17 +569,17 @@ main > section {
 
 .facts li {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr);
   gap: 1rem 3rem;
-  align-items: baseline;
-  padding: 1.5rem 0;
+  align-items: start;
+  padding: 2rem 0;
   border-bottom: 1px solid var(--rule);
 }
 
 .facts .figure {
   font-variation-settings: "SHRP" 100;
   font-weight: 700;
-  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  font-size: clamp(1.9rem, 2.9vw, 2.35rem);
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--brick);
@@ -536,10 +589,96 @@ main > section {
   margin: 0;
 }
 
+.facts .figure {
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
 .facts .source {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--basalt-soft);
-  text-align: right;
+}
+
+/* ------------------------------------------------------------------ charts */
+
+.chart {
+  margin: 0;
+}
+
+.chart figcaption {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--basalt);
+  margin-bottom: 0.35rem;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart-axis line {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+}
+
+.chart-axis text,
+.chart-note {
+  fill: var(--basalt-soft);
+  font-size: 10.5px;
+}
+
+.chart-label {
+  fill: var(--basalt);
+  font-size: 11.5px;
+}
+
+.chart-value {
+  fill: var(--basalt);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.chart-value.pim {
+  fill: var(--bronze-ink);
+}
+
+.chart-bar {
+  fill: var(--brick);
+}
+
+.chart-bar.pim {
+  fill: var(--bronze);
+}
+
+.chart-track {
+  fill: var(--rule-soft);
+}
+
+.chart-limit {
+  stroke: var(--basalt);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.chart-pim {
+  margin: 0 0 2rem;
+  padding: 1.25rem 1.5rem 1.1rem;
+  background: var(--slab);
+  border: 1px solid var(--rule);
+}
+
+.chart-pim svg {
+  max-width: 520px;
+}
+
+.chart-foot {
+  margin: 0.4rem 0 0;
+  font-size: 0.86rem;
+  color: var(--basalt-soft);
 }
 
 /* ------------------------------------------------------------------ steps */
@@ -555,8 +694,16 @@ main > section {
 }
 
 .steps li {
+  position: relative;
   counter-increment: step;
-  padding: 1.5rem 1.5rem 0 0;
+  padding: 1.75rem 1.5rem 0 0;
+}
+
+.step-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1.25rem;
 }
 
 .steps li + li {
@@ -566,13 +713,14 @@ main > section {
 
 .steps li::before {
   content: counter(step);
-  display: block;
+  position: absolute;
+  top: 1.6rem;
+  right: 1.5rem;
   font-variation-settings: "SHRP" 100;
   font-weight: 700;
-  font-size: 2.4rem;
+  font-size: 2.2rem;
   line-height: 1;
-  margin-bottom: 1rem;
-  color: var(--basalt);
+  color: var(--rule);
 }
 
 .steps li:last-child::before {
@@ -597,6 +745,12 @@ main > section {
   margin: 0;
   padding: 1.75rem 0 0;
   border-top: 2px solid var(--bronze);
+}
+
+.legend .step-icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 1.25rem;
 }
 
 .legend blockquote {
@@ -643,6 +797,47 @@ main > section {
 }
 
 /* ------------------------------------------------------------------ closing band */
+
+main > section.closing-band {
+  background: var(--basalt);
+  color: var(--slab);
+  border-bottom: 0;
+}
+
+.closing-band .lede {
+  color: #c9ced8;
+  font-size: 1.3rem;
+  max-width: 52ch;
+}
+
+.button-light {
+  background: var(--slab);
+  color: var(--basalt);
+  border-color: var(--slab);
+}
+
+.button-light:hover {
+  background: #ffffff;
+}
+
+.closing-band :focus-visible {
+  outline-color: var(--slab);
+}
+
+.footer-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-variation-settings: "SHRP" 100;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--basalt);
+}
+
+.footer-mark svg {
+  width: 28px;
+  height: 28px;
+}
 
 .closing {
   display: grid;
@@ -716,11 +911,7 @@ main > section {
 
   .facts li {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.6rem;
-  }
-
-  .facts .source {
-    text-align: left;
+    gap: 1rem;
   }
 
   .steps {

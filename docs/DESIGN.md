@@ -82,6 +82,15 @@ The frieze is an arc diagram drawn with right angles, so nested debts form a mea
 order (yarn on the left, retail on the right). A band runs from the debtor to the seller; its width follows the
 amount; a small triangle marks the seller's end. On phones the same diagram turns vertical.
 
+## Mosaic, charts and pictograms
+
+- **Mosaic border:** a row of triangles in brick, basalt and white between two basalt bands, after the Megaron 2
+  floor. It frames a course (the hero frieze, the dark closing band); it is never a background behind text.
+- **Charts:** small, one hue each (brick for debt and its cost, bronze for Pim), values in text inks, a tooltip on every
+  mark. Each fact in the problem section has one; the Pim section shows Marmara's credit line.
+- **Pictograms:** drawn in the frieze's language (right angles, miter joins), one per step of a round.
+- **Hover:** pointing at a firm (or tabbing to it) brings its bands forward and states what it owes and is owed.
+
 ## Motion
 
 One orchestrated moment, on the frieze only, once per load and on "Replay":

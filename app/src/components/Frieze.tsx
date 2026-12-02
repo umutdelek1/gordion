@@ -5,6 +5,7 @@ import { FIRMS, INVOICES } from "@/lib/demo";
 import { STORY } from "@/lib/story";
 import { EUR, formatEur } from "@/lib/chain";
 import { useLang, useT } from "@/lib/i18n";
+import { MosaicBorder } from "@/components/Mosaic";
 
 /*
   The hero frieze: the demo chain's debts as a right-angled arc diagram. Firms sit on one axis in supply-chain order;
@@ -106,11 +107,15 @@ function Diagram({
   stage,
   pinIn,
   amounts,
+  focus,
+  setFocus,
 }: {
   o: Orientation;
   stage: 0 | 1 | 2;
   pinIn: boolean;
   amounts: bigint[][];
+  focus: number | null;
+  setFocus: (f: number | null) => void;
 }) {
   const t = useT();
   const { lang } = useLang();
@@ -161,13 +166,19 @@ function Diagram({
         const tri = [pt(a.uSeller - half, a.side * (edge + TRI + 1)), pt(a.uSeller + half, a.side * (edge + TRI + 1)), pt(a.uSeller, a.side * (edge + 1))].join(" ");
         const originAcross = g.axis + a.side * edge;
         const gone = now === 0n;
+        const dim = focus !== null && a.debtor !== focus && a.seller !== focus;
         const inv = INVOICES[a.i]!;
+        const label = formatEur(now > 0n ? now : last, lang);
+        const labelW = label.length * 6.6 + 12;
+        // Labels sit in the gap between two slabs, where no vertical runs: the gap nearest the band's middle.
+        const gap = Math.floor((a.lo + a.hi - 1) / 2);
+        const uMid = g.u0 + (gap + 0.5) * g.spacing;
         const from = FIRMS[a.debtor]!.name;
         const to = FIRMS[a.seller]!.name;
         return (
           <g
             key={a.i}
-            className={gone ? "band gone" : "band"}
+            className={["band", gone ? "gone" : "", dim ? "dim" : ""].join(" ").trim()}
             style={{
               transformOrigin: o === "h" ? `0px ${originAcross}px` : `${originAcross}px 0px`,
               transform: gone ? (o === "h" ? "scale(1, 0)" : "scale(0, 1)") : "none",
@@ -176,6 +187,14 @@ function Diagram({
             <title>{`${from} → ${to}, ${formatEur(now > 0n ? now : BigInt(inv.eur) * EUR, lang)} (${inv.number})`}</title>
             <path d={d} style={{ strokeWidth: sw }} />
             <polygon points={tri} />
+            {o === "h" && (
+              <g className="band-label">
+                <rect x={uMid - labelW / 2} y={g.axis + w - 9} width={labelW} height={18} rx={2} />
+                <text x={uMid} y={g.axis + w + 4} textAnchor="middle">
+                  {label}
+                </text>
+              </g>
+            )}
           </g>
         );
       })}
@@ -199,9 +218,24 @@ function Diagram({
         const [x, y] = o === "h" ? [u - g.along / 2, g.axis - edge] : [g.axis - edge, u - g.along / 2];
         const [w, h] = o === "h" ? [g.along, g.across] : [g.across, g.along];
         const [cx, cy] = o === "h" ? [u, g.axis] : [g.axis, u];
+        const owes = INVOICES.reduce((sum, inv, i) => (inv.debtor === f.key ? sum + amounts[stage]![i]! : sum), 0n);
+        const owed = INVOICES.reduce((sum, inv, i) => (inv.seller === f.key ? sum + amounts[stage]![i]! : sum), 0n);
         return (
-          <g key={f.key} className="slab">
+          <g
+            key={f.key}
+            className={focus === k ? "slab on" : "slab"}
+            tabIndex={0}
+            aria-label={t({
+              tr: `${f.name}: ${formatEur(owes, "tr")} borçlu, ${formatEur(owed, "tr")} alacaklı`,
+              en: `${f.name}: owes ${formatEur(owes, "en")}, is owed ${formatEur(owed, "en")}`,
+            })}
+            onMouseEnter={() => setFocus(k)}
+            onMouseLeave={() => setFocus(null)}
+            onFocus={() => setFocus(k)}
+            onBlur={() => setFocus(null)}
+          >
             <rect x={x} y={y} width={w} height={h} rx={2} />
+            <rect className="slab-inset" x={x + 4} y={y + 4} width={w - 8} height={h - 8} rx={1} />
             <text x={cx} y={cy - 2} textAnchor="middle" className="slab-name">
               {f.name.split(" ")[0]}
             </text>
@@ -235,6 +269,7 @@ export function Frieze() {
   const { lang } = useLang();
   const [stage, setStage] = useState<0 | 1 | 2>(0);
   const [pinIn, setPinIn] = useState(false);
+  const [focus, setFocus] = useState<number | null>(null);
   const timers = useRef<number[]>([]);
 
   const amounts = [
@@ -265,19 +300,35 @@ export function Frieze() {
   }, [play]);
 
   const eur = (u: bigint) => formatEur(u, lang);
+  const focused = focus === null ? null : FIRMS[focus]!;
+  const sumBy = (role: "debtor" | "seller", key: string) =>
+    INVOICES.reduce((sum, inv, i) => (inv[role] === key ? sum + amounts[stage]![i]! : sum), 0n);
 
   return (
     <>
+      <MosaicBorder />
       <div className="frieze">
         <figure className="frieze-figure wrap">
           <div className="frieze-h">
-            <Diagram o="h" stage={stage} pinIn={pinIn} amounts={amounts} />
+            <Diagram o="h" stage={stage} pinIn={pinIn} amounts={amounts} focus={focus} setFocus={setFocus} />
           </div>
           <div className="frieze-v">
-            <Diagram o="v" stage={stage} pinIn={pinIn} amounts={amounts} />
+            <Diagram o="v" stage={stage} pinIn={pinIn} amounts={amounts} focus={focus} setFocus={setFocus} />
           </div>
+          <figcaption className="frieze-caption" aria-live="polite">
+            {focused
+              ? t({
+                  tr: `${focused.name}: ${eur(sumBy("debtor", focused.key))} borçlu, ${eur(sumBy("seller", focused.key))} alacaklı.`,
+                  en: `${focused.name} owes ${eur(sumBy("debtor", focused.key))} and is owed ${eur(sumBy("seller", focused.key))}.`,
+                })
+              : t({
+                  tr: "Her bant bir onaylı fatura: borçludan alacaklıya gider, kalınlığı tutarı gösterir. Bir firmanın üzerine gelin, bantları öne çıksın.",
+                  en: "Each band is an accepted invoice, running from debtor to seller; its width is the amount. Point at a firm to bring its bands forward.",
+                })}
+          </figcaption>
         </figure>
       </div>
+      <MosaicBorder flip />
       <div className="tally wrap num">
         <dl aria-live="polite">
         <div>

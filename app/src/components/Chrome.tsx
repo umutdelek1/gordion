@@ -61,6 +61,10 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap">
         <div>
+          <p className="footer-mark">
+            <Mark />
+            Gordion
+          </p>
           <p>
             {t({
               tr: "Gordion, Avalanche Fuji test ağında çalışır. Firmalar ve tutarlar simülasyondur; tEUR test token'ıdır ve değeri yoktur.",

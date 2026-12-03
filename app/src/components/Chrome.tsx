@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang, useT } from "@/lib/i18n";
-import { ADDRESSES, addressUrl } from "@/lib/chain";
+import { ADDRESSES, addressUrl } from "@/lib/format";
 
 /** The mark: a square loop held by the bronze linchpin, which passes over its top edge and under its bottom edge. */
 export function Mark() {
@@ -28,30 +28,37 @@ export function SiteHeader() {
   const { lang, setLang } = useLang();
   const path = usePathname();
   return (
-    <header className="site-header">
-      <div className="wrap">
-        <Link href="/" className="wordmark">
-          <Mark />
-          Gordion
-        </Link>
-        <nav className="site-nav" aria-label={t({ tr: "Ana menü", en: "Main" })}>
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
-              {t(n.label)}
-            </Link>
-          ))}
-          <a href="https://github.com/umutdelek1/gordion">GitHub</a>
-        </nav>
-        <div className="lang-switch" role="group" aria-label={t({ tr: "Dil", en: "Language" })}>
-          <button type="button" aria-pressed={lang === "tr"} onClick={() => setLang("tr")}>
-            TR
-          </button>
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-            EN
-          </button>
+    <>
+      <a className="skip-link" href="#main">
+        {t({ tr: "İçeriğe geç", en: "Skip to content" })}
+      </a>
+      <header className="site-header">
+        <div className="wrap">
+          <Link href="/" className="wordmark" translate="no">
+            <Mark />
+            Gordion
+          </Link>
+          <nav className="site-nav" aria-label={t({ tr: "Ana menü", en: "Main" })}>
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
+                {t(n.label)}
+              </Link>
+            ))}
+            <a className="nav-github" href="https://github.com/umutdelek1/gordion">
+            GitHub
+          </a>
+          </nav>
+          <div className="lang-switch" role="group" aria-label={t({ tr: "Dil", en: "Language" })}>
+            <button type="button" aria-pressed={lang === "tr"} onClick={() => setLang("tr")}>
+              TR
+            </button>
+            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+              EN
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }
 
@@ -67,13 +74,13 @@ export function SiteFooter() {
           </p>
           <p>
             {t({
-              tr: "Gordion, Avalanche Fuji test ağında çalışır. Firmalar ve tutarlar simülasyondur; tEUR test token'ıdır ve değeri yoktur.",
+              tr: "Gordion, Avalanche Fuji test ağında çalışır. Firmalar ve tutarlar simülasyondur; tEUR test token’ıdır ve değeri yoktur.",
               en: "Gordion runs on the Avalanche Fuji testnet. Firms and amounts are a simulation; tEUR is a test token with no value.",
             })}
           </p>
           <p>
             {t({
-              tr: "Türkiye'de kripto varlıklar ödemede kullanılamaz. Gordion Türkiye'de yalnızca mahsup modunda çalışacak şekilde tasarlandı; nakit bacağı tokenize TL ya da Dijital TL ile açılır.",
+              tr: "Türkiye’de kripto varlıklar ödemede kullanılamaz. Gordion Türkiye’de yalnızca mahsup modunda çalışacak şekilde tasarlandı; nakit bacağı tokenize TL ya da Dijital TL ile açılır.",
               en: "In Türkiye crypto assets cannot be used for payments. Gordion is designed to run in set-off-only mode there; the cash leg opens with tokenized lira or the digital lira.",
             })}
           </p>

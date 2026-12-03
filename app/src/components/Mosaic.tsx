@@ -8,32 +8,38 @@ import { useId } from "react";
   behind text.
 */
 
-export function MosaicBorder({ tone = "light", flip = false }: { tone?: "light" | "dark"; flip?: boolean }) {
+export function MosaicBorder({ tone = "light", flip = false, tall = false }: { tone?: "light" | "dark"; flip?: boolean; tall?: boolean }) {
   const id = `m${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const ground = tone === "light" ? "var(--slab)" : "var(--basalt)";
   const ink = tone === "light" ? "var(--basalt)" : "var(--slab)";
+  const tri = tall ? 20 : 12;
+  const rule = tall ? 3 : 2;
+  const pad = tall ? 5 : 4;
+  const h = rule * 2 + pad * 2 + tri;
+  const w = tri * 2;
+  const y = rule + pad;
   return (
-    <svg className="mosaic-border" width="100%" height="24" aria-hidden="true" focusable="false">
+    <svg className="mosaic-border" width="100%" height={h} aria-hidden="true" focusable="false">
       <defs>
-        <pattern id={id} x="0" y="6" width="48" height="12" patternUnits="userSpaceOnUse">
-          <rect width="48" height="12" fill={ground} />
+        <pattern id={id} x="0" y={y} width={w * 2} height={tri} patternUnits="userSpaceOnUse">
+          <rect width={w * 2} height={tri} fill={ground} />
           {flip ? (
             <>
-              <path d="M0 0H24L12 12Z" fill="var(--brick)" />
-              <path d="M24 0H48L36 12Z" fill={ink} />
+              <path d={`M0 0H${w}L${w / 2} ${tri}Z`} fill="var(--brick)" />
+              <path d={`M${w} 0H${w * 2}L${w * 1.5} ${tri}Z`} fill={ink} />
             </>
           ) : (
             <>
-              <path d="M0 12L12 0L24 12Z" fill="var(--brick)" />
-              <path d="M24 12L36 0L48 12Z" fill={ink} />
+              <path d={`M0 ${tri}L${w / 2} 0L${w} ${tri}Z`} fill="var(--brick)" />
+              <path d={`M${w} ${tri}L${w * 1.5} 0L${w * 2} ${tri}Z`} fill={ink} />
             </>
           )}
         </pattern>
       </defs>
-      <rect width="100%" height="24" fill={ground} />
-      <rect y="0" width="100%" height="2" fill={ink} />
-      <rect y="6" width="100%" height="12" fill={`url(#${id})`} />
-      <rect y="22" width="100%" height="2" fill={ink} />
+      <rect width="100%" height={h} fill={ground} />
+      <rect y="0" width="100%" height={rule} fill={ink} />
+      <rect y={y} width="100%" height={tri} fill={`url(#${id})`} />
+      <rect y={h - rule} width="100%" height={rule} fill={ink} />
     </svg>
   );
 }

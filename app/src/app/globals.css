@@ -45,6 +45,31 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--basalt);
+  color: var(--slab);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 a {
@@ -91,15 +116,15 @@ h2 {
 }
 
 .display {
-  font-size: clamp(2.7rem, 5.6vw, 4.6rem);
-  line-height: 0.98;
-  margin: 0;
+  font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+  line-height: 1;
+  margin: 0 0 1.1rem;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-  line-height: 1.05;
-  margin: 0 0 0.5em;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+  margin: 0 0 0.6em;
 }
 
 h3 {
@@ -115,9 +140,11 @@ p {
 }
 
 .lede {
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  font-weight: 350;
   line-height: 1.5;
-  color: var(--basalt-soft);
+  color: var(--basalt);
+  max-width: 56ch;
 }
 
 .small {
@@ -182,7 +209,8 @@ p {
 /* ------------------------------------------------------------------ chrome */
 
 .site-header {
-  border-bottom: 1px solid var(--rule);
+  background: var(--slab);
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 .site-header .wrap {
@@ -216,6 +244,7 @@ p {
 }
 
 .site-nav a {
+  white-space: nowrap;
   color: var(--basalt-soft);
   text-decoration: none;
   padding: 0.4rem 0;
@@ -288,328 +317,511 @@ p {
 
 /* ------------------------------------------------------------------ sections */
 
-main > section {
+.section {
+  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
   border-bottom: 1px solid var(--rule);
 }
 
-.section {
-  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+.text-link {
+  font-weight: 600;
+  color: var(--basalt);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 5px;
 }
 
-.section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1rem 3rem;
-  align-items: end;
-  margin-bottom: 2.75rem;
+.text-link:hover {
+  text-decoration-color: currentColor;
 }
 
-.section-head h2 {
-  margin: 0;
+.source {
+  font-size: 0.86rem;
+  color: var(--basalt-soft);
+  white-space: nowrap;
 }
 
-.section-head p {
-  margin: 0;
-}
-
-/* ------------------------------------------------------------------ hero */
+/* ------------------------------------------------------------------ hero: one floor */
 
 .hero {
-  padding-top: clamp(2.5rem, 5vw, 3.75rem);
+  background: var(--slab);
 }
 
 .hero-top {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.5rem 3rem;
   align-items: end;
-  padding-bottom: clamp(2rem, 4vw, 3rem);
+  padding-top: clamp(2rem, 4vw, 3.25rem);
 }
 
 .hero-copy .lede {
-  margin-bottom: 1.4rem;
-  max-width: 46ch;
+  margin-bottom: 1.5rem;
+  max-width: 34ch;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
 }
 
-/* ------------------------------------------------------------------ frieze */
-
-.mosaic-border {
-  display: block;
+.open-debt {
+  text-align: right;
 }
 
-.frieze {
-  background: var(--slab);
+.open-debt p {
+  margin: 0;
+  max-width: none;
 }
 
-.frieze-caption {
-  font-size: 0.86rem;
+.open-debt-label {
+  font-size: 0.95rem;
   color: var(--basalt-soft);
-  padding: 0.25rem 0 1rem;
-  min-height: 2.6em;
 }
 
-.frieze-figure {
+.open-debt-figure {
+  font-variation-settings: "SHRP" 100;
+  font-weight: 800;
+  font-size: clamp(3.4rem, 7.6vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--brick);
+  margin: 0.15rem 0 0.5rem !important;
+}
+
+.open-debt-note {
+  font-size: 0.98rem;
+  font-weight: 500;
+  min-height: 1.5em;
+}
+
+.knot {
   margin: 0 auto;
 }
 
-.frieze svg {
+.knot svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.frieze-v {
+.knot-v {
   display: none;
 }
 
-.frieze .slab {
-  cursor: default;
-  outline: none;
+.knot-caption {
+  font-size: 0.88rem;
+  color: var(--basalt-soft);
+  min-height: 1.5em;
+  margin-top: -0.25rem;
 }
 
-.frieze .slab rect {
-  fill: var(--stone);
-  stroke: var(--basalt);
-  stroke-width: 1.5;
-  transition: stroke-width 120ms;
+@media (hover: hover) {
+  .if-touch {
+    display: none;
+  }
 }
 
-.frieze .slab .slab-inset {
+@media (hover: none) {
+  .if-hover {
+    display: none;
+  }
+}
+
+/* the diagram */
+
+.knot .ghost path {
   fill: none;
-  stroke: var(--rule);
-  stroke-width: 1;
+  stroke: var(--brick);
+  stroke-linejoin: miter;
+  opacity: 0.12;
 }
 
-.frieze .slab.on rect:first-child,
-.frieze .slab:focus-visible rect:first-child {
-  stroke-width: 3;
-}
-
-.frieze .slab-name {
-  fill: var(--basalt);
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.frieze .slab-role {
-  fill: var(--basalt-soft);
-  font-size: 12.5px;
-}
-
-.frieze .trace path {
-  fill: none;
-  stroke: var(--rule);
-  stroke-width: 1.25;
-  stroke-dasharray: 4 4;
-}
-
-.frieze .band {
+.knot .band {
   transform-box: view-box;
   transition:
     transform 900ms var(--ease-fold),
     opacity 600ms var(--ease-fold) 300ms;
 }
 
-.frieze .band path {
+.knot .band.gone {
+  opacity: 0;
+}
+
+.knot .band > path {
   fill: none;
   stroke: var(--brick);
   stroke-linejoin: miter;
   stroke-linecap: butt;
-  transition: stroke-width 900ms var(--ease-fold);
-}
-
-.frieze .band polygon {
-  fill: var(--brick);
-}
-
-.frieze .band > path,
-.frieze .band > polygon,
-.frieze .band-label {
   transition:
     stroke-width 900ms var(--ease-fold),
+    stroke 200ms linear,
     opacity 150ms linear;
 }
 
-.frieze .band.dim > path,
-.frieze .band.dim > polygon,
-.frieze .band.dim .band-label {
-  opacity: 0.14;
+.knot .band > polygon {
+  fill: var(--brick);
+  transition:
+    fill 200ms linear,
+    opacity 150ms linear;
 }
 
-.frieze .band-label rect {
+.knot .band.tracing > path {
+  stroke: var(--basalt);
+}
+
+.knot .band.tracing > polygon {
+  fill: var(--basalt);
+}
+
+.knot .band.dim > path,
+.knot .band.dim > polygon,
+.knot .band.dim .band-label {
+  opacity: 0.12;
+}
+
+.knot .band-label {
+  transition: opacity 150ms linear;
+}
+
+.knot .band-label rect {
   fill: var(--slab);
   stroke: var(--brick);
   stroke-width: 1;
 }
 
-.frieze .band-label text {
+.knot .band.tracing .band-label rect {
+  stroke: var(--basalt);
+}
+
+.knot .band-label text {
   fill: var(--basalt);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.frieze .band.gone {
-  opacity: 0;
-}
-
-.frieze .pin {
+.knot .pin {
   transform-box: view-box;
   transition:
     transform 650ms var(--ease-drop),
     opacity 200ms linear;
 }
 
-.frieze .pin rect,
-.frieze .pin circle {
+.knot .pin polygon,
+.knot .pin circle {
   fill: var(--bronze);
 }
 
-.frieze .pin-label,
-.frieze .cash-label {
+.knot .pin .pin-eye {
+  fill: var(--slab);
+}
+
+.knot .tile {
+  cursor: default;
+  outline: none;
+}
+
+.knot .tile-ground {
+  fill: var(--stone);
+}
+
+.knot .pebbles rect {
+  fill: #b3afa5;
+  transition: fill 500ms linear;
+}
+
+.knot .tile.done .pebbles rect {
+  fill: var(--basalt);
+}
+
+.knot .tile-edge {
+  fill: none;
+  stroke: var(--basalt);
+  stroke-width: 1.5;
+  transition:
+    stroke 200ms linear,
+    stroke-width 120ms linear;
+}
+
+.knot .tile.on .tile-edge,
+.knot .tile:focus-visible .tile-edge {
+  stroke-width: 3.5;
+}
+
+.knot .tile.impact .tile-edge {
+  stroke: var(--bronze);
+  stroke-width: 4;
+}
+
+.knot .tile-name {
+  fill: var(--basalt);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.knot .tile-role {
+  fill: var(--basalt-soft);
+  font-size: 12.5px;
+}
+
+.knot .pin-label,
+.knot .cash-label {
   font-size: 13px;
   font-weight: 600;
   transition: opacity 300ms linear;
 }
 
-.frieze .pin-label {
+.knot .pin-label {
   fill: var(--bronze-ink);
 }
 
-.frieze .cash-label {
+.knot .cash-label {
   fill: var(--basalt);
 }
 
-.frieze .off {
+.knot .off {
   opacity: 0;
 }
 
-.tally {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.5rem;
-  padding-top: 1.5rem;
+/* the ledger bar */
+
+.ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  padding-top: 0.75rem;
   padding-bottom: 2.25rem;
 }
 
-.tally dl {
-  flex: 1;
+.ledger-bar {
+  position: relative;
+  height: 28px;
+  background: var(--rule-soft);
+}
+
+.seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-shadow: inset -2px 0 0 var(--slab);
+  transition:
+    left 900ms var(--ease-fold),
+    width 900ms var(--ease-fold),
+    background-color 300ms linear;
+}
+
+.seg:last-child {
+  box-shadow: none;
+}
+
+.seg-left,
+.lab-left::before {
+  background: var(--brick);
+}
+
+.seg-setoff,
+.lab-setoff::before {
+  background: var(--basalt);
+}
+
+.seg-cash,
+.lab-cash::before {
+  background: #6e737c;
+}
+
+.seg-pim,
+.lab-pim::before {
+  background: var(--bronze);
+}
+
+.replay {
+  width: 44px;
+  height: 44px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
+  place-items: center;
+  color: var(--basalt);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 120ms;
 }
 
-.tally dl > div {
-  padding-right: 1.5rem;
-  transition: opacity 400ms linear;
+.replay:hover {
+  background: var(--stone);
 }
 
-.tally dl > div + div {
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--rule);
+.replay svg {
+  width: 20px;
+  height: 20px;
 }
 
-.tally dl > div.waiting {
-  opacity: 0.4;
-}
-
-.tally dt {
-  font-size: 0.86rem;
-  color: var(--basalt-soft);
-  margin-bottom: 0.2rem;
-}
-
-.tally dd {
-  margin: 0;
-}
-
-.tally .figure {
-  display: block;
-  font-variation-settings: "SHRP" 100;
-  font-weight: 700;
-  font-size: 1.9rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.tally .figure.open {
-  color: var(--brick);
-}
-
-.tally .detail {
-  display: block;
-  font-size: 0.88rem;
-  color: var(--basalt-soft);
-  margin-top: 0.2rem;
-}
-
-.tally .detail strong {
-  color: var(--bronze-ink);
-  font-weight: 600;
-}
-
-.tally .replay {
-  flex: none;
-}
-
-/* ------------------------------------------------------------------ facts */
-
-.facts {
+.ledger-labels {
+  grid-column: 1;
+  position: relative;
+  height: 1.6rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--basalt);
 }
 
-.facts li {
+.ledger-labels li {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: left 900ms var(--ease-fold);
+}
+
+.ledger-labels li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.45rem;
+}
+
+.ledger-labels span {
+  font-weight: 400;
+  color: var(--basalt-soft);
+  margin-right: 0.25rem;
+}
+
+/* ------------------------------------------------------------------ problem */
+
+.problem-lead {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr);
-  gap: 1rem 3rem;
-  align-items: start;
-  padding: 2rem 0;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem 4rem;
+  align-items: center;
 }
 
-.facts .figure {
+.big-figure {
   font-variation-settings: "SHRP" 100;
-  font-weight: 700;
-  font-size: clamp(1.9rem, 2.9vw, 2.35rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(3.4rem, 6.6vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
   color: var(--brick);
+  margin: 2rem 0 0.75rem;
 }
 
-.facts p {
+.cheque {
   margin: 0;
 }
 
-.facts .figure {
+.cheque svg {
   display: block;
-  margin-bottom: 0.6rem;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 28px rgb(23 32 48 / 0.12)) drop-shadow(0 2px 3px rgb(23 32 48 / 0.1));
 }
 
-.facts .source {
-  font-size: 0.86rem;
+.cheque figcaption {
+  font-size: 0.88rem;
   color: var(--basalt-soft);
+  margin-top: 1rem;
+  max-width: 62ch;
+}
+
+.cheque-paper {
+  fill: var(--slab);
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.cheque-guilloche path {
+  fill: none;
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+}
+
+.cheque-rule {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.stamp rect {
+  fill: none;
+  stroke: var(--basalt);
+  stroke-width: 2;
+}
+
+.stamp .stamp-inner {
+  stroke-width: 1;
+}
+
+.stamp-firm {
+  fill: var(--basalt);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.stamp-note {
+  fill: var(--basalt-soft);
+  font-size: 12px;
+}
+
+.stamp-bounce rect {
+  stroke: var(--brick);
+  stroke-width: 3;
+  fill: rgb(246 245 241 / 0.82);
+}
+
+.stamp-bounce .stamp-inner {
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.stamp-bounce-word {
+  fill: var(--brick);
+  font-weight: 800;
+  font-size: 27px;
+  letter-spacing: 0.06em;
+}
+
+.stamp-bounce .stamp-note {
+  fill: var(--brick);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 4rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--basalt);
+}
+
+.fact > p {
+  max-width: 52ch;
+}
+
+.fact-figure {
+  font-variation-settings: "SHRP" 100;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 4.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin: 0 0 0.75rem;
 }
 
 /* ------------------------------------------------------------------ charts */
 
 .chart {
-  margin: 0;
+  margin: 1.5rem 0 0;
+  max-width: 520px;
 }
 
 .chart figcaption {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--basalt);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
 }
 
 .chart svg {
@@ -620,30 +832,34 @@ main > section {
 }
 
 .chart-axis line {
-  stroke: var(--rule-soft);
+  stroke: var(--rule);
   stroke-width: 1;
 }
 
 .chart-axis text,
 .chart-note {
   fill: var(--basalt-soft);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .chart-label {
   fill: var(--basalt);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .chart-value {
   fill: var(--basalt);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 .chart-value.pim {
   fill: var(--bronze-ink);
+}
+
+.chart-value.brick {
+  fill: var(--brick);
 }
 
 .chart-bar {
@@ -665,69 +881,84 @@ main > section {
 }
 
 .chart-pim {
-  margin: 0 0 2rem;
+  max-width: none;
+  margin: 1.75rem 0 0;
   padding: 1.25rem 1.5rem 1.1rem;
   background: var(--slab);
   border: 1px solid var(--rule);
 }
 
 .chart-pim svg {
-  max-width: 520px;
+  max-width: 540px;
 }
 
 .chart-foot {
-  margin: 0.4rem 0 0;
+  margin: 0.5rem 0 0;
   font-size: 0.86rem;
   color: var(--basalt-soft);
 }
 
-/* ------------------------------------------------------------------ steps */
+/* ------------------------------------------------------------------ stations */
 
-.steps {
+.stations {
+  position: relative;
   list-style: none;
-  margin: 0;
+  margin: 2.75rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  counter-reset: step;
-  border-top: 1px solid var(--basalt);
+  gap: 0 2.5rem;
 }
 
-.steps li {
-  position: relative;
-  counter-increment: step;
-  padding: 1.75rem 1.5rem 0 0;
-}
-
-.step-icon {
-  display: block;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 1.25rem;
-}
-
-.steps li + li {
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--rule);
-}
-
-.steps li::before {
-  content: counter(step);
+.stations::before {
+  content: "";
   position: absolute;
-  top: 1.6rem;
-  right: 1.5rem;
+  top: 21px;
+  left: 22px;
+  right: 0;
+  height: 2px;
+  background: var(--basalt);
+}
+
+.stations li {
+  position: relative;
+}
+
+.stations li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: -1.6rem;
+  border-left: 11px solid var(--basalt);
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+
+.station-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--basalt);
+  color: var(--slab);
   font-variation-settings: "SHRP" 100;
   font-weight: 700;
-  font-size: 2.2rem;
-  line-height: 1;
-  color: var(--rule);
+  font-size: 1.15rem;
 }
 
-.steps li:last-child::before {
-  color: var(--bronze);
+.stations li:last-child .station-mark {
+  background: var(--bronze);
 }
 
-.steps p {
+.stations .step-icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 1.75rem 0 1rem;
+}
+
+.stations p {
   margin: 0;
   color: var(--basalt-soft);
 }
@@ -736,42 +967,117 @@ main > section {
 
 .pim-grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem 4.5rem;
   align-items: start;
 }
 
 .legend {
-  margin: 0;
-  padding: 1.75rem 0 0;
-  border-top: 2px solid var(--bronze);
-}
-
-.legend .step-icon {
-  width: 72px;
-  height: 72px;
-  margin-bottom: 1.25rem;
-}
-
-.legend blockquote {
-  margin: 0 0 1rem;
+  margin: 1.25rem 0 0.75rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--bronze);
   font-variation-settings: "SHRP" 100;
   font-weight: 600;
-  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
-  line-height: 1.3;
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  line-height: 1.32;
   letter-spacing: -0.015em;
 }
 
-.legend figcaption {
-  font-size: 0.88rem;
+.linchpin {
+  margin: 2rem 0 0;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--slab);
+  border: 1px solid var(--rule);
+}
+
+.linchpin svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lp-pole {
+  fill: var(--basalt-soft);
+}
+
+.lp-yoke {
+  fill: var(--basalt);
+}
+
+.lp-knot,
+.lp-cord {
+  fill: none;
+  stroke: var(--brick);
+  stroke-width: 6;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1 1;
+}
+
+.lp-knot {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--ease-fold) 350ms;
+}
+
+.lp-cord {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms var(--ease-fold);
+}
+
+.linchpin.pulled .lp-knot {
+  stroke-dashoffset: -1;
+  transition-delay: 300ms;
+}
+
+.linchpin.pulled .lp-cord {
+  stroke-dashoffset: 0;
+  transition-delay: 1000ms;
+}
+
+.lp-pin {
+  transition: transform 450ms var(--ease-drop);
+}
+
+.lp-pin polygon,
+.lp-pin circle {
+  fill: var(--bronze);
+}
+
+.lp-pin .lp-eye {
+  fill: var(--slab);
+}
+
+.linchpin.pulled .lp-pin {
+  transform: translateY(-96px);
+}
+
+.linchpin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.linchpin-controls p {
+  margin: 0;
+  font-size: 0.92rem;
   color: var(--basalt-soft);
+}
+
+.button-bronze {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--slab);
+}
+
+.button-bronze:hover {
+  background: var(--bronze-ink);
 }
 
 .terms {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0;
-  margin: 1.75rem 0 2rem;
+  margin: 2rem 0 2rem;
   border-top: 1px solid var(--basalt);
 }
 
@@ -796,34 +1102,6 @@ main > section {
   font-weight: 600;
 }
 
-/* ------------------------------------------------------------------ closing band */
-
-main > section.closing-band {
-  background: var(--basalt);
-  color: var(--slab);
-  border-bottom: 0;
-}
-
-.closing-band .lede {
-  color: #c9ced8;
-  font-size: 1.3rem;
-  max-width: 52ch;
-}
-
-.button-light {
-  background: var(--slab);
-  color: var(--basalt);
-  border-color: var(--slab);
-}
-
-.button-light:hover {
-  background: #ffffff;
-}
-
-.closing-band :focus-visible {
-  outline-color: var(--slab);
-}
-
 .footer-mark {
   display: flex;
   align-items: center;
@@ -839,90 +1117,125 @@ main > section.closing-band {
   height: 28px;
 }
 
-.closing {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 2rem 3rem;
-  align-items: end;
-}
-
-.closing p {
-  margin: 0;
-}
-
-.closing .hero-actions {
-  justify-content: flex-end;
-}
-
 /* ------------------------------------------------------------------ responsive */
 
 @media (max-width: 900px) {
   .site-header .wrap {
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    padding-top: 0.75rem;
-    padding-bottom: 0.5rem;
+    gap: 1rem;
+    min-height: 56px;
   }
 
   .site-nav {
-    order: 3;
-    width: 100%;
-    gap: 1.25rem;
-    overflow-x: auto;
+    gap: 0.9rem;
+    font-size: 0.86rem;
+  }
+
+  .site-nav .nav-github {
+    display: none;
+  }
+
+  .wordmark {
+    font-size: 1.1rem;
+  }
+
+  .wordmark svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lang-switch button {
+    min-width: 32px;
   }
 
   .hero-top,
-  .section-head,
+  .problem-lead,
+  .facts,
   .pim-grid,
-  .closing,
   .site-footer .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .closing .hero-actions {
-    justify-content: flex-start;
+  .open-debt {
+    text-align: left;
   }
 
-  .frieze-h {
+  .knot-h {
     display: none;
   }
 
-  .frieze-v {
+  .knot-v {
     display: block;
-    max-width: 380px;
+    max-width: 360px;
     margin: 0 auto;
-    padding: 0.5rem 0;
   }
 
-  .tally {
-    flex-direction: column;
-    align-items: flex-start;
+  .ledger-labels {
+    grid-column: 1 / -1;
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
   }
 
-  .tally dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 0;
+  .ledger-labels li {
+    position: static;
   }
 
-  .tally dl > div:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .facts li {
+  .stations {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    gap: 2rem;
   }
 
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
+  .stations::before {
+    top: 22px;
+    bottom: 0;
+    left: 21px;
+    right: auto;
+    width: 2px;
+    height: auto;
   }
 
-  .steps li,
-  .steps li + li {
-    padding: 1.25rem 0;
-    border-left: 0;
-    border-bottom: 1px solid var(--rule);
+  .stations li {
+    padding-left: 4.25rem;
+  }
+
+  .station-mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .stations li:not(:last-child)::after {
+    display: none;
+  }
+
+  .stations .step-icon {
+    margin: 0 0 0.75rem;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header .wrap {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    gap: 0.55rem;
+  }
+
+  .site-nav {
+    gap: 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .wordmark {
+    gap: 0.3rem;
+    font-size: 1rem;
+  }
+
+  .lang-switch button {
+    min-width: 28px;
+    font-size: 0.78rem;
   }
 }
 

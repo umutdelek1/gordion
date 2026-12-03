@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
@@ -10,13 +10,19 @@ export const metadata: Metadata = {
     "Tedarik zincirindeki onaylı faturaları en az nakitle mahsup eden, eksik halkayı Pim Kasası ile tamamlayan Avalanche protokolü.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#e7e5df",
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="tr">
       <body>
         <LangProvider>
           <SiteHeader />
-          <main>{children}</main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
           <SiteFooter />
         </LangProvider>
       </body>

@@ -55,3 +55,12 @@ receivables, and the borrower's later payouts repay it first. One `settle` call 
 - Cloud sandbox only: forge cannot download solc there; use a static solc from GitHub releases with
   `FOUNDRY_SOLC=/path/to/solc-0.8.28 FOUNDRY_OFFLINE=true`. The Fuji RPC is not reachable from the sandbox;
   deploys run from the team's machine with the key in `.env`.
+
+### Tooling for agents in this repo
+
+- Skills in `.claude/skills/`: `web-design-guidelines`, `react-best-practices` and `deploy-to-vercel`, copied unchanged
+  from the open-source vercel-labs/agent-skills (MIT, commit 5a37a63).
+- Reviewer agents in `.claude/agents/`: `design-reviewer`, `security-reviewer`, `spec-auditor`. Each is read-only and
+  reports findings; run them before the feature freeze and before recording the video.
+- The visual direction is `docs/DESIGN.md`. Read it before touching `app/`.
+

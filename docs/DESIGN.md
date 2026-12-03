@@ -60,45 +60,43 @@ One family: **Geologica** (variable: weight and sharpness).
 
 ## Layout
 
-12 columns, 1200 px content, left aligned. Sections are full-width bands separated by one hairline.
+12 columns, 1200 px content, left aligned. The hero is one floor (the slab colour, header included) that ends on the
+one tall mosaic border; everything below sits on stone.
 
 ```
- Gordion ■          Sandbox   Pim Kasası   Denetim   GitHub                         TR  EN
- ───────────────────────────────────────────────────────────────────────────────────────────
- Borç düğümünü                                  Lede, four lines, 46 ch
- tek işlemde çöz.  (72 px, cols 1–7)            [ Sandbox'ı aç ]   Kontratları gör
- ┌ frieze floor (slab, full width) ──────────────────────────────────────────────────────────┐
- │        ┌──────────────────────────────────────────────┐                                   │
- │   ┌────┼──────┐      ┌─────────┐   ┌──────────┐      │        red bands above: debts that │
- │   │    │      │      │         │ ▼ │          │      │        run up the chain            │
- │ [Anka İplik] [Bursa Dokuma] [Ege Boya] [Marmara Konf.] [Lale Ambalaj] [Kervan Mağ.]       │
- │   │                   │   └─────────────────────┘                                         │
- │   └───────────────────┘          bands below: debts that run back down                    │
- └───────────────────────────────────────────────────────────────────────────────────────────┘
-  Başlangıç €230.000 │ 1. tur €33.800 nakitsiz │ 2. tur €148.900, Pim €37.000 │ Kalan €47.300   Tekrar oynat
+ Gordion ■   Sandbox  Pim Kasası  Denetim  GitHub                                  TR  EN
+ ──────────────────────────────────────────────────────────────────────────────────────────
+ Borç düğümünü                                                    Açık borç
+ tek işlemde çöz.  (56 px)                                        €230.000  (112 px, brick, counts down)
+ One sentence, 20 px.                                             what the last round did
+ [ Sandbox’ı aç ]  Kontrat Fuji’de, doğrulanmış
+            ┌────────────────────────────────────────┐   ← bands above: debts that run up the chain
+   ▦ Anka   ▦ Bursa   ▦ Ege   ▦ Marmara   ▦ Lale   ▦ Kervan     (pebble tiles, names beside them)
+            └──────────────────┘                          ← bands below: debts that run back down
+ ███████████████ Mahsup ███ Nakit ████ Pim ██████ Kalan                                   [↻]
+ ▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼▲▼ (the floor’s edge)
 ```
 
 The frieze is an arc diagram drawn with right angles, so nested debts form a meander. Firms sit in supply-chain
 order (yarn on the left, retail on the right). A band runs from the debtor to the seller; its width follows the
-amount; a small triangle marks the seller's end. On phones the same diagram turns vertical.
+amount, its label sits in the gap between two tiles; a small triangle marks the seller's end. Each firm is a tile of
+pebbles in its own Megaron-style pattern: grey while the firm has open debt, basalt once its last band clears, so the
+settled chain ends as a finished floor. On phones the diagram turns vertical.
 
-## Mosaic, charts and pictograms
-
-- **Mosaic border:** a row of triangles in brick, basalt and white between two basalt bands, after the Megaron 2
-  floor. It frames a course (the hero frieze, the dark closing band); it is never a background behind text.
-- **Charts:** small, one hue each (brick for debt and its cost, bronze for Pim), values in text inks, a tooltip on every
-  mark. Each fact in the problem section has one; the Pim section shows Marmara's credit line.
-- **Pictograms:** drawn in the frieze's language (right angles, miter joins), one per step of a round.
-- **Hover:** pointing at a firm (or tabbing to it) brings its bands forward and states what it owes and is owed.
+Below the hero, every section has one drawn object instead of a repeated head-and-lede pattern: the back of an
+endorsed cheque with the bank's unpaid stamp (problem), four stations on one axis (how a round closes), and the
+wagon pole, yoke, knot and linchpin that the reader can pull (Pim).
 
 ## Motion
 
 One orchestrated moment, on the frieze only, once per load and on "Replay":
 
-1. Round 1 (0.9 s): bands the set-off closes fold down into their slabs; partly paid bands get thinner.
-2. Round 2: the bronze pin drops through Marmara's slab (0.6 s), Kervan's cash appears, then the bands fold (0.9 s).
-3. A dashed hairline of the original knot stays behind, so the last frame shows before and after.
-4. The ledger strip under the frieze lights each step as it happens.
+1. Round 1: the bands the round closes turn basalt for 0.7 s (the loop is found), then fold into their tiles; partly
+   paid bands get thinner; the open-debt figure counts down.
+2. Round 2: the bronze linchpin drops into Marmara's tile, whose edge flashes bronze; the loops are traced, Kervan's
+   cash appears, the bands fold, and the tiles of firms with nothing left open fill in.
+3. The original knot stays as a 12 % brick ghost, so the last frame shows before and after.
+4. The ledger bar under the diagram splits into set-off, cash, Pim and what is left as each round settles.
 
 Only `transform`, `opacity` and `stroke-width` animate. With `prefers-reduced-motion` the end state shows at once.
 Nothing else on the page moves by itself.

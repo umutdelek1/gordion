@@ -9,7 +9,7 @@ import { useLang, useT } from "@/lib/i18n";
 
 const W = 360;
 const X0 = 112;
-const X1 = 332;
+const X1 = 320;
 
 function Axis({ max, step, unit, y }: { max: number; step: number; unit: string; y: number }) {
   const ticks: number[] = [];
@@ -45,15 +45,15 @@ function RangeRows({ rows, max }: { rows: Row[]; max: number }) {
   return (
     <>
       {rows.map((r, i) => {
-        const y = 22 + i * 26;
+        const y = 22 + i * 28;
         const right = x(r.to) + 6;
-        const fits = right + r.value.length * 6.4 < W;
+        const fits = right + r.value.length * 7.2 < W;
         return (
           <g key={r.label}>
             <text className="chart-label" x={X0 - 10} y={y + 4} textAnchor="end">
               {r.label}
             </text>
-            <rect className="chart-bar" x={x(r.from)} y={y - 4} width={Math.max(8, x(r.to) - x(r.from))} height={8} rx={4}>
+            <rect className="chart-bar" x={x(r.from)} y={y - 4} width={Math.max(8, x(r.to) - x(r.from))} height={8} >
               <title>{r.title}</title>
             </rect>
             <text className="chart-value" x={fits ? right : x(r.from) - 6} y={y + 4} textAnchor={fits ? "start" : "end"}>
@@ -82,28 +82,9 @@ export function TermsChart() {
   return (
     <figure className="chart">
       <figcaption>{t({ tr: "Ortalama ödeme vadesi", en: "Average payment terms" })}</figcaption>
-      <svg viewBox={`0 0 ${W} 112`} role="img" aria-label={rows.map((r) => r.title).join("; ")}>
-        <Axis max={120} step={30} unit={t({ tr: "gün", en: "days" })} y={106} />
+      <svg viewBox={`0 0 ${W} 118`} role="img" aria-label={rows.map((r) => r.title).join("; ")}>
+        <Axis max={120} step={30} unit={t({ tr: "gün", en: "days" })} y={112} />
         <RangeRows rows={rows} max={120} />
-      </svg>
-    </figure>
-  );
-}
-
-export function ChequesChart() {
-  const t = useT();
-  // The source gives TRY 308 bn and +49% on a year earlier; the earlier figure is 308 / 1.49.
-  const before = Math.round(308 / 1.49);
-  const rows: Row[] = [
-    { label: t({ tr: "Oca–Eki 2025", en: "Jan–Oct 2025" }), from: 0, to: before, value: `≈${before}`, title: t({ tr: `Ocak–Ekim 2025: yaklaşık ${before} milyar TL`, en: `Jan–Oct 2025: about TRY ${before} bn` }) },
-    { label: t({ tr: "Oca–Eki 2026", en: "Jan–Oct 2026" }), from: 0, to: 308, value: "308", title: t({ tr: "Ocak–Ekim 2026: 308 milyar TL", en: "Jan–Oct 2026: TRY 308 bn" }) },
-  ];
-  return (
-    <figure className="chart">
-      <figcaption>{t({ tr: "Karşılıksız çek tutarı", en: "Bounced cheques" })}</figcaption>
-      <svg viewBox={`0 0 ${W} 86`} role="img" aria-label={rows.map((r) => r.title).join("; ")}>
-        <Axis max={400} step={100} unit={t({ tr: "milyar TL", en: "TRY bn" })} y={80} />
-        <RangeRows rows={rows} max={400} />
       </svg>
     </figure>
   );
@@ -127,21 +108,24 @@ export function CarryChart() {
           en: `What waiting ${days} days for a TRY ${fmt(principal)} receivable costs in interest`,
         })}
       </figcaption>
-      <svg viewBox={`0 0 ${W} 60`} role="img" aria-label={t({ tr: `Yaklaşık ${fmt(cost)} TL`, en: `About TRY ${fmt(cost)}` })}>
+      <svg viewBox={`0 0 ${W} 76`} role="img" aria-label={t({ tr: `Yaklaşık ${fmt(cost)} TL`, en: `About TRY ${fmt(cost)}` })}>
         <text className="chart-label" x={X0 - 10} y={26} textAnchor="end">
           {t({ tr: "Alacak", en: "Receivable" })}
         </text>
-        <rect className="chart-track" x={X0} y={18} width={X1 - X0} height={12} rx={4}>
+        <rect className="chart-track" x={X0} y={18} width={X1 - X0} height={12} >
           <title>{t({ tr: `Alacak: ${fmt(principal)} TL`, en: `Receivable: TRY ${fmt(principal)}` })}</title>
         </rect>
-        <rect className="chart-bar" x={X0} y={18} width={x(share) - X0} height={12} rx={4}>
+        <rect className="chart-bar" x={X0} y={18} width={x(share) - X0} height={12} >
           <title>{t({ tr: `Faiz: yaklaşık ${fmt(cost)} TL`, en: `Interest: about TRY ${fmt(cost)}` })}</title>
         </rect>
-        <text className="chart-value" x={x(share) + 8} y={27}>
-          {t({ tr: `≈${fmt(cost)} TL faiz, basit faizle`, en: `≈TRY ${fmt(cost)} interest, simple rate` })}
+        <text className="chart-value" x={X1 + 8} y={28}>
+          {fmt(principal)}
         </text>
-        <text className="chart-note" x={X0} y={50}>
-          {t({ tr: `%40,1 yıllık faizle ${days} gün`, en: `${days} days at 40.1% a year` })}
+        <text className="chart-value brick" x={X0} y={52}>
+          {t({ tr: `≈${fmt(cost)} TL faiz`, en: `≈TRY ${fmt(cost)} interest` })}
+        </text>
+        <text className="chart-note" x={X0} y={70}>
+          {t({ tr: `%40,1 yıllık faizle, basit faiz hesabı`, en: `At 40.1% a year, simple interest` })}
         </text>
       </svg>
     </figure>
@@ -159,25 +143,25 @@ export function CreditLineChart({ receivable, line, drawn }: { receivable: bigin
       <figcaption>
         {t({ tr: "Marmara Konfeksiyon, 2. tur", en: "Marmara Konfeksiyon, round 2" })}
       </figcaption>
-      <svg viewBox={`0 0 ${W} 72`} role="img" aria-label={t({ tr: `Onaylı alacak ${eur(receivable)}, kredi sınırı ${eur(line)}, çekilen ${eur(drawn)}`, en: `Accepted receivable ${eur(receivable)}, credit line ${eur(line)}, drawn ${eur(drawn)}` })}>
+      <svg viewBox={`0 0 ${W} 70`} role="img" aria-label={t({ tr: `Onaylı alacak ${eur(receivable)}, kredi sınırı ${eur(line)}, çekilen ${eur(drawn)}`, en: `Accepted receivable ${eur(receivable)}, credit line ${eur(line)}, drawn ${eur(drawn)}` })}>
         <text className="chart-label" x={X0 - 10} y={30} textAnchor="end">
           {t({ tr: "Onaylı alacak", en: "Receivable" })}
         </text>
-        <rect className="chart-track" x={X0} y={20} width={X1 - X0} height={14} rx={4}>
+        <rect className="chart-track" x={X0} y={20} width={X1 - X0} height={14} >
           <title>{t({ tr: `Onaylı alacak: ${eur(receivable)}`, en: `Accepted receivable: ${eur(receivable)}` })}</title>
         </rect>
-        <rect className="chart-bar pim" x={X0} y={20} width={f(drawn) - X0} height={14} rx={4}>
-          <title>{t({ tr: `Pim'den çekilen: ${eur(drawn)}`, en: `Drawn from Pim: ${eur(drawn)}` })}</title>
+        <rect className="chart-bar pim" x={X0} y={20} width={f(drawn) - X0} height={14} >
+          <title>{t({ tr: `Pim’den çekilen: ${eur(drawn)}`, en: `Drawn from Pim: ${eur(drawn)}` })}</title>
         </rect>
-        <line className="chart-limit" x1={f(line)} x2={f(line)} y1={12} y2={42} />
-        <text className="chart-value" x={X1} y={30} textAnchor="end">
+        <line className="chart-limit" x1={f(line)} x2={f(line)} y1={14} y2={42} />
+        <text className="chart-value" x={X1} y={8} textAnchor="end">
           {eur(receivable)}
         </text>
         <text className="chart-value pim" x={X0} y={62}>
-          {t({ tr: `Çekilen ${eur(drawn)}`, en: `Drawn ${eur(drawn)}` })}
+          {t({ tr: `Pim’den çekilen ${eur(drawn)}`, en: `Drawn from Pim ${eur(drawn)}` })}
         </text>
-        <text className="chart-note" x={f(line) + 8} y={62}>
-          {t({ tr: `Sınır: alacağın %50'si, ${eur(line)}`, en: `Line: 50% of the receivable, ${eur(line)}` })}
+        <text className="chart-note" x={f(line)} y={8} textAnchor="middle">
+          {t({ tr: "sınır %50", en: "50% line" })}
         </text>
       </svg>
       <p className="chart-foot">

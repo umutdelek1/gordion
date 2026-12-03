@@ -2,7 +2,7 @@
 // same numbers the sandbox produces on chain. Simulation figures on a test token.
 import { solveRound } from "@gordion/solver";
 import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, type FirmKey } from "./demo";
-import { EUR } from "./chain";
+import { EUR } from "./format";
 
 const memberAddress = (k: FirmKey) => `0x${(FIRMS.findIndex((f) => f.key === k) + 1).toString(16).padStart(40, "0")}`;
 const invoiceId = (i: number) => `0x${(i + 1).toString(16).padStart(64, "0")}`;

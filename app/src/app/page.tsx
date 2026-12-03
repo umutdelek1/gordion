@@ -71,7 +71,17 @@ export default function Home() {
                   en: "Turkish firms already settle across many parties: they endorse the cheque they received to their supplier. But the paper hangs on every link.",
                 })}
               </p>
-              <p className="big-figure num">{t({ tr: "308 milyar TL", en: "TRY 308 bn" })}</p>
+              <p className="big-figure num">
+                {lang === "tr" ? (
+                  <>
+                    308
+                    <br />
+                    milyar&nbsp;TL
+                  </>
+                ) : (
+                  "₺308\u00a0bn"
+                )}
+              </p>
               <p>
                 {t({
                   tr: "Ocak–Ekim 2026 arasında karşılıksız çıkan çek tutarı; bir yıl öncesinden %49 fazla.",
@@ -87,7 +97,7 @@ export default function Home() {
 
           <div className="facts">
             <div className="fact">
-              <p className="fact-figure num">{t({ tr: "60–95 gün", en: "60–95 days" })}</p>
+              <p className="fact-figure num">{t({ tr: "60–95\u00a0gün", en: "60–95\u00a0days" })}</p>
               <p>
                 {t({
                   tr: "Hızlı tüketimde ortalama ödeme vadesi, 2025. 2021’de 45–60 gündü; dayanıklı tüketimde 110–120 güne çıktı.",

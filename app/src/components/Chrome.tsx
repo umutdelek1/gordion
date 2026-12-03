@@ -62,6 +62,8 @@ export function SiteHeader() {
   );
 }
 
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-5)}`;
+
 export function SiteFooter() {
   const t = useT();
   return (
@@ -88,25 +90,30 @@ export function SiteFooter() {
         <dl>
           <dt>Gordion</dt>
           <dd>
-            <a className="mono" href={addressUrl(ADDRESSES.gordion)}>
-              {ADDRESSES.gordion}
+            <a className="mono" href={addressUrl(ADDRESSES.gordion)} translate="no" title={ADDRESSES.gordion}>
+              <span className="addr-full">{ADDRESSES.gordion}</span>
+              <span className="addr-short">{short(ADDRESSES.gordion)}</span>
             </a>
           </dd>
           <dt>{t({ tr: "Pim Kasası", en: "Pim vault" })}</dt>
           <dd>
-            <a className="mono" href={addressUrl(ADDRESSES.pimVault)}>
-              {ADDRESSES.pimVault}
+            <a className="mono" href={addressUrl(ADDRESSES.pimVault)} translate="no" title={ADDRESSES.pimVault}>
+              <span className="addr-full">{ADDRESSES.pimVault}</span>
+              <span className="addr-short">{short(ADDRESSES.pimVault)}</span>
             </a>
           </dd>
           <dt>tEUR</dt>
           <dd>
-            <a className="mono" href={addressUrl(ADDRESSES.token)}>
-              {ADDRESSES.token}
+            <a className="mono" href={addressUrl(ADDRESSES.token)} translate="no" title={ADDRESSES.token}>
+              <span className="addr-full">{ADDRESSES.token}</span>
+              <span className="addr-short">{short(ADDRESSES.token)}</span>
             </a>
           </dd>
           <dt>{t({ tr: "Kaynak kod", en: "Source" })}</dt>
           <dd>
-            <a href="https://github.com/umutdelek1/gordion">github.com/umutdelek1/gordion</a>
+            <a className="nowrap" href="https://github.com/umutdelek1/gordion" translate="no">
+              github.com/umutdelek1/gordion
+            </a>
           </dd>
         </dl>
       </div>

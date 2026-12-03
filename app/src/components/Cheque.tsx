@@ -55,7 +55,7 @@ export function Cheque() {
           <g className="stamp stamp-bounce" transform="rotate(-6 280 168)">
             <rect x="130" y="138" width="300" height="60" />
             <rect className="stamp-inner" x="135" y="143" width="290" height="50" />
-            <text className="stamp-bounce-word" x="280" y="174" textAnchor="middle">
+            <text className="stamp-bounce-word" x="280" y="174" textAnchor="middle" textLength={262} lengthAdjust="spacingAndGlyphs">
               {t({ tr: "KARŞILIKSIZDIR", en: "NOT SUFFICIENT FUNDS" })}
             </text>
             <text className="stamp-note" x="280" y="189" textAnchor="middle">

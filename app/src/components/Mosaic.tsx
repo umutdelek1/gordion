@@ -72,9 +72,10 @@ export function StepIcon({ step }: { step: 1 | 2 | 3 | 4 }) {
       )}
       {step === 3 && (
         <>
-          <path d="M4 12H18V24M4 24H18M4 36H18V24H26" stroke="var(--brick)" {...common} />
-          <rect x="26" y="14" width="18" height="20" fill="var(--basalt)" />
-          <path d="M30 24H40" stroke="var(--slab)" {...common} />
+          <path d="M3 12H19M3 24H19M3 36H19" stroke="var(--brick)" {...common} />
+          <rect x="19" y="6" width="9" height="36" fill="var(--basalt)" />
+          <path d="M28 24H38" stroke="var(--basalt)" {...common} strokeWidth={3} />
+          <path d="M37 17L46 24L37 31Z" fill="var(--basalt)" />
         </>
       )}
       {step === 4 && (

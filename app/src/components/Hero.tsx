@@ -35,7 +35,7 @@ interface Geometry {
 }
 
 const GEO: Record<Orientation, Geometry> = {
-  h: { spacing: 198.4, along: 96, across: 80, u0: 48, axis: 206, width: 1200, height: 350, pinSide: -1, pinOffset: 0, cell: 8, pinReach: 62 },
+  h: { spacing: 198.4, along: 96, across: 80, u0: 48, axis: 206, width: 1200, height: 350, pinSide: -1, pinOffset: -26, cell: 8, pinReach: 50 },
   v: { spacing: 120, along: 72, across: 72, u0: 52, axis: 160, width: 340, height: 740, pinSide: 1, pinOffset: -22, cell: 8, pinReach: 30 },
 };
 
@@ -148,10 +148,10 @@ function Diagram({ o, s }: { o: Orientation; s: DiagramState }) {
   return (
     <svg
       viewBox={`0 0 ${g.width} ${g.height}`}
-      role="img"
+      role="group"
       aria-label={t({
-        tr: "Altı firma arasındaki on bir onaylı fatura. Birinci tur nakitsiz mahsupla, ikinci tur perakendecinin nakdi ve Pim kredisiyle kapanır.",
-        en: "Eleven accepted invoices between six firms. Round one closes by set-off with no cash; round two with the retailer’s cash and Pim credit.",
+        tr: "6 firma arasındaki 11 onaylı fatura. 1. tur nakitsiz mahsupla, 2. tur perakendecinin nakdi ve Pim kredisiyle kapanır.",
+        en: "11 accepted invoices between 6 firms. Round 1 closes by set-off with no cash; round 2 with the retailer’s cash and Pim credit.",
       })}
     >
       <defs>
@@ -195,7 +195,7 @@ function Diagram({ o, s }: { o: Orientation; s: DiagramState }) {
         const changing = s.tracing > 0 && AMOUNTS[s.tracing]![a.i]! < AMOUNTS[s.tracing - 1]![a.i]!;
         const inv = INVOICES[a.i]!;
         const label = formatEur(amount > 0n ? amount : last, lang);
-        const labelW = label.length * 6.9 + 12;
+        const labelW = label.length * 7.4 + 14;
         const gap = Math.floor((a.lo + a.hi - 1) / 2);
         const uMid = g.u0 + (gap + 0.5) * g.spacing;
         return (
@@ -210,10 +210,17 @@ function Diagram({ o, s }: { o: Orientation; s: DiagramState }) {
             <title>{`${FIRMS[a.debtor]!.name} → ${FIRMS[a.seller]!.name}, ${label} (${inv.number})`}</title>
             <path d={d} style={{ strokeWidth: sw }} />
             <polygon points={tri} />
-            {o === "h" && (
+            {o === "h" ? (
               <g className="band-label">
-                <rect x={uMid - labelW / 2} y={g.axis + w - 10} width={labelW} height={20} />
+                <rect x={uMid - labelW / 2} y={g.axis + w - 11} width={labelW} height={22} />
                 <text x={uMid} y={g.axis + w + 4.5} textAnchor="middle">
+                  {label}
+                </text>
+              </g>
+            ) : (
+              <g className="band-label" transform={`rotate(-90 ${g.axis + w} ${uMid})`}>
+                <rect x={g.axis + w - labelW / 2} y={uMid - 11} width={labelW} height={22} />
+                <text x={g.axis + w} y={uMid + 4.5} textAnchor="middle">
                   {label}
                 </text>
               </g>
@@ -248,6 +255,7 @@ function Diagram({ o, s }: { o: Orientation; s: DiagramState }) {
           <g
             key={f.key}
             className={cls}
+            role="img"
             tabIndex={0}
             aria-label={t({
               tr: `${f.name}: ${formatEur(owes, "tr")} borçlu, ${formatEur(owed, "tr")} alacaklı`,
@@ -376,23 +384,17 @@ export function Hero() {
   const eur = (u: bigint) => formatEur(u, lang);
   const s: DiagramState = { stage, tracing, pinIn, impact, focus, setFocus };
 
-  // The ledger as one bar: what set-off closed, the cash that moved, Pim's credit, and what is left.
-  const setOff1 = STORY.round1.closed;
-  const setOff2 = STORY.round1.closed + STORY.round2.closed - STORY.round2.ownCash - STORY.round2.pim;
-  const segments: { kind: string; value: bigint; label: string }[] =
-    stage === 0
-      ? [{ kind: "left", value: STORY.totalDebt, label: t({ tr: "Açık", en: "Open" }) }]
-      : stage === 1
-        ? [
-            { kind: "setoff", value: setOff1, label: t({ tr: "Mahsup", en: "Set-off" }) },
-            { kind: "left", value: STORY.totalDebt - setOff1, label: t({ tr: "Kalan", en: "Left" }) },
-          ]
-        : [
-            { kind: "setoff", value: setOff2, label: t({ tr: "Mahsup", en: "Set-off" }) },
-            { kind: "cash", value: STORY.round2.ownCash, label: t({ tr: "Nakit", en: "Cash" }) },
-            { kind: "pim", value: STORY.round2.pim, label: "Pim" },
-            { kind: "left", value: STORY.remaining, label: t({ tr: "Kalan", en: "Left" }) },
-          ];
+  // The ledger as one bar, always in the same order: what set-off closed, the cash that moved, Pim's credit, and
+  // what is still open. A segment that has not happened yet has zero width.
+  const setOff = [0n, STORY.round1.closed, STORY.round1.closed + STORY.round2.closed - STORY.round2.ownCash - STORY.round2.pim][stage]!;
+  const cash = stage === 2 ? STORY.round2.ownCash : 0n;
+  const credit = stage === 2 ? STORY.round2.pim : 0n;
+  const segments: { kind: string; value: bigint; label: string }[] = [
+    { kind: "setoff", value: setOff, label: t({ tr: "Mahsup", en: "Set-off" }) },
+    { kind: "cash", value: cash, label: t({ tr: "Nakit", en: "Cash" }) },
+    { kind: "pim", value: credit, label: "Pim" },
+    { kind: "left", value: open, label: t({ tr: "Açık", en: "Open" }) },
+  ];
   const total = Number(STORY.totalDebt);
   let cursor = 0;
 
@@ -400,8 +402,8 @@ export function Hero() {
     t({ tr: "11 onaylı fatura, 6 firma", en: "11 accepted invoices, 6 firms" }),
     t({ tr: `1. tur: ${eur(STORY.round1.closed)} nakitsiz kapandı`, en: `Round 1: ${eur(STORY.round1.closed)} closed with no cash` }),
     t({
-      tr: `2. tur: ${eur(STORY.round2.closed)} kapandı, ${eur(STORY.round2.ownCash + STORY.round2.pim)} nakitle`,
-      en: `Round 2: ${eur(STORY.round2.closed)} closed with ${eur(STORY.round2.ownCash + STORY.round2.pim)} of cash`,
+      tr: `2 turda ${eur(STORY.round1.closed + STORY.round2.closed)} kapandı; ${eur(STORY.round2.ownCash + STORY.round2.pim)}’i nakit ve Pim`,
+      en: `2 rounds closed ${eur(STORY.round1.closed + STORY.round2.closed)}; ${eur(STORY.round2.ownCash + STORY.round2.pim)} of it cash and Pim`,
     }),
   ][stage];
 
@@ -425,10 +427,15 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <div className="open-debt" aria-live="polite">
+        <div className="open-debt">
           <p className="open-debt-label">{t({ tr: "Açık borç", en: "Open debt" })}</p>
-          <p className="open-debt-figure num">{eur(shown)}</p>
-          <p className="open-debt-note">{note}</p>
+          <p className="open-debt-figure num" aria-hidden="true">
+            {eur(shown)}
+          </p>
+          <p className="open-debt-note" aria-live="polite">
+            <span className="visually-hidden">{eur(open)}. </span>
+            {note}
+          </p>
         </div>
       </div>
 
@@ -456,12 +463,19 @@ export function Hero() {
       </figure>
 
       <div className="wrap ledger">
-        <div className="ledger-bar" role="img" aria-label={segments.map((g) => `${g.label} ${eur(g.value)}`).join(", ")}>
+        <div className="ledger-bar" role="img" aria-label={segments.filter((g) => g.value > 0n).map((g) => `${g.label} ${eur(g.value)}`).join(", ")}>
           {segments.map((g) => {
             const left = (cursor / total) * 100;
-            const width = (Number(g.value) / total) * 100;
+            const width = Number(g.value) / total;
             cursor += Number(g.value);
-            return <span key={g.kind} className={`seg seg-${g.kind}`} style={{ left: `${left}%`, width: `${width}%` }} title={`${g.label} ${eur(g.value)}`} />;
+            return (
+              <span
+                key={g.kind}
+                className={`seg seg-${g.kind}`}
+                style={{ transform: `translateX(${left}%) scaleX(${width})` }}
+                title={`${g.label} ${eur(g.value)}`}
+              />
+            );
           })}
         </div>
         <button type="button" className="replay" onClick={play} aria-label={t({ tr: "Turları tekrar oynat", en: "Replay the rounds" })}>
@@ -471,18 +485,13 @@ export function Hero() {
           </svg>
         </button>
         <ul className="ledger-labels num">
-          {(() => {
-            let c = 0;
-            return segments.map((g) => {
-              const left = (c / total) * 100;
-              c += Number(g.value);
-              return (
-                <li key={g.kind} className={`lab-${g.kind}`} style={{ left: `${left}%` }}>
-                  <span>{g.label}</span> {eur(g.value)}
-                </li>
-              );
-            });
-          })()}
+          {segments
+            .filter((g) => g.value > 0n)
+            .map((g) => (
+              <li key={g.kind} className={`lab-${g.kind}`}>
+                <span>{g.label}</span> {eur(g.value)}
+              </li>
+            ))}
         </ul>
       </div>
       <MosaicBorder tall />

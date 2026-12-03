@@ -12,7 +12,7 @@ import { useT } from "@/lib/i18n";
 const KNOT =
   "M318 168H482V262H334V184H466V246H350V200H450V230H366V216H434";
 // The same cord, straightened and laid off to the right.
-const CORD = "M318 168H560";
+const CORD = "M330 201H536";
 
 export function Linchpin() {
   const t = useT();
@@ -25,13 +25,13 @@ export function Linchpin() {
         <path className="lp-knot" d={KNOT} pathLength={1} />
         <path className="lp-cord" d={CORD} pathLength={1} />
         <g className="lp-pin">
-          <polygon points="272,118 284,118 281,246 275,246" />
-          <circle cx="278" cy="114" r="13" />
-          <circle className="lp-eye" cx="278" cy="114" r="5" />
+          <polygon points="320,118 332,118 329,246 323,246" />
+          <circle cx="326" cy="114" r="13" />
+          <circle className="lp-eye" cx="326" cy="114" r="5" />
         </g>
       </svg>
       <div className="linchpin-controls">
-        <button type="button" className="button button-bronze" aria-pressed={pulled} onClick={() => setPulled((p) => !p)}>
+        <button type="button" className="button button-bronze" onClick={() => setPulled((p) => !p)}>
           {pulled ? t({ tr: "Pimi geri tak", en: "Put the pin back" }) : t({ tr: "Pimi çek", en: "Pull the pin" })}
         </button>
         <p aria-live="polite">

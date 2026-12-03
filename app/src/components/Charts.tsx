@@ -53,7 +53,7 @@ function RangeRows({ rows, max }: { rows: Row[]; max: number }) {
             <text className="chart-label" x={X0 - 10} y={y + 4} textAnchor="end">
               {r.label}
             </text>
-            <rect className="chart-bar" x={x(r.from)} y={y - 4} width={Math.max(8, x(r.to) - x(r.from))} height={8} >
+            <rect className="chart-bar" x={x(r.from)} y={y - 6} width={Math.max(8, x(r.to) - x(r.from))} height={12}>
               <title>{r.title}</title>
             </rect>
             <text className="chart-value" x={fits ? right : x(r.from) - 6} y={y + 4} textAnchor={fits ? "start" : "end"}>
@@ -118,7 +118,7 @@ export function CarryChart() {
         <rect className="chart-bar" x={X0} y={18} width={x(share) - X0} height={12} >
           <title>{t({ tr: `Faiz: yaklaşık ${fmt(cost)} TL`, en: `Interest: about TRY ${fmt(cost)}` })}</title>
         </rect>
-        <text className="chart-value" x={X1 + 8} y={28}>
+        <text className="chart-value" x={X1} y={12} textAnchor="end">
           {fmt(principal)}
         </text>
         <text className="chart-value brick" x={X0} y={52}>

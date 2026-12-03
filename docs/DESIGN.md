@@ -98,5 +98,5 @@ One orchestrated moment, on the frieze only, once per load and on "Replay":
 3. The original knot stays as a 12 % brick ghost, so the last frame shows before and after.
 4. The ledger bar under the diagram splits into set-off, cash, Pim and what is left as each round settles.
 
-Only `transform`, `opacity` and `stroke-width` animate. With `prefers-reduced-motion` the end state shows at once.
+Only `transform`, `opacity` and `stroke-width` animate, plus `stroke-dashoffset` for the cord in the Pim drawing. With `prefers-reduced-motion` the end state shows at once.
 Nothing else on the page moves by itself.

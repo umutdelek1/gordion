@@ -18,7 +18,7 @@ and leg is a whole cent (10,000 units).
   credit line = limit − owed (`creditLineAfter`); LTV ≤ 90%. A member with a loan that sells receivables or draws in
   a settle must keep principal ≤ creditLimit(sold) + payout. Draws happen inside `settle`, and Gordion checks its own balance
   that the loan arrived. Repayment is taken from the member's later *settled* payouts before anything else; refunds
-  of aborted rounds are the member's own cash. There is no write-off path for bad debt (prototype limit).
+  of aborted rounds are the member's own cash. There is no write-off path for bad debt (known limit).
 
 ## Settle invariants
 

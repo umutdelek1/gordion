@@ -87,6 +87,11 @@
       "what": "Marmara's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee); the pimEUR share price rises",
       "chainId": 43113,
       "txHash": "0xe8061fbb5a5b82dea22237af400cb2a6a356ff715705c4144d77af074317bdd8"
+    },
+    {
+      "what": "Round 4 opened and left open, so the sandbox can simulate settles against live state",
+      "chainId": 43113,
+      "txHash": "0x119bb9486a548f0f1e02cf00dcc8e9d2823784ff3ee0c98a492371f006ffa600"
     }
   ],
   "mocked": [

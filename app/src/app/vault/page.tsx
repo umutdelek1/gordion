@@ -200,8 +200,8 @@ export default function VaultPage() {
               </li>
               <li>
                 {t({
-                  tr: "Prototip sınırı: batık kredi için zarar yazma mekanizması yok. Gerçek kullanımda sigorta payı ve tahsilat süreci gerekir.",
-                  en: "Prototype limit: there is no write-off path for bad debt. Real use needs a loss reserve and a collection process.",
+                  tr: "Bilinen sınır: batık kredi için zarar yazma mekanizması yok. Gerçek kullanımda sigorta payı ve tahsilat süreci gerekir.",
+                  en: "Known limit: there is no write-off path for bad debt. Real use needs a loss reserve and a collection process.",
                 })}
               </li>
             </ul>

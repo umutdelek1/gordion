@@ -24,6 +24,19 @@ const RINGS: Ring[] = [
 
 const ease = (p: number) => p * p * (3 - 2 * p);
 
+// Cloud bands across the disc: [y, height, light?, opacity]
+const BANDS: [number, number, boolean, number][] = [
+  [268, 22, true, 0.35],
+  [300, 10, false, 0.3],
+  [326, 26, true, 0.28],
+  [362, 8, false, 0.35],
+  [384, 30, true, 0.22],
+  [424, 12, false, 0.4],
+  [446, 20, true, 0.3],
+  [480, 9, false, 0.3],
+  [500, 24, true, 0.25],
+];
+
 function Rings({ p }: { p: number }) {
   const offsets: Record<number, number> = { 1: -p * 900, 2: p * 700, 3: -p * 1200 };
   return (
@@ -64,11 +77,18 @@ export function Planet({ p }: { p: number }) {
                 <stop offset="55%" style={{ stopColor: "var(--body-2)" }} />
                 <stop offset="100%" style={{ stopColor: "var(--body-3)" }} />
               </radialGradient>
+              <radialGradient id="pl-shade" cx="34%" cy="26%" r="85%">
+                <stop offset="55%" style={{ stopColor: "#000", stopOpacity: 0 }} />
+                <stop offset="100%" style={{ stopColor: "#000", stopOpacity: 0.55 }} />
+              </radialGradient>
               <linearGradient id="pl-rim" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" style={{ stopColor: "var(--rim)", stopOpacity: 0.95 }} />
                 <stop offset="40%" style={{ stopColor: "var(--rim)", stopOpacity: 0.18 }} />
                 <stop offset="100%" style={{ stopColor: "var(--rim)", stopOpacity: 0 }} />
               </linearGradient>
+              <clipPath id="pl-disc">
+                <circle cx="400" cy="400" r="150" />
+              </clipPath>
               <clipPath id="pl-front">
                 <rect x="0" y="400" width="800" height="400" />
               </clipPath>
@@ -79,6 +99,21 @@ export function Planet({ p }: { p: number }) {
                 <Rings p={p} />
               </g>
               <circle cx="400" cy="400" r="150" fill="url(#pl-body)" />
+              {/* Cloud bands, parallel to the rings */}
+              <g clipPath="url(#pl-disc)">
+                {BANDS.map(([y, h, light, o], i) => (
+                  <rect
+                    key={i}
+                    x={240}
+                    y={y}
+                    width={320}
+                    height={h}
+                    style={{ fill: light ? "var(--band)" : "var(--band-dark)" }}
+                    opacity={o}
+                  />
+                ))}
+                <circle cx="400" cy="400" r="150" fill="url(#pl-shade)" />
+              </g>
               <circle cx="400" cy="400" r="149" fill="none" stroke="url(#pl-rim)" strokeWidth="2.2" />
               <g fill="none" strokeLinecap="round" clipPath="url(#pl-front)">
                 <Rings p={p} />

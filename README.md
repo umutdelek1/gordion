@@ -81,6 +81,10 @@ and the explorer for verified source. If your project deploys nothing, write
 ### 3.2 Transactions the demo shows
 
 Simulation on the tEUR test token: the six companies and their invoices are fictional; the transactions are real.
+The firms are named after the craft word of their own step, so the names tell the chain: Öreke İplik (yarn; öreke is
+the distaff), Çözgü Dokuma (weaving; çözgü is the warp), Kökboya Boyahanesi (dyeing; madder), Teyel Konfeksiyon
+(garments; the basting stitch), Bohça Ambalaj (packaging; the wrapping cloth) and Arasta Mağazaları (retail; a row of
+bazaar shops). Each name was checked against Turkish company listings to avoid real firms in the same trade.
 All 61 transactions of the demo run, with blocks, are in [`contracts/demo/fuji-run.json`](contracts/demo/fuji-run.json)
 and on the [audit page](https://gordion-three.vercel.app/audit).
 
@@ -340,7 +344,8 @@ solver, including the credit rule. GitHub Actions runs all of them plus the app'
 │   ├── test/               Attacks, Security, Fuzz, Pim, DemoParity (+ fixtures/demo-story.json)
 │   ├── script/Deploy.s.sol deploy, wire and seed
 │   ├── deployments/        43113.json: addresses and transactions on Fuji
-│   └── demo/fuji-run.json  the 61 signed transactions of the demo run, with their Fuji blocks
+│   └── demo/               fuji-deploy.json and fuji-run.json: the signed deployment and the 61 demo
+│                           transactions, with their Fuji blocks
 ├── packages/solver/        the round solver (TypeScript)
 ├── app/                    web app (Next.js); scripts/demo-run.mts plays the demo on a replica
 ├── scripts/                submission check, demo fixture generator

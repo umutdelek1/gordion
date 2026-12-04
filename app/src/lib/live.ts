@@ -35,7 +35,8 @@ const VAULT_SEED = 150_000n * EUR;
 // Gas is cheap on Fuji (base fee in wei today); these amounts cover what a transaction must hold upfront at the
 // 0.2 gwei fee cap many times over, so a visitor's keys can run several clusters before asking for more.
 const FIRM_GAS = 500_000_000_000_000n; // 0.0005 AVAX each
-const FUNDING_WINDOW = 25n;
+// Long enough for Arasta's deposit to land after openRound, short enough not to keep the visitor waiting.
+const FUNDING_WINDOW = 12n;
 const SETTLE_WINDOW = 7n * DAY;
 const STORAGE = "gordion.live.v1";
 
@@ -236,11 +237,10 @@ async function sendAll(client: PublicClient, save: LiveSave, txs: Tx[], report: 
       }
     }),
   );
-  const receipts = await Promise.all(hashes.map((hash) => client.waitForTransactionReceipt({ hash, pollingInterval: 700, timeout: 120_000 })));
-  const blocks = new Map<bigint, bigint>();
-  for (const r of receipts) {
-    if (!blocks.has(r.blockNumber)) blocks.set(r.blockNumber, (await client.getBlock({ blockNumber: r.blockNumber })).timestamp);
-  }
+  const receipts = await Promise.all(hashes.map((hash) => client.waitForTransactionReceipt({ hash, pollingInterval: 350, timeout: 120_000 })));
+  const blockNumbers = [...new Set(receipts.map((r) => r.blockNumber))];
+  const stamps = await Promise.all(blockNumbers.map((b) => client.getBlock({ blockNumber: b }).then((x) => x.timestamp)));
+  const blocks = new Map(blockNumbers.map((b, i) => [b, stamps[i]!]));
   receipts.forEach((r, i) => {
     const t = txs[i]!;
     const ok = r.status === "success";
@@ -267,7 +267,7 @@ export async function waitForChain(client: PublicClient, ts: bigint, signal?: { 
   for (;;) {
     if (signal?.cancelled) throw new Error("cancelled");
     if ((await chainNow(client)) >= ts) return;
-    await new Promise((r) => setTimeout(r, 1_000));
+    await new Promise((r) => setTimeout(r, 500));
   }
 }
 
@@ -308,8 +308,9 @@ const vatHash = (k: FirmKey, op: string) => keccak256(toBytes(`GORDION-LIVE-VKN-
 export async function fundFirms(client: PublicClient, save: LiveSave, report: Report) {
   const w = who(save);
   const txs: Tx[] = [];
-  for (const f of FIRMS) {
-    const bal = await client.getBalance({ address: w.firm[f.key].address });
+  const bals = await Promise.all(FIRMS.map((f) => client.getBalance({ address: w.firm[f.key].address })));
+  for (const [i, f] of FIRMS.entries()) {
+    const bal = bals[i]!;
     if (bal < FIRM_GAS / 2n) txs.push({ label: `AVAX for gas → ${f.key}`, from: w.operator, to: w.firm[f.key].address, data: "0x", value: FIRM_GAS });
   }
   if (txs.length) await sendAll(client, save, txs, report);
@@ -386,13 +387,20 @@ export async function setUpCluster(client: PublicClient, save: LiveSave, report:
   }
   const clusterId = BigInt(save.clusterId);
   const members: Tx[] = [];
-  for (const f of FIRMS) {
-    const m = w.firm[f.key];
-    const exists = (await read<readonly [Addr, Addr, Hex, boolean]>(client, ADDRESSES.gordion, gordionAbi, "members", [clusterId, m.address]))[3];
-    if (exists) continue;
-    // One key per firm here: it is the firm's admin, its ops key and its payout account.
-    const message = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "joinMessage", [clusterId, m.address, m.address, m.address, vatHash(f.key, op.address)]);
-    const sig = await m.signMessage({ message: { raw: message } });
+  // Reads for all six firms go out together (the transport batches them) instead of one after another.
+  const joins = await Promise.all(
+    FIRMS.map(async (f) => {
+      const m = w.firm[f.key];
+      const exists = (await read<readonly [Addr, Addr, Hex, boolean]>(client, ADDRESSES.gordion, gordionAbi, "members", [clusterId, m.address]))[3];
+      if (exists) return null;
+      // One key per firm here: it is the firm's admin, its ops key and its payout account.
+      const message = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "joinMessage", [clusterId, m.address, m.address, m.address, vatHash(f.key, op.address)]);
+      return { f, m, sig: await m.signMessage({ message: { raw: message } }) };
+    }),
+  );
+  for (const j of joins) {
+    if (!j) continue;
+    const { f, m, sig } = j;
     members.push({
       label: `addMember ${f.key}`,
       from: op,
@@ -411,11 +419,15 @@ export async function writeInvoices(client: PublicClient, save: LiveSave, report
   const now = await chainNow(client);
   const txs: Tx[] = [];
   const pending: { number: string; id: Hex }[] = [];
-  for (const inv of INVOICES) {
-    if (inv.number === UPLOADED) continue;
+  const looked = await Promise.all(
+    INVOICES.filter((inv) => inv.number !== UPLOADED).map(async (inv) => {
+      const id = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "invoiceId", [clusterId, w.firm[inv.seller].address, numberHash(inv.number)]);
+      const status = (await read<readonly unknown[]>(client, ADDRESSES.gordion, gordionAbi, "invoices", [id]))[7] as number;
+      return { inv, id, status };
+    }),
+  );
+  for (const { inv, id, status } of looked) {
     const seller = w.firm[inv.seller];
-    const id = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "invoiceId", [clusterId, seller.address, numberHash(inv.number)]);
-    const status = (await read<readonly unknown[]>(client, ADDRESSES.gordion, gordionAbi, "invoices", [id]))[7] as number;
     if (Number(status) !== 0) {
       if (!save.invoices.some((i) => i.id === id)) save.invoices.push({ number: inv.number, id });
       continue;
@@ -439,10 +451,10 @@ export async function writeInvoices(client: PublicClient, save: LiveSave, report
     if (txs.length) await sendAll(client, save, txs, report);
   } finally {
     // Keep whatever landed, so a retry picks up from the chain.
-    for (const p of pending) {
-      const status = (await read<readonly unknown[]>(client, ADDRESSES.gordion, gordionAbi, "invoices", [p.id]))[7] as number;
-      if (Number(status) !== 0 && !save.invoices.some((i) => i.id === p.id)) save.invoices.push(p);
-    }
+    const after = await Promise.all(pending.map((p) => read<readonly unknown[]>(client, ADDRESSES.gordion, gordionAbi, "invoices", [p.id])));
+    pending.forEach((p, i) => {
+      if (Number(after[i]![7]) !== 0 && !save.invoices.some((x) => x.id === p.id)) save.invoices.push(p);
+    });
     storeSave(save);
   }
   save.stage = "invoiced";
@@ -701,9 +713,11 @@ export async function claimAll(client: PublicClient, save: LiveSave, n: 2 | 3, r
   const w = who(save);
   const clusterId = BigInt(save.clusterId!);
   const txs: Tx[] = [];
-  for (const f of FIRMS) {
-    const m = await read<readonly [bigint, bigint, bigint, boolean]>(client, ADDRESSES.gordion, gordionAbi, "memberRounds", [clusterId, BigInt(n), w.firm[f.key].address]);
-    if (m[3]) continue;
+  const rounds = await Promise.all(
+    FIRMS.map((f) => read<readonly [bigint, bigint, bigint, boolean]>(client, ADDRESSES.gordion, gordionAbi, "memberRounds", [clusterId, BigInt(n), w.firm[f.key].address])),
+  );
+  for (const [i, f] of FIRMS.entries()) {
+    if (rounds[i]![3]) continue;
     txs.push({ label: `claim round ${n} ${f.key}`, from: w.operator, to: ADDRESSES.gordion, data: call(gordionAbi, "claim", [clusterId, BigInt(n), w.firm[f.key].address, w.firm[f.key].address]) });
   }
   if (txs.length) await sendAll(client, save, txs, report);

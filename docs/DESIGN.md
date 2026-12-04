@@ -75,3 +75,9 @@ than scrolling inside a hidden-scrollbar box, which cropped the graph; on short 
 The caption under the figures is gone (the graph's legend says the same); the ledger heading uses the mono gold label
 and shows the last five transactions. For two firms that owe each other, each plan chip sits at 30% from its own
 debtor, so the pair's chips never stack.
+
+**Live page pace (5 Dec):** finished steps fold to one line ("Details" opens them) and the page glides to the next
+active step when one finishes, so the left column no longer grows with every step. Steps sit closer (28 px, 30 px
+titles). On chain, rounds 2 and 3 use a 12 s funding window (was 25 s; the contract's minimum is 10 s), reads that ran
+one after another now go out together, receipts are polled every 350 ms and chain-clock waits tick every 500 ms. The
+15 s veto window stays: the contract's minimum, and round 1 can only include invoices past it at the round's cutoff.

@@ -212,6 +212,20 @@ export default function PlayPage() {
     return undefined;
   }, [plans, view]);
 
+  // When a step finishes, bring the next one into view so the visitor does not have to scroll down to it.
+  const lastStage = useRef<Stage | null>(null);
+  useEffect(() => {
+    const prev = lastStage.current;
+    lastStage.current = stage;
+    if (prev === null || prev === stage) return;
+    const el = document.querySelector<HTMLElement>(".lstep.active");
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top > 80 && top < window.innerHeight * 0.6) return; // already in view
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: window.scrollY + top - 24, behavior: reduce ? "auto" : "smooth" });
+  }, [stage]);
+
   if (!save) return <section className="page wrap audit" />;
   const w = who(save);
   const settledRounds = [1, 2, 3].filter((n) => view?.rounds[n]?.phase === 2);
@@ -253,7 +267,12 @@ export default function PlayPage() {
       <div className="play-grid">
         <div className="play-steps">
           {/* 1 ------------------------------------------------------------------------------------------- gas */}
-          <Step n={1} title={t({ tr: "Gas al", en: "Get gas" })} state={stepState("funded", "new")}>
+          <Step
+            n={1}
+            title={t({ tr: "Gas al", en: "Get gas" })}
+            state={stepState("funded", "new")}
+            summary={t({ tr: "Operatör ve altı firma test AVAX’ı aldı.", en: "The operator and the six firms have test AVAX." })}
+          >
             <p className="round-note">
               {t({
                 tr: "Fuji’deki her işlem biraz test AVAX’ı ister. Gordion’un sunucusu operatör anahtarına küçük bir miktar gönderir, operatör de altı firmaya dağıtır.",
@@ -282,8 +301,8 @@ export default function PlayPage() {
                           const r = await askDrip(who(s).operator.address);
                           if (!r.ok) throw new Error(t({ tr: `Gas sunucusu gönderemedi (${r.error}). Faucet’i kullanabilirsin.`, en: `The gas server could not send (${r.error}). You can use the faucet.` }));
                           if (r.hash) report({ label: "AVAX for gas → operator", state: "sent", hash: r.hash });
-                          for (let i = 0; i < 60 && bal < NEEDED; i++) {
-                            await new Promise((x) => setTimeout(x, 1_000));
+                          for (let i = 0; i < 120 && bal < NEEDED; i++) {
+                            await new Promise((x) => setTimeout(x, 500));
                             bal = await publicClient.getBalance({ address: who(s).operator.address });
                           }
                           if (bal < NEEDED) throw new Error(t({ tr: "Gas henüz gelmedi.", en: "The gas has not arrived yet." }));
@@ -316,7 +335,12 @@ export default function PlayPage() {
           </Step>
 
           {/* 2 ------------------------------------------------------------------------------------------- cluster */}
-          <Step n={2} title={t({ tr: "Kümeni kur", en: "Set up your cluster" })} state={stepState("cluster", "funded")}>
+          <Step
+            n={2}
+            title={t({ tr: "Kümeni kur", en: "Set up your cluster" })}
+            state={stepState("cluster", "funded")}
+            summary={t({ tr: `Küme #${save.clusterId ?? ""} kuruldu; Pim Kasan €150.000 likiditeyle hazır.`, en: `Cluster #${save.clusterId ?? ""} is set up; your Pim vault holds €150,000.` })}
+          >
             <p className="round-note">
               {t({
                 tr: `Operatör kendi Pim Kasası’nı zincire kurar ve içine €150.000 test likiditesi koyar. Sonra kümeyi kurar: itiraz süresi ${CLUSTER.eligibilityDelay} sn, kredi oranı %${CLUSTER.ltvBps / 100}, kredi ücreti %${(CLUSTER.feeBps / 100).toLocaleString("tr-TR")}. Altı firma imzalı katılım mesajıyla üye olur.`,
@@ -342,7 +366,12 @@ export default function PlayPage() {
           </Step>
 
           {/* 3 ------------------------------------------------------------------------------------------- invoices */}
-          <Step n={3} title={t({ tr: "Faturaları kes", en: "Write the invoices" })} state={stepState("invoiced", "cluster")}>
+          <Step
+            n={3}
+            title={t({ tr: "Faturaları kes", en: "Write the invoices" })}
+            state={stepState("invoiced", "cluster")}
+            summary={t({ tr: "On fatura zincirde, her biri satıcısının anahtarıyla yazıldı.", en: "Ten invoices are on chain, each written with its seller’s key." })}
+          >
             <p className="round-note">
               {t({
                 tr: "On fatura, satıcı firmanın kendi anahtarıyla zincire yazılır. Hepsi kurgusal bir tekstil zincirinin vadesi geçmiş faturaları.",
@@ -363,13 +392,23 @@ export default function PlayPage() {
           </Step>
 
           {/* 4 ------------------------------------------------------------------------------------------- e-invoice */}
-          <Step n={4} title={t({ tr: "E-faturayı yükle", en: "Upload the e-invoice" })} state={stepState("uploaded", "invoiced")}>
+          <Step
+            n={4}
+            title={t({ tr: "E-faturayı yükle", en: "Upload the e-invoice" })}
+            state={stepState("uploaded", "invoiced")}
+            summary={t({ tr: "On birinci fatura e-faturadan zincire yazıldı (TYL-2026-4410, €74.000).", en: "The eleventh invoice went on chain from the e-invoice (TYL-2026-4410, €74,000)." })}
+          >
             <EInvoiceStep save={save} active={stage === "invoiced"} busy={busy} act={act} report={report} eur={eur} />
             {err("upload")}
           </Step>
 
           {/* 5 ------------------------------------------------------------------------------------------- accept */}
-          <Step n={5} title={t({ tr: "Borçlu masası", en: "The debtor’s desk" })} state={stepState("accepted", "uploaded")}>
+          <Step
+            n={5}
+            title={t({ tr: "Borçlu masası", en: "The debtor’s desk" })}
+            state={stepState("accepted", "uploaded")}
+            summary={t({ tr: "11 fatura borçlularınca onaylandı.", en: "All 11 invoices accepted by their debtors." })}
+          >
             <p className="round-note">
               {t({
                 tr: "Bir fatura ancak borçlusu onaylarsa mahsuba girer. Borçlular faturaları zincirden okur ve kendi anahtarlarıyla onaylar; onaydan sonra itiraz süresi başlar.",
@@ -596,16 +635,41 @@ export default function PlayPage() {
 
 // ---------------------------------------------------------------------------------------------------- pieces
 
-function Step({ n, title, state, children }: { n: number; title: string; state: "done" | "active" | "locked"; children: ReactNode }) {
+function Step({
+  n,
+  title,
+  state,
+  summary,
+  children,
+}: {
+  n: number;
+  title: string;
+  state: "done" | "active" | "locked";
+  /** One line shown in place of the body once the step is done; the body opens with "Details". */
+  summary?: string;
+  children: ReactNode;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const folded = state === "done" && !!summary && !open;
+  const bodyId = `lstep-body-${n}`;
   return (
-    <article className={`round lstep ${state}`} aria-current={state === "active" ? "step" : undefined}>
+    <article className={`round lstep ${state}${folded ? " folded" : ""}`} aria-current={state === "active" ? "step" : undefined} data-step={n}>
       <header>
         <span className="lstep-n" aria-hidden="true">
           {state === "done" ? "✓" : n}
         </span>
         <h3>{title}</h3>
+        {state === "done" && summary && (
+          <button type="button" className="lstep-toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)}>
+            {open ? t({ tr: "Gizle", en: "Hide" }) : t({ tr: "Ayrıntılar", en: "Details" })}
+          </button>
+        )}
       </header>
-      <div className="lstep-body">{children}</div>
+      {folded && <p className="lstep-summary">{summary}</p>}
+      <div className="lstep-body" id={bodyId} hidden={folded}>
+        {children}
+      </div>
     </article>
   );
 }
@@ -828,7 +892,21 @@ function RoundStep(props: {
   const byId = new Map(props.invoices.map((i) => [i.id.toLowerCase(), i]));
   const draws = plan ? (Object.entries(plan.draw) as [FirmKey, bigint][]) : [];
   return (
-    <Step n={n + 5} title={props.title} state={props.state}>
+    <Step
+      n={n + 5}
+      title={props.title}
+      state={props.state}
+      summary={
+        round && props.settled
+          ? t({
+              tr: `${eur(round.closed)} borç kapandı; ${eur(round.cashUsed - round.pimUsed)} nakit${round.pimUsed > 0n ? ` ve ${eur(round.pimUsed)} Pim kredisi` : ""} kullanıldı.`,
+              en: `${eur(round.closed)} of debt closed with ${eur(round.cashUsed - round.pimUsed)} of cash${round.pimUsed > 0n ? ` and ${eur(round.pimUsed)} of Pim credit` : ""}.`,
+            })
+          : props.settled
+            ? t({ tr: "Tur takas edildi.", en: "The round is settled." })
+            : undefined
+      }
+    >
       <p className="round-note">{props.intro}</p>
       {props.canOpen && (
         <div className="btns">

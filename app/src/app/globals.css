@@ -2558,3 +2558,30 @@ h2 em {
     padding-bottom: 40px;
   }
 }
+
+/* ------------------------------------------------------------------ live page: the visitor's wallet */
+
+.wallet-opt {
+  margin-top: 16px;
+  border-left: 2px solid var(--rule);
+  padding-left: 16px;
+}
+
+.wallet-opt.on {
+  border-left-color: var(--gold);
+}
+
+.wallet-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--bg);
+  padding: 12px 22px;
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}

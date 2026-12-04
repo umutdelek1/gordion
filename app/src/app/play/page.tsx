@@ -7,7 +7,7 @@ import { LiveGraph } from "@/components/LiveGraph";
 import { loadAudit, type Audit } from "@/lib/audit";
 import { publicClient } from "@/lib/chain";
 import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "@/lib/demo";
-import { addressUrl, EUR, formatEur, txUrl } from "@/lib/format";
+import { ADDRESSES, addressUrl, EUR, formatEur, txUrl } from "@/lib/format";
 import { useLang, useT } from "@/lib/i18n";
 import {
   acceptAll,
@@ -21,7 +21,7 @@ import {
   freshSave,
   fundFirms,
   loadSave,
-  NEEDED,
+  neededFor,
   openRound,
   payoutAttempts,
   planLive,
@@ -51,11 +51,13 @@ import {
   type Upload,
 } from "@/lib/live";
 import { parseUblTr, type EInvoice } from "@/lib/ubl";
+import { connectWallet, currentAccount, injected, onWalletPrompt } from "@/lib/wallet";
 
 const client = publicClient as never;
 const NAME = Object.fromEntries(FIRMS.map((f) => [f.key, f.name])) as Record<FirmKey, string>;
 const SHORT: Record<FirmKey, string> = { oreke: "Öreke", cozgu: "Çözgü", kokboya: "Kökboya", teyel: "Teyel", bohca: "Bohça", arasta: "Arasta" };
 const FAUCET = "https://core.app/tools/testnet-faucet/?subnet=c&token=c";
+const ADDRESSES_TOKEN = ADDRESSES.token;
 
 type Tr = { tr: string; en: string };
 interface View {
@@ -261,21 +263,28 @@ export default function PlayPage() {
 
   /** Step 1: gas from the site's server to the operator, then the operator funds the six firms. */
   const gasStep = async (s: LiveSave) => {
+    const needed = neededFor(s);
     let bal = await publicClient.getBalance({ address: who(s).operator.address });
-    if (bal < NEEDED) {
+    if (bal < needed) {
       if (!drip) throw new Error(t({ tr: "Gas sunucusu kapalı. Aşağıdaki adrese faucet’ten test AVAX gönder, sonra tekrar bas.", en: "The gas server is off. Send test AVAX to the address above from the faucet, then press again." }));
       const r = await askDrip(who(s).operator.address);
       if (!r.ok) throw new Error(t({ tr: `Gas sunucusu gönderemedi (${r.error}). Faucet’i kullanabilirsin.`, en: `The gas server could not send (${r.error}). You can use the faucet.` }));
       if (r.hash) report({ label: "AVAX for gas → operator", state: "sent", hash: r.hash });
-      for (let i = 0; i < 120 && bal < NEEDED; i++) {
+      for (let i = 0; i < 120 && bal < needed; i++) {
         await new Promise((x) => setTimeout(x, 500));
         bal = await publicClient.getBalance({ address: who(s).operator.address });
       }
-      if (bal < NEEDED) throw new Error(t({ tr: "Gas henüz gelmedi.", en: "The gas has not arrived yet." }));
+      if (bal < needed) throw new Error(t({ tr: "Gas henüz gelmedi.", en: "The gas has not arrived yet." }));
       report({ label: "AVAX for gas → operator", state: "done", hash: r.hash });
       if (r.hash) s.steps.push({ label: "AVAX for gas → operator", hash: r.hash, block: "0", ts: "0", ok: true });
     }
     await fundFirms(client, s, report);
+  };
+
+  /** Step 2. A wallet connected after step 1 still needs its share of gas, so the operator tops it up first. */
+  const clusterStep = async (s: LiveSave) => {
+    if (s.wallet) await fundFirms(client, s, report);
+    await setUpCluster(client, s, report);
   };
 
   /** Runs the remaining steps one after another with the same functions as the buttons; stops after a failed step. */
@@ -292,7 +301,7 @@ export default function PlayPage() {
             await act("gas", gasStep);
             break;
           case "funded":
-            await act("cluster", (x) => setUpCluster(client, x, report));
+            await act("cluster", clusterStep);
             break;
           case "cluster":
             await act("invoices", (x) => writeInvoices(client, x, report));
@@ -339,6 +348,7 @@ export default function PlayPage() {
 
   return (
     <section className="page wrap audit play">
+      <WalletPrompt />
       <div className="play-grid">
         <div className="play-intro">
           <h2>{t({ tr: "Canlı dene", en: "Try it live" })}</h2>
@@ -362,8 +372,10 @@ export default function PlayPage() {
                 </p>
               </div>
               {auto && (() => {
-                const total = AUTO_LEFT.new;
-                const left = Math.max(2, AUTO_LEFT[stage] - Math.round((now - stageSince.current) / 1000));
+                // With a wallet the two cash rounds hold a 60 s funding window instead of 10 s.
+                const walletExtra = (st: Stage) => (!save.wallet ? 0 : !atLeast(st, "r2-open") ? 100 : !atLeast(st, "r3-open") ? 50 : st === "r3-open" ? 50 : 0);
+                const total = AUTO_LEFT.new + walletExtra("new");
+                const left = Math.max(2, AUTO_LEFT[stage] + walletExtra(stage) - Math.round((now - stageSince.current) / 1000));
                 const stepNo = Math.min(9, AUTO_STEP[stage]);
                 return (
                   <div className="autoplay-progress" role="status">
@@ -407,6 +419,17 @@ export default function PlayPage() {
               </a>
               {view && ` · ${Number(formatEther(view.gas)).toFixed(4)} AVAX`}
             </p>
+            <WalletOption
+              save={save}
+              locked={!!save.clusterId}
+              busy={!!busy}
+              onChange={(addr) => {
+                const s = saveRef.current!;
+                s.wallet = addr;
+                storeSave(s);
+                bump();
+              }}
+            />
             {stage === "new" && (
               <>
                 <div className="btns">
@@ -454,7 +477,7 @@ export default function PlayPage() {
             </p>
             {stage === "funded" && (
               <div className="btns">
-                <button className="btn" type="button" disabled={!!busy} onClick={() => act("cluster", (s) => setUpCluster(client, s, report))}>
+                <button className="btn" type="button" disabled={!!busy} onClick={() => act("cluster", clusterStep)}>
                   {busy === "cluster" ? t({ tr: "Kuruluyor…", en: "Setting up…" }) : t({ tr: "Kasayı ve kümeyi kur", en: "Create the vault and the cluster" })}
                 </button>
               </div>
@@ -1470,6 +1493,108 @@ function Ledger({ log, save }: { log: LogLine[]; save: LiveSave }) {
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------- your wallet
+
+/** Optional: the visitor's own wallet plays Arasta, the retailer that pays in cash. Chosen before the cluster exists. */
+function WalletOption({ save, locked, busy, onChange }: { save: LiveSave; locked: boolean; busy: boolean; onChange: (addr: `0x${string}` | undefined) => void }) {
+  const t = useT();
+  const [state, setState] = useState<{ kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string }>({ kind: "idle" });
+  const [has, setHas] = useState<boolean | null>(null);
+  const [linked, setLinked] = useState<boolean | null>(null);
+  useEffect(() => {
+    setHas(Boolean(injected()));
+    if (save.wallet)
+      currentAccount().then((a) => setLinked(Boolean(a && a.toLowerCase() === save.wallet!.toLowerCase())));
+  }, [save.wallet]);
+  const connect = async () => {
+    setState({ kind: "busy" });
+    try {
+      const a = await connectWallet();
+      onChange(a);
+      setLinked(true);
+      setState({ kind: "idle" });
+    } catch (e) {
+      setState({ kind: "error", message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  const showToken = async () => {
+    try {
+      await injected()?.request({
+        method: "wallet_watchAsset",
+        params: { type: "ERC20", options: { address: ADDRESSES_TOKEN, symbol: "tEUR", decimals: 6 } },
+      });
+    } catch {
+      // the visitor said no, or the wallet does not support it
+    }
+  };
+  if (save.wallet)
+    return (
+      <div className="wallet-opt on">
+        <p className="round-note">
+          {t({
+            tr: "Arasta’yı kendi cüzdanın oynuyor: Arasta’nın test nakdini basmak, borçlu olduğu faturaları onaylamak ve her turdaki nakit yatırımı senin cüzdanından gider, her birini sen onaylarsın. Arasta’nın ödemeleri de cüzdanına gelir. Nakit turlarında fonlama penceresi, onaylaman için 60 saniye.",
+            en: "Your own wallet plays Arasta: minting Arasta’s test cash, accepting the invoices it owes and its cash deposit in each round go from your wallet, each one approved by you. Arasta’s payouts come to your wallet too. In the cash rounds the funding window is 60 seconds, so you have time to approve.",
+          })}
+        </p>
+        <p className="round-note small-note">
+          {t({ tr: "Arasta’nın cüzdanı: ", en: "Arasta’s wallet: " })}
+          <a className="mono" href={addressUrl(save.wallet)}>
+            {save.wallet}
+          </a>
+          {linked === false && <span className="soft">{t({ tr: " (cüzdan şu an bağlı değil: Arasta’nın adımlarından önce yeniden bağla)", en: " (wallet not connected right now: connect it again before Arasta’s steps)" })}</span>}
+        </p>
+        <div className="btns tight">
+          {linked === false && (
+            <button className="btn ghost" type="button" disabled={busy || state.kind === "busy"} onClick={connect}>
+              {t({ tr: "Cüzdanı yeniden bağla", en: "Connect the wallet again" })}
+            </button>
+          )}
+          <button className="btn ghost" type="button" onClick={showToken}>
+            {t({ tr: "tEUR’u cüzdanımda göster", en: "Show tEUR in my wallet" })}
+          </button>
+          {!locked && (
+            <button className="link-btn" type="button" disabled={busy} onClick={() => onChange(undefined)}>
+              {t({ tr: "Cüzdansız devam et", en: "Go on without the wallet" })}
+            </button>
+          )}
+        </div>
+        {state.kind === "error" && <p className="check bad">{state.message}</p>}
+      </div>
+    );
+  if (locked) return null;
+  return (
+    <div className="wallet-opt">
+      <p className="round-note">
+        {t({
+          tr: "İsteğe bağlı: Arasta’yı kendi cüzdanınla (Core, MetaMask) oyna. Arasta’nın işlemlerini tarayıcı anahtarı yerine sen onaylarsın; cüzdana Fuji test ağı eklenir, gas’ı operatör verir. Kümeyi kurmadan önce seçilir.",
+          en: "Optional: play Arasta with your own wallet (Core, MetaMask). You approve Arasta’s transactions instead of a browser key; the wallet gets the Fuji test network and the operator gives it gas. Chosen before the cluster is set up.",
+        })}
+      </p>
+      <div className="btns tight">
+        <button className="btn ghost" type="button" disabled={busy || state.kind === "busy" || has === false} onClick={connect}>
+          {state.kind === "busy" ? t({ tr: "Cüzdan bekleniyor…", en: "Waiting for the wallet…" }) : t({ tr: "Arasta’yı cüzdanımla oyna", en: "Play Arasta with my wallet" })}
+        </button>
+      </div>
+      {has === false && <p className="round-note small-note">{t({ tr: "Bu tarayıcıda cüzdan bulunamadı; adımlar cüzdansız da çalışır.", en: "No wallet found in this browser; the steps work without one." })}</p>}
+      {state.kind === "error" && <p className="check bad">{state.message}</p>}
+    </div>
+  );
+}
+
+/** While the wallet waits for the visitor, says so where they will see it. */
+function WalletPrompt() {
+  const t = useT();
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => onWalletPrompt(setLabel), []);
+  if (!label) return null;
+  return (
+    <div className="wallet-prompt" role="status" aria-live="polite">
+      {t({ tr: "Cüzdanında onay bekleniyor: ", en: "Waiting for you to approve in your wallet: " })}
+      <strong>{txLabel(label, t)}</strong>
     </div>
   );
 }

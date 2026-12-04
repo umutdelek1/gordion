@@ -54,8 +54,31 @@ function check(what: string, ok: boolean, detail = "") {
 
 const t0 = Date.now();
 const save = freshSave();
+// --wallet: Arasta's ops key is an "injected wallet" (an EIP-1193 stand-in that forwards to the replica, which
+// impersonates the address), so the page's wallet path runs end to end without a browser extension.
+if (process.argv.includes("--wallet")) {
+  const wallet = "0x00000000000000000000000000000000a5a57a00" as const;
+  await raw("anvil_impersonateAccount", [wallet]);
+  let prompts = 0;
+  (globalThis as unknown as { window: unknown }).window = {
+    ethereum: {
+      request: async ({ method, params }: { method: string; params?: unknown[] }) => {
+        if (method === "eth_chainId") return "0xa869";
+        if (method === "eth_accounts" || method === "eth_requestAccounts") return [wallet];
+        if (method === "eth_sendTransaction") {
+          prompts++;
+          return raw("eth_sendTransaction", params as unknown[]);
+        }
+        return raw(method, (params as unknown[]) ?? []);
+      },
+    },
+  };
+  save.wallet = wallet;
+  process.on("exit", () => console.log(`wallet approvals: ${prompts}`));
+}
 const w = who(save);
 await raw("anvil_setBalance", [w.operator.address, `0x${parseEther("0.006").toString(16)}`]);
+if (save.wallet) check("the wallet plays Arasta's ops key", w.ops.arasta.address === save.wallet);
 
 await fundFirms(client, save, report);
 await setUpCluster(client, save, report);

@@ -218,8 +218,33 @@ export default function VaultPage() {
         }
       >
         <div className="rail-fact">
-          <span className="rail-big">{ltv}</span>
-          <span>{t({ tr: `kredi oranı, onaylı alacaklara karşı; ücret ${fee}`, en: `credit ratio against accepted receivables; fee ${fee}` })}</span>
+          {state.kind === "ready" ? (
+            <>
+              <span className="rail-big">{eur(state.vault.totalAssets)}</span>
+              <span>{t({ tr: "kasadaki toplam varlık, Fuji’den canlı", en: "total assets in the vault, live from Fuji" })}</span>
+              <dl className="rail-mini">
+                <div>
+                  <dt>{t({ tr: "Kredide", en: "Lent out" })}</dt>
+                  <dd>{eur(state.vault.totalLent)}</dd>
+                </div>
+                <div>
+                  <dt>1 pimEUR</dt>
+                  <dd>{shareText(state.vault.shareValue)}</dd>
+                </div>
+                <div>
+                  <dt>{t({ tr: "Kredi oranı · ücret", en: "Credit ratio · fee" })}</dt>
+                  <dd>
+                    {ltv} · {fee}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <>
+              <span className="rail-big">{ltv}</span>
+              <span>{t({ tr: `kredi oranı, onaylı alacaklara karşı; ücret ${fee}`, en: `credit ratio against accepted receivables; fee ${fee}` })}</span>
+            </>
+          )}
         </div>
       </PageRail>
     </section>

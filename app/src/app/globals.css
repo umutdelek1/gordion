@@ -2222,3 +2222,46 @@ h2 em {
   font-size: 12px;
   color: var(--soft);
 }
+
+.rail-mini {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.rail-mini > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rail-mini dt {
+  color: var(--soft);
+}
+
+.rail-mini dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.page .rail-cta {
+  width: max-content;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.rail-big {
+  font-variant-numeric: tabular-nums;
+}
+
+.rail-wait {
+  color: var(--soft);
+}
+
+/* Section links glide to their target, unless the reader asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

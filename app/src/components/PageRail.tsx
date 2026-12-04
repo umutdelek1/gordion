@@ -30,6 +30,8 @@ export function PageRail({ links, children }: { links: RailLink[]; children?: Re
       const line = window.innerHeight / 3;
       let current = els[0]!.id;
       for (const el of els) if (el.getBoundingClientRect().top <= line) current = el.id;
+      // At the very bottom a short last section can never reach the line; it is the one being read.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = els[els.length - 1]!.id;
       setActive(current);
     };
     let raf = 0;

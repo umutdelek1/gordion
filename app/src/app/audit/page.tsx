@@ -334,6 +334,13 @@ function AuditRail({ state }: { state: { kind: string; audit?: Audit } }) {
       </div>
     );
   }
+  if (state.kind === "loading")
+    fact = (
+      <div className="rail-fact" role="status">
+        <span className="rail-big rail-wait">…</span>
+        <span>{t({ tr: "Fuji’den okunuyor, turlar yeniden planlanıyor", en: "Reading Fuji and re-planning the rounds" })}</span>
+      </div>
+    );
   links.push({ id: "islemler", label: t({ tr: "Tüm işlemler", en: "All transactions" }) });
   return <PageRail links={links}>{fact}</PageRail>;
 }

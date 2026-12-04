@@ -18,6 +18,7 @@ type Result = { kind: "running" } | { kind: "done"; outcome: Outcome } | { kind:
 
 export default function SandboxPage() {
   const t = useT();
+  const [tally, setTally] = useState({ tried: 0, stopped: 0 });
   return (
     <section className="page wrap audit has-rail">
       <h2>Sandbox</h2>
@@ -33,7 +34,7 @@ export default function SandboxPage() {
         <a href="#e-fatura">{t({ tr: "E-fatura", en: "E-invoice" })}</a>
       </nav>
       <OpenRound />
-      <AttackDesk />
+      <AttackDesk onTally={setTally} />
       <WhatIf />
       <EInvoiceImport />
       <PageRail
@@ -45,8 +46,32 @@ export default function SandboxPage() {
         ]}
       >
         <div className="rail-fact">
-          <span className="rail-big">eth_call</span>
-          <span>{t({ tr: "her deneme canlı Fuji durumuna karşı; hiçbir şey imzalanmaz", en: "every attempt against live Fuji state; nothing is signed" })}</span>
+          {tally.tried === 0 ? (
+            <>
+              <span className="rail-big">{SCENARIOS.length}</span>
+              <span>
+                {t({
+                  tr: "saldırı denemesi; her biri kontratın kendi hatasıyla reddedilmeli. Hiçbir şey imzalanmaz.",
+                  en: "attack attempts; each must be refused with the contract’s own error. Nothing is signed.",
+                })}
+              </span>
+              <a className="rail-cta" href="#saldiri">
+                {t({ tr: "Saldırı masasına git →", en: "Go to the attack desk →" })}
+              </a>
+            </>
+          ) : (
+            <>
+              <span className="rail-big">
+                {tally.stopped}/{SCENARIOS.length}
+              </span>
+              <span>
+                {t({
+                  tr: `saldırı beklendiği gibi durduruldu (${tally.tried} denendi), canlı Fuji durumuna karşı.`,
+                  en: `attacks stopped as expected (${tally.tried} tried), against live Fuji state.`,
+                })}
+              </span>
+            </>
+          )}
         </div>
       </PageRail>
     </section>
@@ -304,7 +329,7 @@ function OpenRound() {
   );
 }
 
-function AttackDesk() {
+function AttackDesk({ onTally }: { onTally?: (t: { tried: number; stopped: number }) => void }) {
   const t = useT();
   const [results, setResults] = useState<Record<string, Result>>({});
   const run = useCallback(async (key: string) => {
@@ -321,6 +346,8 @@ function AttackDesk() {
     for (const s of SCENARIOS) await run(s.key);
   };
   const done = Object.values(results).filter((r) => r.kind === "done" && r.outcome.asExpected).length;
+  const tried = Object.values(results).filter((r) => r.kind === "done").length;
+  useEffect(() => onTally?.({ tried, stopped: done }), [tried, done, onTally]);
 
   return (
     <article className="round attack-desk" id="saldiri">

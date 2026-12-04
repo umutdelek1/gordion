@@ -1796,9 +1796,82 @@ h2 em {
   opacity: 0.62;
 }
 
-/* Attack desk: the heading and its "try them all" button line up with the list instead of the page edge. */
-.attack-desk > header {
-  max-width: 980px;
+/* Inner pages (audit, vault, sandbox) share one content width: rules, tables and the buttons at the end of a
+   section header all stop at the same edge instead of some at 820 px and some at the page edge. */
+.page.audit:not(.play) > *:not(.lead) {
+  max-width: 1000px;
+}
+
+.page.audit .legs,
+.page.audit .attacks,
+.page.audit .tx-group ol {
+  max-width: none;
+}
+
+/* Running text keeps a readable line length inside that width. */
+.page .round-note,
+.page .audit-rules,
+.page .rules {
+  max-width: 72ch;
+}
+
+.attacks .what p {
+  font-size: 15px;
+}
+
+/* "On this page" links under the sandbox intro. */
+.page-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.page .page-index a {
+  padding: 7px 14px;
+  border: 1px solid var(--ghost);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.page .page-index a:hover {
+  border-color: var(--ink);
+}
+
+.page .round[id] {
+  scroll-margin-top: 24px;
+}
+
+/* The audit's "all transactions" disclosure: a small gold marker instead of the large native triangle. */
+.all-tx summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  list-style: none;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.all-tx summary::-webkit-details-marker {
+  display: none;
+}
+
+.all-tx summary::before {
+  content: "+";
+  flex: none;
+  width: 28px;
+  font-family: var(--mono);
+  font-size: 22px;
+  color: var(--gold);
+}
+
+.all-tx[open] summary::before {
+  content: "−";
+}
+
+.all-tx summary:hover {
+  color: var(--gold);
 }
 
 /* A failed RPC read: a plain sentence first, the raw error folded away. */

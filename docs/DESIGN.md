@@ -45,3 +45,9 @@ comes first, then the network, then the story. Below 600 px the header is two ro
 then the menu; the verified badge stays in the footer's contract links). Failed Fuji reads show one sentence with the
 next step and fold the raw RPC error under "Technical detail". Locked steps on `/play` dim to 0.62 so their intro stays
 legible; the attack desk's heading lines up with its list.
+
+**Inner pages (4 Dec, night):** audit, vault and sandbox share one content width (1000 px): section rules, tables, the
+attack list and header buttons end at the same edge, and running text keeps a 72-character line. The sandbox opens with
+"On this page" links and the order follows the judge walkthrough: open round, attack desk, what if, e-invoice. The
+audit's "all transactions" disclosure uses a small gold +/− and the section heading size (36 px). Turkish percentages
+use a decimal comma (%0,5).

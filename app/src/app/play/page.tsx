@@ -80,7 +80,7 @@ function txLabel(label: string, t: (s: Tr) => string) {
   let m: RegExpMatchArray | null;
   if (label === "AVAX for gas → operator") return t({ tr: "Gas sunucusu → operatör", en: "Gas server → operator" });
   if ((m = label.match(/^AVAX for gas → (\w+)$/))) return t({ tr: `Gas: ${firm(m[1]!)}`, en: `Gas: ${firm(m[1]!)}` });
-  if (label === "deploy PimVault") return t({ tr: "Pim Kasası deploy edildi", en: "Pim vault deployed" });
+  if (label === "deploy PimVault") return t({ tr: "Pim Kasası zincire kuruldu", en: "Pim vault deployed" });
   if (label === "setBorrower") return t({ tr: "Kasa, Gordion’a bağlandı", en: "Vault wired to Gordion" });
   if (label === "tEUR faucet → vault seed") return t({ tr: "Kasa için €150.000 tEUR", en: "€150,000 tEUR for the vault" });
   if (label === "approve vault") return t({ tr: "Kasa onayı", en: "Vault approval" });
@@ -319,7 +319,7 @@ export default function PlayPage() {
           <Step n={2} title={t({ tr: "Kümeni kur", en: "Set up your cluster" })} state={stepState("cluster", "funded")}>
             <p className="round-note">
               {t({
-                tr: `Operatör kendi Pim Kasası’nı deploy eder ve içine €150.000 test likiditesi koyar. Sonra kümeyi kurar: itiraz süresi ${CLUSTER.eligibilityDelay} sn, kredi oranı %${CLUSTER.ltvBps / 100}, kredi ücreti %${CLUSTER.feeBps / 100}. Altı firma imzalı katılım mesajıyla üye olur.`,
+                tr: `Operatör kendi Pim Kasası’nı zincire kurar ve içine €150.000 test likiditesi koyar. Sonra kümeyi kurar: itiraz süresi ${CLUSTER.eligibilityDelay} sn, kredi oranı %${CLUSTER.ltvBps / 100}, kredi ücreti %${(CLUSTER.feeBps / 100).toLocaleString("tr-TR")}. Altı firma imzalı katılım mesajıyla üye olur.`,
                 en: `The operator deploys a Pim vault of its own and puts €150,000 of test liquidity in it. Then it creates the cluster: veto window ${CLUSTER.eligibilityDelay} s, credit ratio ${CLUSTER.ltvBps / 100}%, credit fee ${CLUSTER.feeBps / 100}%. Six firms join with a signed message.`,
               })}
             </p>
@@ -884,7 +884,7 @@ function RoundStep(props: {
             <p className="round-note">
               {draws.map(([k, v]) =>
                 t({
-                  tr: `Pim Kasası, ${NAME[k]} için ${eur(v)} kredi açar; ücreti %${CLUSTER.feeBps / 100}. `,
+                  tr: `Pim Kasası, ${NAME[k]} için ${eur(v)} kredi açar; ücreti %${(CLUSTER.feeBps / 100).toLocaleString("tr-TR")}. `,
                   en: `The Pim vault lends ${NAME[k]} ${eur(v)} at a ${CLUSTER.feeBps / 100}% fee. `,
                 }),
               )}

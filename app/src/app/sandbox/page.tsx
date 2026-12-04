@@ -22,14 +22,19 @@ export default function SandboxPage() {
       <h2>Sandbox</h2>
       <p className="lead">
         {t({
-          tr: "Burada hiçbir şey imzalanmaz, hiçbir şey değişmez. Denemeler Fuji’deki canlı duruma karşı eth_call ile simüle edilir ve kontratın cevabı olduğu gibi gösterilir.",
-          en: "Nothing is signed here and nothing changes. Every attempt is simulated against live Fuji state with eth_call, and the contract’s answer is shown as it is.",
+          tr: "Burada hiçbir şey imzalanmaz, zincirde hiçbir şey değişmez. Her deneme Fuji’deki canlı duruma karşı simüle edilir (eth_call) ve kontratın cevabı olduğu gibi gösterilir.",
+          en: "Nothing is signed here and nothing changes on chain. Every attempt is simulated against live Fuji state (eth_call), and the contract’s answer is shown as it is.",
         })}
       </p>
-      <WhatIf />
-      <EInvoiceImport />
+      <nav className="page-index" aria-label={t({ tr: "Bu sayfada", en: "On this page" })}>
+        <a href="#saldiri">{t({ tr: "Saldırı masası", en: "Attack desk" })}</a>
+        <a href="#ya-soyle">{t({ tr: "Ya şöyle olsaydı?", en: "What if?" })}</a>
+        <a href="#e-fatura">{t({ tr: "E-fatura", en: "E-invoice" })}</a>
+      </nav>
       <OpenRound />
       <AttackDesk />
+      <WhatIf />
+      <EInvoiceImport />
     </section>
   );
 }
@@ -45,7 +50,7 @@ function WhatIf() {
   const pct = (bps: number) => (lang === "tr" ? `%${bps / 100}` : `${bps / 100}%`);
   const borrowers = Object.entries(r.draws) as [FirmKey, bigint][];
   return (
-    <article className="round">
+    <article className="round" id="ya-soyle">
       <header>
         <h3>{t({ tr: "Ya şöyle olsaydı?", en: "What if?" })}</h3>
         <span className="tag">{t({ tr: "solver tarayıcında çalışır", en: "the solver runs in your browser" })}</span>
@@ -123,7 +128,7 @@ function EInvoiceImport() {
   };
 
   return (
-    <article className="round">
+    <article className="round" id="e-fatura">
       <header>
         <h3>{t({ tr: "E-faturadan Gordion faturasına", en: "From e-invoice to Gordion invoice" })}</h3>
         <span className="tag">UBL-TR 1.2</span>
@@ -304,7 +309,7 @@ function AttackDesk() {
   const done = Object.values(results).filter((r) => r.kind === "done" && r.outcome.asExpected).length;
 
   return (
-    <article className="round attack-desk">
+    <article className="round attack-desk" id="saldiri">
       <header>
         <h3>{t({ tr: "Saldırı masası", en: "Attack desk" })}</h3>
         <span className="tag">

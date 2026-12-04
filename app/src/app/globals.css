@@ -34,7 +34,6 @@
   --body-2: #211810;
   --body-3: #110f0c;
   --star: #ede6d6;
-  --sparkle: #ede6d6;
   --rim: #d4af6a;
   --glow: #000;
   --glow-o: 0.55;
@@ -74,7 +73,6 @@
   --body-2: #dcc9a8;
   --body-3: #d2c5af;
   --star: #8c6a2e;
-  --sparkle: #14120f;
   --rim: #9c7e48;
   --glow: #14120f;
   --glow-o: 0.14;
@@ -439,16 +437,6 @@ figcaption {
   height: 100%;
 }
 
-.stars .sparkle {
-  position: absolute;
-  fill: var(--sparkle);
-  opacity: 0.7;
-}
-
-.stars .sparkle.gold {
-  fill: var(--gold);
-  opacity: 0.85;
-}
 
 .stars circle {
   fill: var(--star);

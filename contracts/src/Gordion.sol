@@ -32,8 +32,11 @@ contract Gordion is ReentrancyGuard {
     uint256 public constant CENT = 10_000;
     uint256 public constant BPS = 10_000;
     uint16 public constant MAX_FEE_BPS = 500;
+    /// @notice Highest LTV a cluster may set. With fee <= MAX_FEE_BPS, principal + fee stays below the collateral.
+    uint16 public constant MAX_LTV_BPS = 9_000;
     uint64 public constant MIN_ELIGIBILITY_DELAY = 15;
     uint64 public constant MIN_WINDOW = 10;
+    uint64 public constant MAX_ELIGIBILITY_DELAY = 30 days;
 
     // ------------------------------------------------------------------ types
 
@@ -246,7 +249,10 @@ contract Gordion is ReentrancyGuard {
         ) {
             revert UnsupportedToken();
         }
-        if (solver == address(0) || eligibilityDelay < MIN_ELIGIBILITY_DELAY || ltvBps > BPS || feeBps > MAX_FEE_BPS) {
+        if (
+            solver == address(0) || eligibilityDelay < MIN_ELIGIBILITY_DELAY || eligibilityDelay > MAX_ELIGIBILITY_DELAY
+                || ltvBps > MAX_LTV_BPS || feeBps > MAX_FEE_BPS
+        ) {
             revert InvalidParam();
         }
         clusterId = ++clusterCount;
@@ -412,9 +418,14 @@ contract Gordion is ReentrancyGuard {
         inv.outstanding -= amount;
         if (inv.status == InvoiceStatus.Accepted) {
             receivables[inv.clusterId][inv.seller] -= amount;
+            // Still inside the veto window: the amount is also part of the young bucket.
+            if (block.timestamp < uint256(inv.acceptedAt) + clusters[inv.clusterId].eligibilityDelay) {
+                uint256 young = youngReceivables[inv.clusterId][inv.seller];
+                youngReceivables[inv.clusterId][inv.seller] = young > amount ? young - amount : 0;
+            }
             // A seller that owes the Pim vault cannot lower the receivables that back the loan below its limit.
-            Loan storage l = loans[inv.clusterId][inv.seller];
-            if (uint256(l.principal) + l.fee > creditLimit(inv.clusterId, inv.seller, 0)) {
+            // Principal only: the LTV cap keeps principal + fee below the collateral.
+            if (loans[inv.clusterId][inv.seller].principal > creditLimit(inv.clusterId, inv.seller, 0)) {
                 revert CreditExceeded(inv.seller);
             }
         }
@@ -596,8 +607,24 @@ contract Gordion is ReentrancyGuard {
         }
         mr.net = p.net.toInt128();
         mr.draw = draw.toUint128();
+        _checkCollateral(clusterId, mr, p, draw);
         if (p.sold > 0) receivables[clusterId][p.member] -= p.sold;
         emit MemberSettled(clusterId, roundId, p.member, mr.net, mr.draw, fee.toUint128());
+    }
+
+    /// @dev A member with an open loan that sells receivables or draws in this settle must keep the loan covered:
+    ///      principal after booking <= credit limit on what stays open + the payout `claim` uses to repay first.
+    ///      Must run before `receivables` is reduced by `sold` (creditLimit subtracts it itself).
+    function _checkCollateral(uint256 clusterId, MemberRound storage mr, Position memory p, uint256 draw)
+        internal
+        view
+    {
+        if (p.sold == 0 && draw == 0) return;
+        uint256 principal = loans[clusterId][p.member].principal;
+        if (principal == 0) return;
+        // settle guarantees budget + net + draw >= 0
+        uint256 payoutAmount = (int256(uint256(mr.budget)) + p.net + draw.toInt256()).toUint256();
+        if (principal > creditLimit(clusterId, p.member, p.sold) + payoutAmount) revert CreditExceeded(p.member);
     }
 
     /// @notice Aborts a funding round: the operator at any time, anyone after the settle deadline. Budgets are refunded

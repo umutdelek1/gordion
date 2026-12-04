@@ -32,6 +32,7 @@ contract PimVault is ERC4626 {
     event Repaid(uint256 principal, uint256 fee);
 
     error NotBorrower();
+    error BorrowerNotSet();
     error NotDeployer();
     error BorrowerAlreadySet();
     error AlreadyBound();
@@ -94,6 +95,12 @@ contract PimVault is ERC4626 {
         if (principal > totalLent) revert RepayExceedsLent(totalLent, principal);
         totalLent -= principal;
         emit Repaid(principal, fee);
+    }
+
+    /// @dev No deposits (or mints) before the borrower is wired: the vault must not hold money it cannot lend.
+    function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override {
+        if (borrower == address(0)) revert BorrowerNotSet();
+        super._deposit(caller, receiver, assets, shares);
     }
 
     /// @dev Virtual shares against the donation/inflation attack on an empty vault.

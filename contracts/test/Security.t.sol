@@ -35,6 +35,7 @@ contract SecurityTest is Base {
         member(c, "A");
         member(c, "B");
         member(c, "C");
+        member(c, "D");
         token.mint(lp, 1_000 * EUR);
         vm.startPrank(lp);
         token.approve(address(pim), type(uint256).max);
@@ -68,7 +69,7 @@ contract SecurityTest is Base {
         vm.startPrank(eve);
         FakeVault fake = new FakeVault(address(token), address(g));
         uint256 ec =
-            g.createCluster(IERC20(address(token)), PimVault(address(fake)), eve, 15, 10_000, 0, type(uint128).max, 0);
+            g.createCluster(IERC20(address(token)), PimVault(address(fake)), eve, 15, 9_000, 0, type(uint128).max, 0);
         vm.stopPrank();
         (address x, address y) = _twoMembers(ec);
         vm.prank(x);
@@ -84,11 +85,11 @@ contract SecurityTest is Base {
         uint64 er = g.openRound(ec, 10, 1_000);
         vm.warp(block.timestamp + 11);
 
-        // x "draws" €300 that never arrives: the settle must revert instead of paying y from shared money.
+        // x "draws" €270 (90% LTV on y's €300) that never arrives: the settle must revert instead of paying y from shared money.
         Gordion.Leg[] memory legs = new Gordion.Leg[](1);
-        legs[0] = Gordion.Leg(ySells, uint128(300 * EUR)); // x owes y
+        legs[0] = Gordion.Leg(ySells, uint128(270 * EUR)); // x owes y
         vm.prank(eve);
-        vm.expectRevert(abi.encodeWithSelector(Gordion.PimShortfall.selector, 300 * EUR, 0));
+        vm.expectRevert(abi.encodeWithSelector(Gordion.PimShortfall.selector, 270 * EUR, 0));
         g.settle(ec, er, legs);
         assertEq(token.balanceOf(address(g)), shared, "the honest budget is untouched");
     }
@@ -174,6 +175,197 @@ contract SecurityTest is Base {
         assertEq(token.balanceOf(payout("A")) - before, 20 * EUR, "own cash comes back in full");
         (uint128 principal,) = loan(c, "A");
         assertEq(principal, 50 * EUR, "the loan is repaid from settled payouts only");
+    }
+
+    // ------------------------------------------------------------ N1: settle cannot net collateral away from a loan
+
+    /// A draws 50 against B's 100 (50% LTV). Returns B's invoice to A.
+    function _borrow50() internal returns (bytes32 bOwesA) {
+        bOwesA = invoice(c, "A", "B", "N-1", 100 * EUR, 1);
+        bytes32 aOwesC = invoice(c, "C", "A", "N-2", 50 * EUR, 1);
+        accept(bOwesA, "B");
+        accept(aOwesC, "A");
+        uint64 r1 = openAfterDelay(c);
+        closeFunding();
+        settleAs(solver, c, r1, one(aOwesC, 50 * EUR));
+        claim(c, r1, "C");
+        (uint128 p,) = loan(c, "A");
+        assertEq(p, 50 * EUR);
+    }
+
+    function test_N1_settle_cannot_net_collateral_under_loan() public {
+        bytes32 bOwesA = _borrow50();
+        bytes32 aOwesD = invoice(c, "D", "A", "N-3", 100 * EUR, 1);
+        accept(aOwesD, "A");
+        uint64 r2 = openAfterDelay(c);
+        deposit(c, "B", 100 * EUR);
+        closeFunding();
+        Gordion.Leg[] memory legs = two(bOwesA, 100 * EUR, aOwesD, 100 * EUR);
+
+        // B's cash would pass through A to D and the loan would stay open with no collateral and no payout.
+        vm.prank(solver);
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, admin("A")));
+        g.settle(c, r2, legs);
+        assertEq(g.receivables(c, admin("A")), 100 * EUR, "nothing was applied");
+        assertEq(outstanding(bOwesA), 100 * EUR);
+    }
+
+    function test_N1_honest_alternative_with_own_payout_settles() public {
+        bytes32 bOwesA = _borrow50();
+        bytes32 aOwesD = invoice(c, "D", "A", "N-3", 100 * EUR, 1);
+        accept(aOwesD, "A");
+        uint64 r2 = openAfterDelay(c);
+        deposit(c, "B", 100 * EUR);
+        deposit(c, "A", 50 * EUR); // A keeps a payout that covers the loan principal
+        closeFunding();
+        settleAs(solver, c, r2, two(bOwesA, 100 * EUR, aOwesD, 100 * EUR));
+        claim(c, r2, "D");
+        claim(c, r2, "A");
+        (uint128 principal,) = loan(c, "A");
+        assertEq(principal, 0, "A's payout repaid the principal");
+        assertEq(pim.totalLent(), 0);
+    }
+
+    function test_N1_cashless_cycle_cannot_strip_collateral() public {
+        bytes32 bOwesA = _borrow50();
+        bytes32 aOwesD = invoice(c, "D", "A", "N-4", 100 * EUR, 1);
+        bytes32 dOwesB = invoice(c, "B", "D", "N-5", 100 * EUR, 1);
+        accept(aOwesD, "A");
+        accept(dOwesB, "D");
+        uint64 r2 = openAfterDelay(c);
+        closeFunding();
+        Gordion.Leg[] memory legs = new Gordion.Leg[](3);
+        legs[0] = Gordion.Leg(bOwesA, uint128(100 * EUR));
+        legs[1] = Gordion.Leg(aOwesD, uint128(100 * EUR));
+        legs[2] = Gordion.Leg(dOwesB, uint128(100 * EUR));
+        legs = sorted(legs);
+
+        vm.prank(solver);
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, admin("A")));
+        g.settle(c, r2, legs);
+        (uint128 principal,) = loan(c, "A");
+        assertEq(principal, 50 * EUR);
+        assertEq(g.receivables(c, admin("A")), 100 * EUR);
+
+        // Leaving A's receivable open settles fine: the D -> B -> ... part that does not touch A's collateral.
+        // (Here the cycle cannot close without A, so the round settles nothing and A's loan stays covered.)
+        settleAs(solver, c, r2, new Gordion.Leg[](0));
+        assertEq(g.receivables(c, admin("A")), 100 * EUR);
+    }
+
+    function test_N1_cashless_cycle_with_own_payout_settles() public {
+        bytes32 bOwesA = _borrow50();
+        bytes32 aOwesD = invoice(c, "D", "A", "N-4", 100 * EUR, 1);
+        bytes32 dOwesB = invoice(c, "B", "D", "N-5", 100 * EUR, 1);
+        accept(aOwesD, "A");
+        accept(dOwesB, "D");
+        uint64 r2 = openAfterDelay(c);
+        deposit(c, "A", 50 * EUR);
+        closeFunding();
+        Gordion.Leg[] memory legs = new Gordion.Leg[](3);
+        legs[0] = Gordion.Leg(bOwesA, uint128(100 * EUR));
+        legs[1] = Gordion.Leg(aOwesD, uint128(100 * EUR));
+        legs[2] = Gordion.Leg(dOwesB, uint128(100 * EUR));
+        settleAs(solver, c, r2, sorted(legs));
+        claim(c, r2, "A");
+        (uint128 principal,) = loan(c, "A");
+        assertEq(principal, 0);
+    }
+
+    function test_N1_payout_can_cover_the_loan() public {
+        bytes32 bOwesA = _borrow50();
+        bytes32 aOwesD = invoice(c, "D", "A", "N-6", 40 * EUR, 1);
+        accept(aOwesD, "A");
+        uint64 r2 = openAfterDelay(c);
+        deposit(c, "B", 100 * EUR);
+        closeFunding();
+        // A collects 100, pays D 40: payout 60 >= principal 50, although all of A's collateral is sold.
+        settleAs(solver, c, r2, two(bOwesA, 100 * EUR, aOwesD, 40 * EUR));
+        assertEq(g.receivables(c, admin("A")), 0);
+        uint256 a0 = token.balanceOf(payout("A"));
+        claim(c, r2, "A");
+        claim(c, r2, "D");
+        claim(c, r2, "B");
+        (uint128 principal, uint128 fee) = loan(c, "A");
+        assertEq(principal, 0);
+        assertEq(fee, 0);
+        assertEq(pim.totalLent(), 0);
+        assertEq(token.balanceOf(payout("A")) - a0, 60 * EUR - 50 * EUR - 25 * EUR / 100, "the rest after the loan");
+        assertEq(token.balanceOf(address(g)), 0);
+    }
+
+    // ------------------------------------------------------------ N2: LTV cap
+
+    function test_N2_ltv_above_90_rejected() public {
+        assertEq(g.MAX_LTV_BPS(), 9_000);
+        vm.startPrank(operator);
+        PimVault v = new PimVault(IERC20(address(token)), "v", "v");
+        v.setBorrower(address(g));
+        vm.expectRevert(Gordion.InvalidParam.selector);
+        g.createCluster(IERC20(address(token)), v, solver, DELAY, 9_001, 500, type(uint128).max, AGREEMENT);
+        vm.expectRevert(Gordion.InvalidParam.selector);
+        g.createCluster(IERC20(address(token)), v, solver, DELAY, 10_000, 0, type(uint128).max, AGREEMENT);
+        g.createCluster(IERC20(address(token)), v, solver, DELAY, 9_000, 500, type(uint128).max, AGREEMENT);
+        vm.stopPrank();
+    }
+
+    // ------------------------------------------------------------ N4: reducing a young invoice
+
+    function test_N4_reduce_young_invoice_keeps_credit_right() public {
+        bytes32 bOwesA = invoice(c, "A", "B", "R-1", 100 * EUR, 1);
+        bytes32 aOwesC = invoice(c, "C", "A", "R-2", 40 * EUR, 1);
+        accept(bOwesA, "B");
+        accept(aOwesC, "A");
+        uint64 r1 = openAfterDelay(c);
+        closeFunding();
+        settleAs(solver, c, r1, one(aOwesC, 40 * EUR)); // owes 40 (+0.2 fee), limit 50
+        bytes32 young = invoice(c, "A", "B", "R-3", 100 * EUR, 1);
+        accept(young, "B");
+        // The young invoice backs nothing; lowering it must not touch the mature collateral's credit right.
+        vm.prank(ops("A"));
+        g.reduceInvoice(young, uint128(100 * EUR));
+        assertEq(g.youngReceivables(c, admin("A")), 0);
+        assertEq(g.receivables(c, admin("A")), 100 * EUR);
+        assertEq(g.creditLimit(c, admin("A"), 0), 50 * EUR);
+        // The mature invoice is still protected.
+        vm.prank(ops("A"));
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, admin("A")));
+        g.reduceInvoice(bOwesA, uint128(100 * EUR));
+    }
+
+    // ------------------------------------------------------------ N5: no deposits before the borrower is set
+
+    function test_N5_vault_rejects_deposits_before_borrower() public {
+        vm.prank(operator);
+        PimVault v = new PimVault(IERC20(address(token)), "v", "v");
+        token.mint(lp, 10 * EUR);
+        vm.startPrank(lp);
+        token.approve(address(v), type(uint256).max);
+        vm.expectRevert(PimVault.BorrowerNotSet.selector);
+        v.deposit(10 * EUR, lp);
+        vm.expectRevert(PimVault.BorrowerNotSet.selector);
+        v.mint(1, lp);
+        vm.stopPrank();
+        vm.prank(operator);
+        v.setBorrower(address(g));
+        vm.prank(lp);
+        v.deposit(10 * EUR, lp);
+        assertEq(v.totalAssets(), 10 * EUR);
+    }
+
+    // ------------------------------------------------------------ N7: eligibility delay bound
+
+    function test_N7_huge_eligibility_delay_rejected() public {
+        assertEq(g.MAX_ELIGIBILITY_DELAY(), 30 days);
+        vm.startPrank(operator);
+        vm.expectRevert(Gordion.InvalidParam.selector);
+        g.createCluster(
+            IERC20(address(token)), PimVault(address(0)), solver, 30 days + 1, 5_000, 50, uint128(EUR), AGREEMENT
+        );
+        g.createCluster(
+            IERC20(address(token)), PimVault(address(0)), solver, 30 days, 5_000, 50, uint128(EUR), AGREEMENT
+        );
+        vm.stopPrank();
     }
 
     // ------------------------------------------------------------ access control around money

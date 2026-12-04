@@ -2,87 +2,87 @@
   "chainId": 43113,
   "clusterId": 1,
   "operator": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-  "solver": "0x0A6969F45a82dE279f4a8b8bf82fF49CDE526e71",
+  "solver": "0xd0bd354c2da567cB0D00AcAC48B580Be28a70468",
   "firms": {
     "anka": {
-      "admin": "0xED2918fea17E362dF81b03E4261E17372a6E9464",
-      "ops": "0xE4696fc0445Eb4dd1ebC939695537C670a90cc96",
-      "payout": "0x60E07740513a2C644ab43d810AE05C4dFaFF7B33"
+      "admin": "0xe68d8a3bd0A101656Bf34C46c7B7deFb60B3d07f",
+      "ops": "0x177507cf3C82AfF6fF196711e576090ec23cA3dd",
+      "payout": "0xb266972741a540D707e599E0D920682482310610"
     },
     "bursa": {
-      "admin": "0xa5B0807D5D3d8322B175589a216E28e939D1Ba68",
-      "ops": "0x1121535D69A814D76468F9572ee6A346ED90e457",
-      "payout": "0x3801E3091DD43a0089478B6158c20f423d535d44"
+      "admin": "0xb4fC012A5068E6672584b351256B2810E269F43A",
+      "ops": "0xa8Fd7A0292F39d50E3a561133FaFa2e446ca5798",
+      "payout": "0x78dd2bCb98c1BFaEeD11Ca8a2F1fF7C149dec8A8"
     },
     "ege": {
-      "admin": "0x525C47a72D4A6A3c3b1B1979D3C06B01392E0450",
-      "ops": "0x5014B5aA6169abe1EB272E8B89D0C4b121f04C76",
-      "payout": "0x7D4eB7b5580B8990C217a0044400595d83d10Adc"
+      "admin": "0x0A683aA484e8319dCeE3B5c85dE2156F25B19fee",
+      "ops": "0x4da94e5c4C905EC5d3E55573ea713d71D3D1b5da",
+      "payout": "0x6f4e6D5e20d5d1b9943E421d4b32ce8d8f2F0217"
     },
     "marmara": {
-      "admin": "0xc71EAE5549204e27B1881eB5B2eF6fb4Da28B14d",
-      "ops": "0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
-      "payout": "0xd1fd0976540877b236Df5637D06Ca9d4aFa32a72"
+      "admin": "0x2D513835598a2dBaE4c2BbdB8560b929224B3036",
+      "ops": "0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
+      "payout": "0xc661EAE583953B0FaE4C25e99f781D3C7B304cbE"
     },
     "lale": {
-      "admin": "0x7D839132370fD5AC93A0bf6aF8d4eEbeD47536eA",
-      "ops": "0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
-      "payout": "0x8B6fB36862E17EF2A1C1650294C4b6f16f960586"
+      "admin": "0x99611bB906632789a9aCe2317BD857deca1e357f",
+      "ops": "0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
+      "payout": "0xB3fbCE78F60c3BDbcF1CA991789eb5ADc87F5400"
     },
     "kervan": {
-      "admin": "0x14730FE136F8E7c5581C14Cdf0A8C76D7c645f94",
-      "ops": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "payout": "0x0218388d30f563aC2666D20A5da8249D3ED93FB7"
+      "admin": "0xE54565B9e41A7F6C843D05760d4dFE5Eb65D54b9",
+      "ops": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "payout": "0xb96D3261819e363cf320D1BbB4052677252eD33c"
     }
   },
   "invoices": [
     {
       "number": "ANK-2026-1184",
-      "id": "0xc19a5751bee1073d62d5a3915c36664a7d450fdfbe5f10f3ea570f40f094f815"
+      "id": "0xf8bc0b7a396740899fd572724bd3dc7714d4b1fac8e139b769b385fed0681d31"
     },
     {
       "number": "EGE-2026-0731",
-      "id": "0xc824d625bd9dfa6fa12103d0b6315428f1e81c02a983bd6b38d1cfa92b4079d5"
+      "id": "0x8c4eebbf112ab374e7a399b37a0809b3d0e88cb8991e4f2380311ae56e5b5ef0"
     },
     {
       "number": "BRS-2026-2207",
-      "id": "0xb0e5ad7548b2ca443253661fbf6859609aaf6ca9a44508a7607ae333572b7bc2"
+      "id": "0x7535775276bd653341df33f596ad3740e965cdc42fc301b25da871ad06809676"
     },
     {
       "number": "EGE-2026-0758",
-      "id": "0x595614796047e7d3e2b556ae46f8734f1c561573519333ca50aa129df76f72f4"
+      "id": "0x6b5cd4e4d40e55f6d5157cac817ad9716f314f643deae1c4ec596f94becc98a8"
     },
     {
       "number": "MRM-2026-4410",
-      "id": "0x799079d64c95b6c78eb71f13e773d696d64ba44fbebbe1d6d6e1ffaac595e247"
+      "id": "0x2539fba2e872be2a8f33928ef431fd02b71f3f9e1669b3530d91997b816837c7"
     },
     {
       "number": "LAL-2026-0392",
-      "id": "0x0738b5006af8cef09ac950ad663b5d6b788a386d40bfb805b93bb927cbca582d"
+      "id": "0xac2996ce0ce3febf53b38d7babdbbfbd03262220fb6611b9547fa021db46e5bb"
     },
     {
       "number": "LAL-2026-0405",
-      "id": "0x1680ef5f0eae10a9399f4a9c7f00a993aed83760cbff17b33fb395fb0380aa35"
+      "id": "0x2b66154ac24d79570b0d1aefde76c054fb8210208089282d0eaf1745f0d63117"
     },
     {
       "number": "MRM-2026-4388",
-      "id": "0x66bfa435a787f65af96cbe6092bd00b7b6108c73f510f1e550c541591da69dec"
+      "id": "0x7526ad0c5b04eb0bbd1788f1bf394289fe59e24bd6660c76aff6b2f20840f17b"
     },
     {
       "number": "BRS-2026-2190",
-      "id": "0xaa8cbf31a7fbe5c89aaef9fc3e08e66865ef20d34e3386a06f4c154d5a872d14"
+      "id": "0x16dbc174b882c127c09739367ec6c59f5b8dbabad08837d6c024523a04d50fff"
     },
     {
       "number": "ANK-2026-1201",
-      "id": "0xe8b13ef3ed0ec9dcc1292acd0ff8f0f515be5f2bf98ed8fae640cb40d6fec0ff"
+      "id": "0x1e10c5f03674c2775cd3e20fd2e6a0448714bc8c3fd31941b3728d739044a67b"
     },
     {
       "number": "EGE-2026-0766",
-      "id": "0x9c245ff6488dbeae4f1b0c4480f9dce94bacf0c65bb5219d65fcaeed803b2277"
+      "id": "0x1910b05d821f51c3a70aa3377df58ead8bf90e7b8103b99eaebd0ad41a861e6e"
     },
     {
       "number": "LAL-2026-0417",
-      "id": "0xff9ba8523aa38ed38064818b15f2cf55055c018abf0b081b7171d2a50b4ed40c"
+      "id": "0x8c3f91bcfca205b5640c98c4904a78b7c37bf2830387822af401bc0eff862125"
     }
   ],
   "roundPolicy": {
@@ -102,430 +102,430 @@
   "steps": [
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0x0A6969F45a82dE279f4a8b8bf82fF49CDE526e71",
+      "label": "AVAX for gas → 0xd0bd354c2da567cB0D00AcAC48B580Be28a70468",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xdce9c2d8a0a56fe0f6e9dbee12a61e32c1ab7554368bd9de5f55f4479a7419d1",
-      "block": 62091311
+      "hash": "0x39790689e29bc12a5107ebd2a08eb4bd7697cfb0c4206f416bbceabea37fc5c7",
+      "block": null
     },
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0xE4696fc0445Eb4dd1ebC939695537C670a90cc96",
+      "label": "AVAX for gas → 0x177507cf3C82AfF6fF196711e576090ec23cA3dd",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xaeb054b3a8b8a78e14b3f918dcbf3db1cfdd0d6bde04b26355dbd8ed61b0928d",
-      "block": 62091314
+      "hash": "0x5fed2b7d3a9034b48908091089385ed5bba62f218e8766a4c078618ebcbe44f1",
+      "block": null
     },
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0x1121535D69A814D76468F9572ee6A346ED90e457",
+      "label": "AVAX for gas → 0xa8Fd7A0292F39d50E3a561133FaFa2e446ca5798",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xbc896f0b8b392c588f3ef74835ebd488945e92eb2abc9933c7ddcd7cecc3ca94",
-      "block": 62091316
+      "hash": "0x2d9fbcadb1f1e1a9f01d17ba1187adb8e8f3f2732846bd3df8f345e2d9b017fe",
+      "block": null
     },
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0x5014B5aA6169abe1EB272E8B89D0C4b121f04C76",
+      "label": "AVAX for gas → 0x4da94e5c4C905EC5d3E55573ea713d71D3D1b5da",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x2efe8c2ab911066bcaa862f006037a0db22d379c4c85c4eb76599859ee746bf9",
-      "block": 62091318
+      "hash": "0x7a053fce5e42a99a155122abe225a5ac0b2f3b42d51087743c07dbccfb7328cf",
+      "block": null
     },
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
+      "label": "AVAX for gas → 0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x9b88bce381ff525cdc79298b8c59949998d2f07b8b5641c64ab474428af80094",
-      "block": 62091320
+      "hash": "0x1840b20881755756e0513fd4ce2674bb31498784c0038a2167b6927354f92daf",
+      "block": null
     },
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
+      "label": "AVAX for gas → 0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x5e8b33edc37290eebd6bf6c90d8b11a8258a0ee615f06bb49da5ee9cc026e4d1",
-      "block": 62091323
+      "hash": "0x1645de870c6e6de6c1ed25a6cd3510bec95a874e677bfddebba66d01c2c07a06",
+      "block": null
     },
     {
       "phase": "fund",
-      "label": "AVAX for gas → 0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
+      "label": "AVAX for gas → 0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x001fca1056e007288775d1dca5a3f11c1d01e8ea10b3f9ea9439988da93796e7",
-      "block": 62091325
+      "hash": "0x7704e1840f613124ef92ae91e39b24392e18021514aa80b3567021978f607434",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "createCluster",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xe28301a2c52637c63ca4ab180cff0092e9ac4bcfaad72a4d50ee2a1b2bece594",
-      "block": 62091327
+      "hash": "0xa1e7bd7daff1a74ffee88fd5ea3bc82a5d3790455596c0aa035feb996f3787f1",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "addMember anka",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x917db1b1d6543d1127adc5c9bb6271948a73e6ba8c766eadd2dbcfd198233d3b",
-      "block": 62091329
+      "hash": "0xe7c6d199eb5f1639832063111bf9103bf145571af7076d4a7075262cad5ae34d",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "addMember bursa",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xa29c8a555e307327980dab9e6e44f465b18c79143f5ab5bc36222e306bece7b4",
-      "block": 62091332
+      "hash": "0x44deb8cb4d82970920fc9cc113b3a4387c6ec241900e630d97ef4803e405cf1f",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "addMember ege",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x5c1e77aa5ad3a42bf7bb2546fd1488f18416bc008b2ded4a708c6ce04c8839ce",
-      "block": 62091334
+      "hash": "0x16ce99e9f049d77578b3ffb6e6e1d96a6a7beee576740a3650f170a54ec209a9",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "addMember marmara",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xe16bc647c80d4e92ad2886405aa07cf4342948bacebe8e4b701f4ffbaa6f6921",
-      "block": 62091336
+      "hash": "0xc73fe3740d088da2c270af558f9f02b79c6940a23922f09c8df93b9e783299ac",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "addMember lale",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xa1058ff5ec0a792c58202f5fccddb2ab02f40152162d0a40386c50a7f7cc3d3c",
-      "block": 62091338
+      "hash": "0x1bef20da40c8ddec2c7cc29ef7d87164a2aa1396f42e37a3696d710caa6dc558",
+      "block": null
     },
     {
       "phase": "cluster",
       "label": "addMember kervan",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xc5e820c4578dba7cc1ac2e4cd05adf11aed8343d32ff522a8f10bac0f026554b",
-      "block": 62091340
+      "hash": "0x1201c6f6090f6772acdfc01b075243a4caeef40f3eaa4f19d7d53f2562ed43f2",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice ANK-2026-1184",
-      "from": "0xE4696fc0445Eb4dd1ebC939695537C670a90cc96",
-      "hash": "0xa7c33759dd1a4728a13b96577d04143850f680821e27931f6926f49d974a8d21",
-      "block": 62091344
+      "from": "0x177507cf3C82AfF6fF196711e576090ec23cA3dd",
+      "hash": "0xd9d77db70861efad7950409dff725108ec58140565079c361f5d9d213c7094c5",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice EGE-2026-0731",
-      "from": "0x5014B5aA6169abe1EB272E8B89D0C4b121f04C76",
-      "hash": "0xaec7eb7923d19e3a0111624b307e096e32d7cc5611a07c27ed9a8718ac6c40ed",
-      "block": 62091346
+      "from": "0x4da94e5c4C905EC5d3E55573ea713d71D3D1b5da",
+      "hash": "0x4e897e86c2fe376c6a8183dd4865ea255b965dbf488a7f23263165cfef23c08c",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice BRS-2026-2207",
-      "from": "0x1121535D69A814D76468F9572ee6A346ED90e457",
-      "hash": "0xf0cd1626d794dab6d9c9c7ed903cef2439f6eb2111c8ec3902819112eb7c2221",
-      "block": 62091348
+      "from": "0xa8Fd7A0292F39d50E3a561133FaFa2e446ca5798",
+      "hash": "0xfc7798e7ca4eaf1346809dd24c77dfb5dbb20232516b9123aaa6163be63ea202",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice EGE-2026-0758",
-      "from": "0x5014B5aA6169abe1EB272E8B89D0C4b121f04C76",
-      "hash": "0xa78b77679472a79c41d2070fd55a72cfc5ba26c0df6c78d00598a7a327b6b1d9",
-      "block": 62091351
+      "from": "0x4da94e5c4C905EC5d3E55573ea713d71D3D1b5da",
+      "hash": "0x518a01261a1a6fa0b5d966a5940db392286d17f5c5725527aeebc64c32bac926",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice MRM-2026-4410",
-      "from": "0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
-      "hash": "0x1b3f8a5cb9eefa81e8c215bccaaafb6442d3ecad4a89d606ea81764abbe4a420",
-      "block": 62091354
+      "from": "0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
+      "hash": "0x2f1d72f9adb24fd60c3985185fd43691e080f515089bf2e35792917f48cfd78b",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice LAL-2026-0392",
-      "from": "0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
-      "hash": "0xdea07cbe42a9548f70d337fcf9048159c2f9a1066fad334cc1aad061969b4a52",
-      "block": 62091357
+      "from": "0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
+      "hash": "0x52cecb4c1bcc4ee0c40279b3d5051811b0eb54d2f5518b549d77f0ef9100fb60",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice LAL-2026-0405",
-      "from": "0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
-      "hash": "0x9846a0acbc7608fa74e01bb0b9664a4f5cbb10ca92b63fb36a56f7104dff0081",
-      "block": 62091359
+      "from": "0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
+      "hash": "0x97076cae9eb27d224793f5874ebe75368a14e81ccda5f1ed20144820f904234d",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice MRM-2026-4388",
-      "from": "0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
-      "hash": "0x34ceccae5dce81e02ff76cfe71b79768db3c9467738577535c490a5b08cffc74",
-      "block": 62091362
+      "from": "0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
+      "hash": "0x03063bb84bae16a2aac6be117d96a6425948edd3afec34faa0c32413249354f2",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice BRS-2026-2190",
-      "from": "0x1121535D69A814D76468F9572ee6A346ED90e457",
-      "hash": "0x0a41c71ab58e49227c9771056bef445f0d0e43a78384c8dde6288f621d439c44",
-      "block": 62091365
+      "from": "0xa8Fd7A0292F39d50E3a561133FaFa2e446ca5798",
+      "hash": "0x7d36495de29ba0dfdc5f86b5061cd2f931da48b386221213ba62e56804ebd5e2",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice ANK-2026-1201",
-      "from": "0xE4696fc0445Eb4dd1ebC939695537C670a90cc96",
-      "hash": "0x6c6f5af6e6a5aeefd98cd0453dc7438789bb106e136026a9d86f366ddaa17f17",
-      "block": 62091367
+      "from": "0x177507cf3C82AfF6fF196711e576090ec23cA3dd",
+      "hash": "0x80e4e3b0a00bd91c744601805782c3c76f1e944064d7204b0eb71a5e0aef5315",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "createInvoice EGE-2026-0766",
-      "from": "0x5014B5aA6169abe1EB272E8B89D0C4b121f04C76",
-      "hash": "0x4992879ce3487abf099578764d3effda43ac3da7f7c62c3da482fe8bdef589a7",
-      "block": 62091369
+      "from": "0x4da94e5c4C905EC5d3E55573ea713d71D3D1b5da",
+      "hash": "0x5380f0b60fbc952a1511e3b526fb10b71d7a0e3acf6f21194f8367bbbb0ddd52",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice ANK-2026-1184",
-      "from": "0x1121535D69A814D76468F9572ee6A346ED90e457",
-      "hash": "0x9d8b66cc6fea141490e07e3eea9b3e2f750ac084e00b77facfabe2e962d5a6f9",
-      "block": 62091371
+      "from": "0xa8Fd7A0292F39d50E3a561133FaFa2e446ca5798",
+      "hash": "0x39c6566dcbbb5dea0639aa8d3e60c9d02925d315d4d57741d03beac4b1320a07",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice EGE-2026-0731",
-      "from": "0x1121535D69A814D76468F9572ee6A346ED90e457",
-      "hash": "0xaddaf703d606f734bcd685ee17fb6f63d9f65eb617615074cb59eb0750c73e98",
-      "block": 62091373
+      "from": "0xa8Fd7A0292F39d50E3a561133FaFa2e446ca5798",
+      "hash": "0xfa5d1c70b3a285f68016e0bcc02b10b9f52ab3e639a4e1203b7ff738cc112e1e",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice BRS-2026-2207",
-      "from": "0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
-      "hash": "0xfae20cbb987923ceadae9d81d84da2d5a576747fc820a3989aeb4c1bb6198360",
-      "block": 62091375
+      "from": "0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
+      "hash": "0x27f92a5a5faf7ce88e50d4097c7f076c93f7d04997384860aa830bd3ea3e2bda",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice EGE-2026-0758",
-      "from": "0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
-      "hash": "0x5fc5eb809595033d08bb4eb188bf68f3a33181620a9b83c12c29d347a3c90bcc",
-      "block": 62091377
+      "from": "0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
+      "hash": "0x7eee2e15dc0c181d42cac5ba16cbbee0bb6827b94098acddd15ebc495a0b47d5",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice MRM-2026-4410",
-      "from": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "hash": "0xb5cb16b93c3d03dd9b6c0ef790628e5ae3c526646c7d2910f76d766cc9ab5838",
-      "block": 62091380
+      "from": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "hash": "0xe742705d3559de045f25a03be26747d0949a7cb19499ab8283d662709d38e61d",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice LAL-2026-0392",
-      "from": "0xE4696fc0445Eb4dd1ebC939695537C670a90cc96",
-      "hash": "0xdeb859b434d79f29b34d149b3a2718df62db89b557ae43dfc2b828a29cdd34b7",
-      "block": 62091382
+      "from": "0x177507cf3C82AfF6fF196711e576090ec23cA3dd",
+      "hash": "0xd85fd3904f1476770fa89e9395fb41accffefac756b3cd06084b1851213d3237",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice LAL-2026-0405",
-      "from": "0xd1A12D9fC1f0f681aFEb6167cD842858F71EaF4A",
-      "hash": "0x359b4ce2b0d2892d68c230234d501c3270054ffb73a007e797b0fe52f83f69df",
-      "block": 62091385
+      "from": "0xcC225120fC688b4C7D769aC7394bAC6E20C1d2bE",
+      "hash": "0x9fec0caf3678a3ba0b42a2ded13a32db828bd8a88dce2da969cb75b63065a870",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice MRM-2026-4388",
-      "from": "0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
-      "hash": "0xbff86e436a081c066ba8afb6d60967dbe2953d43f6a054a86f84885ad25de30e",
-      "block": 62091387
+      "from": "0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
+      "hash": "0x06a2d23c72a65f3327007ed7ce79e5af60613b2289b3d619d311eda00de65bce",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice BRS-2026-2190",
-      "from": "0x5014B5aA6169abe1EB272E8B89D0C4b121f04C76",
-      "hash": "0x294d8b0ad6fc3ca3e1cd4544352e0e05c06d89231441fff7cb10a56150a1f32f",
-      "block": 62091390
+      "from": "0x4da94e5c4C905EC5d3E55573ea713d71D3D1b5da",
+      "hash": "0x6729772d7d8f5a75d9850160175ccbc003d8758c4a35af33d7efc80ad0bad9cc",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice ANK-2026-1201",
-      "from": "0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
-      "hash": "0x6efb579dd55bb8e69e15145e8661614f7956bfdcb255994958b969958c2433aa",
-      "block": 62091392
+      "from": "0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
+      "hash": "0x72856e06c9e96f30962c8e36b7c58c2875de6d39162c0f980b0b17b8040f5acc",
+      "block": null
     },
     {
       "phase": "invoices",
       "label": "acceptInvoice EGE-2026-0766",
-      "from": "0xE4696fc0445Eb4dd1ebC939695537C670a90cc96",
-      "hash": "0x0f394aedb704a202b9a8c71b886a836404a1c848bece2bb241570d720b769e7b",
-      "block": 62091395
+      "from": "0x177507cf3C82AfF6fF196711e576090ec23cA3dd",
+      "hash": "0xe2c9298607060a585aa239685da6831d4718d0e2f949d954863dc06875323562",
+      "block": null
     },
     {
       "phase": "cash",
       "label": "tEUR faucet → Kervan",
-      "from": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "hash": "0x78237f5dd01ea3665615f2d7f8bda24c6fa6afd3bf57f32a8b1e4fb397b32028",
-      "block": 62091397
+      "from": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "hash": "0xd079fe402aab427be73d7fde84b10b892257bc263d7276676b6b0d0c8563306f",
+      "block": null
     },
     {
       "phase": "cash",
       "label": "Kervan approves Gordion",
-      "from": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "hash": "0x72f466d3ad3050920aa4b45d44cf288f4cd0f407a6fcd63ae19e759a28e38601",
-      "block": 62091400
+      "from": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "hash": "0x0dff7012e4078cd3fdba94262004e3e918f5c6071c8e6a848cb3d7035a9d1f45",
+      "block": null
     },
     {
       "phase": "round1",
       "label": "openRound 1",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xb089c6b99d7fd6135874f65e6507eb5d60183a4825c9c89acfceb2322fa40e26",
-      "block": 62091416
+      "hash": "0xe1da8ec8040c5e86836f112d30ec8e58bd1c833b4388006b193be9c13908a6c6",
+      "block": null
     },
     {
       "phase": "round1",
       "label": "settle round 1",
-      "from": "0x0A6969F45a82dE279f4a8b8bf82fF49CDE526e71",
-      "hash": "0xf52912c22e622fffebf298fd4fc04fd1fd1ca5401220ee0be26eefa8a22211cf",
-      "block": 62091427
+      "from": "0xd0bd354c2da567cB0D00AcAC48B580Be28a70468",
+      "hash": "0xa2cd92423525df0d764640c48cafeb17b9ac9aa98346b1dda4f718726935509d",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "openRound 2",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x1fd099f3a5e86ca8e5554101dc50c8039ed67b7d1af355b40962fafc59546cf8",
-      "block": 62091430
+      "hash": "0x3399a99c796c510f53271999a7db49c34a4bcb8f4ab0601fa308467ad7becf29",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "deposit kervan €30000",
-      "from": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "hash": "0xef32e08ee8f7079995366b972c6b40969f9ec24c5247dbd6bb3aa50ce5ab9121",
-      "block": 62091433
+      "from": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "hash": "0x1ad66cb1041c9852585bf26a6cf5cdef353d79920229c11f4035a3be9ceebd9e",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "settle round 2",
-      "from": "0x0A6969F45a82dE279f4a8b8bf82fF49CDE526e71",
-      "hash": "0xd1381115107a87673e06fba26100a9fad628d37d065fafd1e9208f4fc915589e",
-      "block": 62091506
+      "from": "0xd0bd354c2da567cB0D00AcAC48B580Be28a70468",
+      "hash": "0x170501388596097531e77b500ee9e9fc6ea2084b70957241f7f55505f581381f",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "claim round 2 anka",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xf05bd6201b6b9e710bd070b7fcab8553ba55ad457aec09a21b1ec83b04e78d12",
-      "block": 62091508
+      "hash": "0xbe805a721ba7e5d6b8fe76aa1538f87a43021f62bae267e6df772930add35d0b",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "claim round 2 bursa",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xe51f56561a4b6982694a91fe51143caf900aac1ff6cd302d86f0e866e683d881",
-      "block": 62091511
+      "hash": "0x347ecc2d89b420c2f34cd8332331a49dc9d98dae368dd380e1019600fc7e4fd8",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "claim round 2 ege",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x1e53df8c19786851d4fe40a5034e0e9abdc12160b71468e2698904540478e09d",
-      "block": 62091513
+      "hash": "0xa21652107f81e92c4ae3e379ade5da998a6d60631731742573f772b2e59fdde2",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "claim round 2 marmara",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x37cfda1faec6676f7495e0b0a059243091b4689db5a4e8887198bc2b8e811136",
-      "block": 62091516
+      "hash": "0x63a0cbf51759552e731933dd6adc1bd231e42c8ba1633d82967fc0c63da921fa",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "claim round 2 lale",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xf1344828739704257ff73147fdb639d03b54e136a5f07b8c4226825bb25d589b",
-      "block": 62091518
+      "hash": "0x6676948525344ffce17cf04327a0e704de53bf7b58a38b1d694bb3eb1ad42840",
+      "block": null
     },
     {
       "phase": "round2",
       "label": "claim round 2 kervan",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x3d7c3b46d8b1423660a59644751af4edb0ea054a2991c1d2bc2e59970050a179",
-      "block": 62091521
+      "hash": "0xfc5be2e8e83667b11b7de50154ae8215b7351bea05f58fc031ae65794eb787df",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "openRound 3",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x3fe5f3a29d24a873ea31eec2579201835b192ef30e64daf9d6515fe8ec749f9c",
-      "block": 62091524
+      "hash": "0x6859b73ad2b281aff730391c9ebb5996b0023c19978754fafc2b850d5b0b0185",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "deposit kervan €44000",
-      "from": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "hash": "0x11b7698247f886df163f2019c799382a6e6219c94dc9c8762d3cb87b3975203d",
-      "block": 62091526
+      "from": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "hash": "0xf186075d8c594930367432675b4e0b43912928e31bc746a5b4ababad51afe591",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "settle round 3",
-      "from": "0x0A6969F45a82dE279f4a8b8bf82fF49CDE526e71",
-      "hash": "0x34c53483744721c45073801abf4809efd8ce769362aa8992f47594b38ebd1059",
-      "block": 62091603
+      "from": "0xd0bd354c2da567cB0D00AcAC48B580Be28a70468",
+      "hash": "0xb4f6664e2dfd0c93fae1ecb0332e3773e664a68f926371fc30f3831fe8acfd2d",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "claim round 3 anka",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xf6e3a43ca363a44e0e4109f719e22181bc1a9882858aa0a9c9762fa057939bf2",
-      "block": 62091605
+      "hash": "0x547b5c462f86c1b4523319fb7bdb4974a5536bda272ea6c5e8e87f94a18674d3",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "claim round 3 bursa",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xcac4a4a92a621b50a1e6475bb10e5190835fc784cb6f4b7764080096504ac9b4",
-      "block": 62091607
+      "hash": "0xaa71a40d3065c47cf3beaf32dca2d4de98413fe9d5ea6d39500d1133478f3f2f",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "claim round 3 ege",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x05801ad14da8b95e4f985e8e09b1436c8d23577ed9f8b40262114e07ffce6242",
-      "block": 62091609
+      "hash": "0x483a24f27a946b1d7da184010cfd546e62351112c103f34021b56a604ff5ee38",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "claim round 3 marmara",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xf4c10cd109fa4679e6e3016e54bb0a60913ba5598fb1447666cbd0421df96cac",
-      "block": 62091611
+      "hash": "0xe8061fbb5a5b82dea22237af400cb2a6a356ff715705c4144d77af074317bdd8",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "claim round 3 lale",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x52bb9494f229e0c7394b92e8bc34171d13930b06571372dab516803a7a89f7ef",
-      "block": 62091612
+      "hash": "0xd18062b80dbfc8c02f084882e1907112b699708e5526b25531156f85f5b374a2",
+      "block": null
     },
     {
       "phase": "round3",
       "label": "claim round 3 kervan",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0xb8221c8428f2191f4b0aeae2fbd1e60de36a42cdad4023c9a8be6b9e3de5f222",
-      "block": 62091615
+      "hash": "0xb29d59fb389394b1510469a0d013af79d80c500e6dc4e7e2a2d77543acd8e1ae",
+      "block": null
     },
     {
       "phase": "open-round",
       "label": "createInvoice LAL-2026-0417",
-      "from": "0xb3174b9a7Ec66B87D3283D2fd65Dd84c59619cD9",
-      "hash": "0x5a72a788621f40d64a9ff4015546ae4685b50cfb100608f50e345e8679167165",
-      "block": 62091617
+      "from": "0xcB3aF558EDE99584eE8317d7B70e1330c57506E1",
+      "hash": "0xe1b7a04a735995475b75bc01a63e8338523fd7b5a86ad60da06a5c557bfcb596",
+      "block": null
     },
     {
       "phase": "open-round",
       "label": "acceptInvoice LAL-2026-0417",
-      "from": "0x2B97aa628726b495Cc0B85971b3FeE4F8f5F85E9",
-      "hash": "0x5585c7410b1febd46938c1c51162d020515504be1acc3d68c832658701acbeb1",
-      "block": 62091619
+      "from": "0x1B91739867C56Eb80f9719bf803A2aEb0d3077e4",
+      "hash": "0xefc24dccc81369ead7eda88cc08ae635594134a679a7a4f8e3d004568ff2b33a",
+      "block": null
     },
     {
       "phase": "open-round",
       "label": "openRound 4",
       "from": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-      "hash": "0x3239aa7ac69f2590b2d075815c64167900923e9df2cc13bbe993c0737bc01a8f",
-      "block": 62091639
+      "hash": "0x119bb9486a548f0f1e02cf00dcc8e9d2823784ff3ee0c98a492371f006ffa600",
+      "block": null
     }
   ]
 }

@@ -155,6 +155,7 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
 
   const loans: AuditLoanEvent[] = [];
   const owed = new Map<FirmKey, bigint>();
+  const principal = new Map<FirmKey, bigint>();
   const outstanding = new Map<string, bigint>(invoices.map((i) => [i.id.toLowerCase(), i.amount]));
   const rounds: AuditRound[] = [];
 
@@ -233,6 +234,11 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
           ? {
               credit: Object.fromEntries(FIRMS.map((f) => [adminOf(f.key), line(f.key, 0n)])),
               creditAfterSold: (m: string, sold: bigint) => line(firmOf(m), sold),
+              loans: Object.fromEntries(FIRMS.map((f) => [adminOf(f.key), principal.get(f.key) ?? 0n])),
+              limitAfterSold: (m: string, sold: bigint) => {
+                const rec = receivable.get(firmOf(m)) ?? 0n;
+                return limit(rec > sold ? rec - sold : 0n);
+              },
             }
           : {}),
       });
@@ -247,7 +253,11 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
 
       // Book this round so the next one starts from the right place.
       for (const l of round.legs) outstanding.set(l.invoiceId.toLowerCase(), (outstanding.get(l.invoiceId.toLowerCase()) ?? 0n) - l.x);
-      for (const m of round.members) if (m.draw > 0n) owed.set(m.firm, (owed.get(m.firm) ?? 0n) + m.draw + m.fee);
+      for (const m of round.members) {
+        if (m.draw === 0n) continue;
+        owed.set(m.firm, (owed.get(m.firm) ?? 0n) + m.draw + m.fee);
+        principal.set(m.firm, (principal.get(m.firm) ?? 0n) + m.draw);
+      }
     }
 
     // Claims of this round: settled payouts repay loans first.
@@ -257,6 +267,7 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
           const firm = firmOf(e.args.member);
           loans.push({ firm, kind: "repay", round: r, principal: e.args.principal, fee: e.args.fee, tx: s.hash as Hex });
           owed.set(firm, (owed.get(firm) ?? 0n) - e.args.principal - e.args.fee);
+          principal.set(firm, (principal.get(firm) ?? 0n) - e.args.principal);
         }
       }
     }

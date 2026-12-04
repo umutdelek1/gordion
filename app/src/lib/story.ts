@@ -23,6 +23,7 @@ function plan(
   withCredit: boolean,
   owed: Partial<Record<FirmKey, bigint>> = {},
   ltvBps: number = CLUSTER.ltvBps,
+  principal: Partial<Record<FirmKey, bigint>> = {},
 ): StoryRound {
   const receivable = new Map<FirmKey, bigint>();
   INVOICES.forEach((inv, i) => receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding[i] as bigint)));
@@ -61,6 +62,12 @@ function plan(
             const rec = recOf.get(m.toLowerCase()) ?? 0n;
             return line(m.toLowerCase(), rec > sold ? rec - sold : 0n);
           },
+          // A borrower that sells collateral must keep its loan covered by what stays open plus its payout.
+          loans: Object.fromEntries(FIRMS.map((f) => [memberAddress(f.key), principal[f.key] ?? 0n])),
+          limitAfterSold: (m: string, sold: bigint) => {
+            const rec = recOf.get(m.toLowerCase()) ?? 0n;
+            return limit(rec > sold ? rec - sold : 0n);
+          },
         }
       : {}),
   });
@@ -85,7 +92,7 @@ for (const [k, d] of Object.entries(round2.draws) as [FirmKey, bigint][]) {
   owedAfterR2[k] = d + (d * BigInt(CLUSTER.feeBps)) / 10_000n;
 }
 // Round 3: Kervan pays the rest; Marmara's payout repays its Pim loan before anything reaches Marmara.
-const round3 = plan(afterR2, ROUND3_BUDGETS, true, owedAfterR2);
+const round3 = plan(afterR2, ROUND3_BUDGETS, true, owedAfterR2, CLUSTER.ltvBps, round2.draws);
 const afterR3 = afterR2.map((o, i) => o - (round3.x[i] as bigint));
 
 export const STORY = {

@@ -29,7 +29,33 @@ export const gordionAbi = [
   },
   {
     "type": "function",
+    "name": "MAX_ELIGIBILITY_DELAY",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_FEE_BPS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_LTV_BPS",
     "inputs": [],
     "outputs": [
       {
@@ -1731,6 +1757,17 @@ export const gordionAbi = [
   },
   {
     "type": "error",
+    "name": "SafeCastOverflowedUintToInt",
+    "inputs": [
+      {
+        "name": "value",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "SafeERC20FailedOperation",
     "inputs": [
       {
@@ -2604,6 +2641,11 @@ export const pimVaultAbi = [
   {
     "type": "error",
     "name": "BorrowerAlreadySet",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "BorrowerNotSet",
     "inputs": []
   },
   {

@@ -1019,7 +1019,12 @@ h2 em {
 
 .legs .r {
   padding-right: 0;
+  padding-left: 10px;
   text-align: right;
+}
+
+.page .mono {
+  overflow-wrap: anywhere;
 }
 
 .legs td.mono,

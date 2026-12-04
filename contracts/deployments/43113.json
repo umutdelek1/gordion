@@ -1,27 +1,35 @@
 {
   "chainId": 43113,
   "deployer": "0x4127bD04b09daDFBC8e2C10E5d24893fD1897680",
-  "Gordion": "0x33EAAcC89454fdB03086fDed60778F909BE0AB30",
-  "PimVault": "0xea9D6b326a48eeD7709B34B1EC0d1D6A23E32ca9",
-  "GordionTestToken": "0x74Eed1Fd75a4338FbCb9644Eab2834481f570BAc",
+  "Gordion": "0x9CF431B1e27cc779622F524a7De8FaC74614B384",
+  "PimVault": "0x0DCb682BD5f014673A31bCD7Fe2C3Ad874E3b110",
+  "GordionTestToken": "0x69B32d4E2599bF655A50A776502F9d6ac16ed83b",
   "deployTx": {
-    "GordionTestToken": "0xa9a823cc7f701ac3b1d7c12ebf78b4a5cd516d5c9825d41aab007095c97b36d5",
-    "PimVault": "0xefdb3b6f743f6e0964f6fc7d029086197196636d5a2353c3c8c506466234bf1c",
-    "Gordion": "0x26a158e2ee8df8e3c283dee4e7c8a077ec002c431232e4f5aae2c364e8749611"
+    "GordionTestToken": "0x0b4f664bf8a722cbf117b22df1d39ef414badf551c3a811fd85618292f38bc08",
+    "PimVault": "0xc64169d3807e9a548f55bf04b0d0f008b3e30bce3ff3e0547ba7a9dabced698d",
+    "Gordion": "0x38ba8c0bbf4ad8894f71c82aab17f61fefc47953b64b5e8446fdf446d6cda4ac"
   },
   "setupTx": {
-    "PimVault.setBorrower": "0xa9f8978a2ea4fb9939ead76f705d230f9d2734edaf9ee773b6482a8597699e24",
-    "tEUR.mint": "0x6da64eb26de14fbef6ce768afedda226c93f61ac58c1350b1f41627ed549c6f8",
-    "tEUR.approve": "0x13722864ffd971345fed277ac01f87c42358912bf21a707284408c842c45212f",
-    "PimVault.deposit": "0x7f8eec53895c343470b13bac946e6ff472e7bc510aaa62ba28508e679d9d9a37"
+    "PimVault.setBorrower": "0xb2539b06d2a2bd97fb378ca87c2ed11e8188e33b13d85c8570d9e06e3bcc9d3e",
+    "tEUR.mint": "0xbea24118b75729a0220c849adffe845513119fd417514f9f64a452055deba79b",
+    "tEUR.approve": "0x4443d5fd6f2520bb2ca92a8c6cceee59b1d0e4110f55bc0c28c6b0d73a1a61c4",
+    "PimVault.deposit": "0x5716fe9582e1ff035fee09e56e0e9c468894a08fb3e1d41c79cd58c7663adb07"
   },
   "pimSeed": "1000000000000",
-  "verified": "Routescan (testnet.snowtrace.io), exact match, 2026-12-04",
+  "verified": "pending",
   "compiler": "solc 0.8.28, optimizer 200 runs, evm shanghai",
-  "superseded": {
-    "note": "First deployment, before the security fixes of the independent review. Do not use.",
-    "Gordion": "0x19B74a906cf7aB7f670F9B7764645d970c47Fd74",
-    "PimVault": "0x720CD106f729E2499fcceE542249F892cB2F9E47",
-    "GordionTestToken": "0xC3040e2909b2f3C64C019281018C4B08c5938a5B"
-  }
+  "superseded": [
+    {
+      "note": "First deployment, before the security fixes of the independent review. Do not use.",
+      "Gordion": "0x19B74a906cf7aB7f670F9B7764645d970c47Fd74",
+      "PimVault": "0x720CD106f729E2499fcceE542249F892cB2F9E47",
+      "GordionTestToken": "0xC3040e2909b2f3C64C019281018C4B08c5938a5B"
+    },
+    {
+      "note": "Second deployment, before the collateral fixes of the re-review. Do not use.",
+      "Gordion": "0x33EAAcC89454fdB03086fDed60778F909BE0AB30",
+      "PimVault": "0xea9D6b326a48eeD7709B34B1EC0d1D6A23E32ca9",
+      "GordionTestToken": "0x74Eed1Fd75a4338FbCb9644Eab2834481f570BAc"
+    }
+  ]
 }

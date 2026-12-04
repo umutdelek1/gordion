@@ -66,6 +66,18 @@ export interface RoundInput {
    * the round is planned again, until every draw fits. Without it, `credit` is taken as final.
    */
   creditAfterSold?: (member: Hex, sold: bigint) => bigint;
+  /**
+   * Open Pim loan principal per member (not the fee), token units. Missing = 0. Used with `limitAfterSold` for the
+   * contract's collateral rule: a member with an open loan that sells or draws in this settle must satisfy
+   * principal after this draw <= creditLimit(member, sold) + payout, where payout = budget + net + draw.
+   */
+  loans?: Record<string, bigint>;
+  /**
+   * The contract's `creditLimit(member, sold)`: most the member may owe the vault if this round collects `sold` of its
+   * receivables. With `loans`, a plan that breaks the rule above is planned again after lowering how much the member
+   * may sell (fewest days overdue first) by the excess, rounded up to a whole cent. Without both, no such check.
+   */
+  limitAfterSold?: (member: Hex, sold: bigint) => bigint;
   /** Assets the Pim vault can lend right now, token units. Missing = no limit beyond the credit lines. */
   pimLiquidity?: bigint;
   /** Largest number of legs allowed (default DEFAULT_MAX_LEGS). */
@@ -339,30 +351,75 @@ function toPlan(c: Clean, invoices: CleanInvoice[], xCents: bigint[]): RoundPlan
 /** Plans one round. Pure and deterministic; the same code runs in Node and in the browser. */
 export function solveRound(input: RoundInput): RoundPlan {
   const rule = input.creditAfterSold;
-  if (!rule) return solveFixed(input);
+  const limitAfterSold = input.limitAfterSold;
+  const collateral = input.loans !== undefined && limitAfterSold !== undefined;
+  if (!rule && !collateral) return solveFixed(input);
 
   // Lower each over-drawing member's line to what the contract allows after this plan's collections, then plan
   // again. A line only ever goes down, and by at least one cent, so this ends; a line of 0 can never over-draw.
+  // A plan that leaves a member's loan uncovered (collateral rule) lowers that member's sellable invoices in a
+  // working copy instead; total outstanding falls by at least one cent each time, so this ends too.
   const sellerOf = new Map<Hex, Hex>(input.invoices.map((inv) => [toHex(inv.id), toHex(inv.seller)]));
   const credit = new Map<Hex, bigint>();
   for (const [k, v] of Object.entries(input.credit ?? {})) credit.set(toHex(k), v);
+  const budget = new Map<Hex, bigint>();
+  for (const [k, v] of Object.entries(input.budgets ?? {})) budget.set(toHex(k), (budget.get(toHex(k)) ?? 0n) + v);
+  const loans = new Map<Hex, bigint>();
+  for (const [k, v] of Object.entries(input.loans ?? {})) loans.set(toHex(k), (loans.get(toHex(k)) ?? 0n) + v);
+  const working: Invoice[] = input.invoices.map((inv) => ({ ...inv }));
   for (;;) {
-    const plan = solveFixed({ ...input, credit: Object.fromEntries(credit) });
+    const plan = solveFixed({ ...input, credit: Object.fromEntries(credit), invoices: working });
     const sold = new Map<Hex, bigint>();
     for (const leg of plan.legs) {
       const seller = sellerOf.get(leg.invoiceId) as Hex;
       sold.set(seller, (sold.get(seller) ?? 0n) + leg.x);
     }
     let lowered = false;
-    for (const [m, d] of Object.entries(plan.draw) as [Hex, bigint][]) {
-      const allowed = (rule(m, sold.get(m) ?? 0n) / CENT) * CENT;
-      if (d > allowed) {
-        const current = credit.get(m) ?? 0n;
-        credit.set(m, allowed < current ? allowed : current - CENT > 0n ? current - CENT : 0n);
-        lowered = true;
+    if (rule) {
+      for (const [m, d] of Object.entries(plan.draw) as [Hex, bigint][]) {
+        const allowed = (rule(m, sold.get(m) ?? 0n) / CENT) * CENT;
+        if (d > allowed) {
+          const current = credit.get(m) ?? 0n;
+          credit.set(m, allowed < current ? allowed : current - CENT > 0n ? current - CENT : 0n);
+          lowered = true;
+        }
       }
     }
-    if (!lowered) return plan;
+    if (lowered || !collateral) {
+      if (!lowered) return plan;
+      continue;
+    }
+
+    let uncovered = false;
+    for (const m of Object.keys(plan.net) as Hex[]) {
+      const soldM = sold.get(m) ?? 0n;
+      const drawM = plan.draw[m] ?? 0n;
+      const principalAfter = (loans.get(m) ?? 0n) + drawM;
+      if (principalAfter === 0n || (soldM === 0n && drawM === 0n)) continue;
+      const payout = (budget.get(m) ?? 0n) + (plan.net[m] as bigint) + drawM;
+      const covered = (limitAfterSold as (member: Hex, sold: bigint) => bigint)(m, soldM) + payout;
+      if (principalAfter <= covered) continue;
+      uncovered = true;
+      let excess = ((principalAfter - covered + CENT - 1n) / CENT) * CENT;
+      // Sell less: take the excess off m's invoices as seller, fewest days overdue first.
+      const mine = working
+        .filter((inv) => toHex(inv.seller) === m && inv.outstanding > 0n)
+        .sort((a, b) => a.daysOverdue - b.daysOverdue || byBytes(toHex(a.id), toHex(b.id)));
+      const before = excess;
+      for (const inv of mine) {
+        const cut = inv.outstanding < excess ? inv.outstanding : excess;
+        inv.outstanding -= cut;
+        excess -= cut;
+        if (excess === 0n) break;
+      }
+      if (excess === before) {
+        // Nothing left to sell: lower the line instead, so that the draw shrinks.
+        const current = credit.get(m) ?? 0n;
+        const base = current < drawM ? current : drawM;
+        credit.set(m, base > excess ? base - excess : 0n);
+      }
+    }
+    if (!uncovered) return plan;
   }
 }
 

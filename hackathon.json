@@ -97,7 +97,8 @@
   "mocked": [
     "Demo firms, invoices and amounts: six fictional textile companies (simulation); the transactions on Fuji are real",
     "Settlement token: GordionTestToken (tEUR), a 6-decimal test token with no value; a pilot would use Circle EURC",
-    "Firms act through a script in the demo (app/scripts/demo-run.mts); the web app is read-only and has no wallet flow yet"
+    "Firms act through a script in the demo (app/scripts/demo-run.mts); the web app is read-only and has no wallet flow yet",
+    "E-invoice import samples: three fictional UBL-TR invoices (tax id 0000000000); the import itself parses real UBL-TR XML"
   ],
   "aiTools": "Claude (Anthropic): research, product decisions, contracts and tests, solver, docs; the team reviews and decides."
 }

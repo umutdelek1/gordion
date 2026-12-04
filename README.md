@@ -193,6 +193,9 @@ the EU with EURC.
    attacks (closing without cash, a fake solver, redirecting a payout, claiming twice, capturing the vault, …) are
    simulated with `eth_call` against live state; each is refused with the contract's error.
 3. On the same page, move the sliders under **What if?**: the solver re-plans round 2 in your browser.
+   Under **From e-invoice to Gordion invoice**, pick a sample UBL-TR e-invoice (or upload your own XML): the browser
+   parses it, maps it onto the cluster and asks live Fuji whether the contract would register it (a new invoice is
+   accepted; a number already on chain is refused with `DuplicateInvoice`; a lira invoice is rejected before the chain).
 4. Open the [Pim vault](https://gordion-three.vercel.app/vault): 1,000,110 tEUR, nothing lent, and the €110 fee in
    the share value.
 
@@ -366,8 +369,9 @@ solver, including the credit rule. GitHub Actions runs all of them plus the app'
 | Audit page | ✅ Working | Reads Fuji, re-plans every round in the browser |
 | Sandbox: what-if and attack desk | ✅ Working | `eth_call` simulations against live Fuji state; nothing is signed |
 | Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
-| Wallet flows for firms in the web app | ❌ Not started | Firms act through scripts in the demo; the app is read-only |
-| E-invoice (UBL-TR) import, consortium L1 | ❌ Not started | Roadmap |
+| E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; three fictional sample invoices included |
+| Wallet flows for firms in the web app | ❌ Not started (next) | In the demo, the firms' transactions were signed by `app/scripts/demo-run.mts`; the web app reads, checks and simulates |
+| Consortium L1 | ❌ Not started (roadmap) | A permissioned Avalanche L1 where only members see the debt graph |
 
 **Known limitations:** two member firms that collude can invoice each other and borrow against those invoices, up to
 the credit cap each; the operator admits members, so this rests on knowing the members (a real deployment would only
@@ -380,9 +384,10 @@ make a planned settle revert (no loss, the round is re-run); round windows have 
 the square of the firms in a round; the solver and the operator are trusted for liveness and for how much closes, not
 for safety; the demo's veto window is 15 seconds so the demo fits in minutes.
 
-**Next steps:** a wallet flow for firms (join, invoice, accept, deposit, claim) and the operator; e-invoice import from
-the Turkish UBL-TR format so acceptance is one click; a pilot in netting-only mode with one supplier network; a EURC
-pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audit before real funds.
+**Next steps:** a wallet flow for firms (join, invoice, accept, deposit, claim) and the operator; connecting the e-invoice
+import to an e-invoice integrator so a firm's accepted invoices flow in without uploads; a pilot in netting-only mode
+with one supplier network; a EURC pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audit
+before real funds; a consortium L1.
 
 ## 14. Team
 

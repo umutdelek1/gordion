@@ -8,6 +8,7 @@ import { CLUSTER, FIRMS, ROUND2_BUDGETS, type FirmKey } from "@/lib/demo";
 import { formatEur } from "@/lib/format";
 import { useLang, useT } from "@/lib/i18n";
 import { STORY, whatIfRound2 } from "@/lib/story";
+import { importToGordion, parseUblTr, SAMPLES, type Mapped } from "@/lib/ubl";
 
 const NAME = Object.fromEntries(FIRMS.map((f) => [f.key, f.name])) as Record<string, string>;
 
@@ -25,6 +26,7 @@ export default function SandboxPage() {
         })}
       </p>
       <WhatIf />
+      <EInvoiceImport />
       <OpenRound />
       <AttackDesk />
     </section>
@@ -91,6 +93,152 @@ function WhatIf() {
         })}
       </p>
     </article>
+  );
+}
+
+function EInvoiceImport() {
+  const t = useT();
+  const { lang } = useLang();
+  const eur = (v: bigint) => formatEur(v, lang);
+  const [state, setState] = useState<
+    { kind: "idle" } | { kind: "working"; source: string } | { kind: "error"; message: string } | { kind: "done"; source: string; mapped: Mapped }
+  >({ kind: "idle" });
+
+  const run = useCallback(async (xml: string, source: string) => {
+    setState({ kind: "working", source });
+    try {
+      const invoice = parseUblTr(xml);
+      const mapped = await importToGordion(publicClient as never, invoice);
+      setState({ kind: "done", source, mapped });
+    } catch (e) {
+      setState({ kind: "error", message: (e instanceof Error ? e.message : String(e)).split("\n")[0]!.slice(0, 200) });
+    }
+  }, []);
+  const loadSample = async (file: string) => run(await (await fetch(file)).text(), file.split("/").pop()!);
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > 2_000_000) return setState({ kind: "error", message: "file larger than 2 MB" });
+    run(await f.text(), f.name);
+  };
+
+  return (
+    <article className="round">
+      <header>
+        <h3>{t({ tr: "E-faturadan Gordion faturasına", en: "From e-invoice to Gordion invoice" })}</h3>
+        <span className="tag">UBL-TR 1.2</span>
+      </header>
+      <p className="round-note">
+        {t({
+          tr: "Bir e-fatura (UBL-TR XML) seç ya da yükle. Tarayıcı faturayı okur, Gordion faturasına çevirir ve satıcının anahtarıyla kaydedilseydi kontratın ne diyeceğini canlı Fuji’ye sorar. Dosya hiçbir yere gönderilmez.",
+          en: "Pick or upload an e-invoice (UBL-TR XML). Your browser reads it, turns it into a Gordion invoice, and asks live Fuji what the contract would say if the seller’s key registered it. The file goes nowhere.",
+        })}
+      </p>
+      <div className="btns" style={{ marginTop: 20 }}>
+        {SAMPLES.map((s) => (
+          <button key={s.file} className="btn ghost" type="button" onClick={() => loadSample(s.file)} disabled={state.kind === "working"}>
+            {t(s.label)}
+          </button>
+        ))}
+        <label className="btn ghost file-btn">
+          {t({ tr: "Kendi dosyanı yükle", en: "Upload your own" })}
+          <input type="file" accept=".xml,application/xml,text/xml" onChange={(e) => onFile(e.target.files?.[0])} />
+        </label>
+      </div>
+      <div aria-live="polite">
+        {state.kind === "working" && <p className="round-note">{t({ tr: "Okunuyor ve Fuji’ye soruluyor…", en: "Reading, and asking Fuji…" })}</p>}
+        {state.kind === "error" && (
+          <p className="check bad">
+            {t({ tr: "Bu dosya okunamadı: ", en: "Could not read this file: " })}
+            <span className="mono">{state.message}</span>
+          </p>
+        )}
+        {state.kind === "done" && <MappedView m={state.mapped} source={state.source} eur={eur} />}
+      </div>
+      <p className="round-note small-note">
+        {t({
+          tr: "Örnekler kurgusaldır (VKN 0000000000). Gerçek bir kümede faturayı satıcı kendi cüzdanıyla kaydeder ve borçlu onaylar; bu bölüm yalnızca simülasyon yapar.",
+          en: "The samples are fictional (tax id 0000000000). In a real cluster the seller registers the invoice from its own wallet and the debtor accepts it; this section only simulates.",
+        })}
+        {" "}
+        {SAMPLES.map((s, i) => (
+          <span key={s.file}>
+            {i > 0 ? " · " : ""}
+            <a href={s.file} download>
+              {s.file.split("/").pop()}
+            </a>
+          </span>
+        ))}
+      </p>
+    </article>
+  );
+}
+
+function MappedView({ m, source, eur }: { m: Mapped; source: string; eur: (v: bigint) => string }) {
+  const t = useT();
+  const inv = m.invoice;
+  const name = (k?: FirmKey) => (k ? NAME[k] : "—");
+  return (
+    <>
+      <table className="legs">
+        <thead>
+          <tr>
+            <th scope="col">{t({ tr: `E-fatura (${source})`, en: `E-invoice (${source})` })}</th>
+            <th scope="col">{t({ tr: "Gordion’da", en: "In Gordion" })}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              {t({ tr: "Numara", en: "Number" })} <span className="mono">{inv.number}</span>
+            </td>
+            <td className="mono">{m.numberHash ? `numberHash ${m.numberHash.slice(0, 12)}…` : "—"}</td>
+          </tr>
+          <tr>
+            <td>
+              {t({ tr: "Satıcı", en: "Seller" })}: {inv.seller.name}
+            </td>
+            <td>{name(m.seller)}</td>
+          </tr>
+          <tr>
+            <td>
+              {t({ tr: "Alıcı", en: "Buyer" })}: {inv.buyer.name}
+            </td>
+            <td>{t({ tr: `Borçlu: ${name(m.debtor)}`, en: `Debtor: ${name(m.debtor)}` })}</td>
+          </tr>
+          <tr>
+            <td>
+              {t({ tr: "Ödenecek tutar", en: "Payable" })}: <span className="num">{inv.amount} {inv.currency}</span>
+            </td>
+            <td className="num">{m.units !== undefined && inv.currency === "EUR" ? eur(m.units) : "—"}</td>
+          </tr>
+          <tr>
+            <td>
+              {t({ tr: "Vade", en: "Due" })}: <span className="num">{inv.dueDate ?? "—"}</span>
+            </td>
+            <td className="num">{m.dueTs !== undefined ? `dueTs ${m.dueTs.toString()}` : "—"}</td>
+          </tr>
+        </tbody>
+      </table>
+      {m.problems.length > 0 && (
+        <p className="check bad">
+          {t({ tr: "Gordion’a çevrilemedi: ", en: "Cannot become a Gordion invoice: " })}
+          {m.problems.map((x) => t(x)).join("; ")}.
+        </p>
+      )}
+      {m.outcome && (
+        <p className={`check ${m.outcome.ok ? "ok" : "bad"}`}>
+          {m.outcome.ok
+            ? t({
+                tr: `Kontrat kabul ederdi: ${name(m.seller)} bu faturayı kaydedebilir; ${name(m.debtor)} onaylayınca bir sonraki turda mahsuba girer.`,
+                en: `The contract would accept it: ${name(m.seller)} can register this invoice; once ${name(m.debtor)} accepts it, it joins the next round.`,
+              })
+            : t({ tr: "Kontrat reddederdi: ", en: "The contract would refuse it: " })}
+          {!m.outcome.ok && <span className="mono">{m.outcome.error}</span>}
+          {!m.outcome.ok && m.outcome.error === "DuplicateInvoice" &&
+            t({ tr: " (bu numara zincirde zaten kayıtlı; aynı fatura iki kez kaydedilemez)", en: " (this number is already on chain; an invoice cannot be registered twice)" })}
+        </p>
+      )}
+    </>
   );
 }
 

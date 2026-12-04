@@ -12,8 +12,12 @@ and leg is a whole cent (10,000 units).
   States: Created → Accepted (→ Vetoed inside the eligibility delay). Outstanding decreases with each settled leg.
 - **Round:** Funding → Settled or Aborted. Budgets are deposited during Funding; `settle` runs after the funding
   deadline and before the settle deadline; `claim` pays each member once.
-- **Pim vault:** ERC-4626 over the cluster token. Credit line per member = LTV × accepted receivables outstanding
-  (capped). Draws happen inside `settle`; repayment is taken from the member's later payouts before anything else.
+- **Pim vault:** ERC-4626 over the cluster token, bound to exactly one cluster (`bindCluster`), which only the vault's
+  deployer can create. Credit limit per member = min(LTV × collateral, cap), where collateral = accepted receivables
+  outstanding, minus those still inside the debtor's veto window, minus what this settle collects from them (`sold`);
+  credit line = limit − owed (`creditLineAfter`). Draws happen inside `settle`, and Gordion checks its own balance
+  that the loan arrived. Repayment is taken from the member's later *settled* payouts before anything else; refunds
+  of aborted rounds are the member's own cash. There is no write-off path for bad debt (prototype limit).
 
 ## Settle invariants
 
@@ -23,7 +27,8 @@ For legs (invoiceId, x), strictly ascending by invoiceId:
 - 0 < x ≤ outstanding, x a whole cent; debtor and seller come from storage;
 - per member: net = Σ received − Σ paid; payIn = max(−net, 0) ≤ budget + creditLine;
 - draw = max(0, −net − budget); payout = budget + net + draw ≥ 0;
-- Σ net = 0; the round vault ends at 0 after all claims.
+- Σ net = 0; the round vault ends at 0 after all claims;
+- Σ draw = pimUsed, and Gordion's token balance rises by exactly pimUsed when the vault lends (`PimShortfall`).
 
 The off-chain solver (`packages/solver`) applies the same draw rule, so draws are never passed in.
 
@@ -54,3 +59,21 @@ checked by error selector, and the relevant state is compared before and after.
 | 18 | Reduce an invoice during a round | `RoundAlreadyActive` |
 | 19 | Borrower takes its payout while a Pim loan is open | payout goes to the vault first (repayment), remainder to the member |
 | 20 | LP withdraws liquidity that is lent out | limited by ERC-4626 `maxWithdraw` (idle assets only) |
+
+## Review findings → test → error
+
+From the independent review after the first deployment; `contracts/test/Security.t.sol`, `test_F*`.
+
+| # | Attack | Error |
+|---|---|---|
+| F1 | Open a cluster on someone else's vault, or a second cluster on a vault | `UnsupportedToken`, `AlreadyBound` |
+| F1 | Cluster with a fake vault that "lends" nothing, paid from other clusters' money | `PimShortfall` |
+| F2 | Draw credit against receivables the same settle collects | `BudgetDeficit` / `CreditExceeded` |
+| F3 | Accept a fake invoice during funding to inflate a member's credit | no credit until the veto window ends |
+| F4 | Reduce the invoice that backs an open loan | `CreditExceeded` |
+| F6 | Refund of an aborted round used to repay a loan | refund paid in full to the member |
+| — | Call the vault's `lend`, `onRepay`, `bindCluster` from anywhere but Gordion | `NotBorrower` |
+
+Also: `test/Fuzz.t.sol` (any three-firm loop and budgets: a settle either reverts and changes nothing, or pays out
+every euro deposited and leaves Gordion empty) and `test/DemoParity.t.sol` (the landing page's story, from
+`test/fixtures/demo-story.json`, settles on the contract with the same amounts, and round 3 repays the Pim loan).

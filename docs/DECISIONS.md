@@ -108,7 +108,7 @@ konsorsiyum L1 kurulum + lisans. İlk müşteri: tek bir büyük alıcının ted
 | Pim kredisi batarsa? | Limit kabul edilmiş alacaklarla sınırlı, vadesi bir round, geri ödeme otomatik; ilk LP tedarikçilerini tanıyan anchor. |
 | Operatör kötü niyetli olursa? | Parayı hareket ettiremez, faturayı değiştiremez; sahte firmaya karşı borçlu onayı + itiraz süresi + zincirde sözleşme. |
 | Solver en iyisini mi buluyor? | Deterministik; zincir geçerliliği kontrol eder; audit sayfası solver'ı tarayıcıda yeniden çalıştırır. |
-| Daha önce başladınız mı? | Kod ve deploy'ların hepsi kickoff sonrası (commit geçmişi ve deploy tx'leri). Fikir daha önceki bir prototipten; kod sıfırdan. |
+| Daha önce başladınız mı? | Kod ve deploy'ların hepsi kickoff sonrası (commit geçmişi ve deploy tx'leri). |
 | Cycles'tan farkınız? | E-fatura tabanlı borçlu onayı · döngüye kilitli Pim kredisi · konsorsiyum L1 · Türkiye çek/vade pazarı. |
 
 ## 6. Kapsam

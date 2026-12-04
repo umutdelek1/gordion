@@ -2,8 +2,7 @@
 
 **Gordion lets supply-chain firms settle the invoices they owe each other with the least cash, in one Avalanche transaction; where a debt chain cannot close without money, the Pim vault lends just enough against the borrower's accepted receivables.**
 
-<!-- Optional: a logo or a hero screenshot. Put images in docs/assets/. -->
-<!-- ![Screenshot](docs/assets/hero.png) -->
+![Gordion landing page](docs/assets/landing.png)
 
 ---
 
@@ -17,14 +16,14 @@
 | **Challenge / track** | Payments & Stablecoins (main); Lending & Yield and Real-World Assets (Pim vault: credit against accepted invoices) |
 | **Short description** | Firms in a supply chain owe each other at the same time, and each invoice waits for its own cash although much of that debt runs in loops and chains. Gordion finds the set-off that closes the most debt with the least cash and settles it atomically on Avalanche: every leg closes or none does. The Pim vault (ERC-4626) supplies the missing link of a chain, backed by the borrower's accepted receivables, and is repaid from the borrower's next payouts. |
 | **Repository** | https://github.com/umutdelek1/gordion |
-| **Live demo** | TODO: URL of the deployed frontend that talks to your contracts (required; Vercel or similar, not localhost, not a tunnel) |
+| **Live demo** | https://gordion-three.vercel.app (reads Fuji live: [audit](https://gordion-three.vercel.app/audit), [Pim vault](https://gordion-three.vercel.app/vault), [sandbox](https://gordion-three.vercel.app/sandbox)) |
 | **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
-| **Pitch deck** | TODO: link with public access, or "N/A" (optional) |
+| **Pitch deck** | N/A |
 | **Network** | Avalanche Fuji (43113) |
-| **L1 bonus claimed** | TODO: Yes / No. If yes, fill in section 3.3 |
-| **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver; frontend in progress |
+| **L1 bonus claimed** | No |
+| **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver, Next.js 15 + viem |
 | **Team** | [Umut Delek](#14-team) (solo) |
-| **Status** | In progress: contracts and tests done; solver, Fuji deployment and frontend in progress |
+| **Status** | Working on Fuji: contracts verified, a 61-transaction demo run settled three rounds, live audit, vault and sandbox pages |
 
 ## 2. Event partner technologies
 
@@ -38,18 +37,28 @@ list them if you used them.
 
 **Partner(s) of this event:** Avalanche (main). DT Cloud and Boundless (supporters).
 
-**Did you use the partner's products?** TODO: Yes / No. If no, one line on why.
+**Did you use the partner's products?** Yes: Avalanche C-Chain (Fuji). DT Cloud and Boundless: not used.
 
-**What Avalanche does in this product:** TODO: the feature that relies on it.
+**What Avalanche does in this product:** the whole set-off of a round is one C-Chain transaction. `settle` checks every
+invoice, every member's budget and credit line, takes the Pim loan from the vault and books it, or reverts as a whole;
+nobody, the operator included, can move a member's money any other way. Fast finality means firms see their round
+closed seconds after the solver submits it, and fees are negligible (the 61 transactions of the demo run cost a
+fraction of a cent of test AVAX), so a round per day for small firms is affordable.
 
-**What you would lose on another EVM chain:** TODO: one or two concrete points, or "Nothing specific; we chose it because …".
+**What you would lose on another EVM chain:** the contracts are plain Solidity and would run on any EVM chain; we chose
+Avalanche for three reasons. Circle issues EURC (MiCA-regulated) and USDC natively on Avalanche C-Chain, the settlement
+tokens a European pilot would use. Finality is fast and fees are low, which matters when many firms wait on one settle.
+And Avalanche L1s give a path to a permissioned consortium chain where only members see the debt graph (roadmap, not
+built here).
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
-| Avalanche | TODO: e.g. C-Chain, own L1, ICM, ICTT, Builder Console, Avalanche MCP | TODO: the feature that relies on it | TODO: Core (the project does not work without it) / Supporting / Minor |
-| TODO | TODO | TODO | TODO |
+| Avalanche | C-Chain (Fuji testnet) | Hosts `Gordion` and `PimVault`; every round is one atomic `settle` transaction | Core |
+| Avalanche | Circle EURC / USDC on C-Chain | The settlement token is a contract parameter (any plain 6-decimal ERC-20); the demo uses the tEUR test token, a pilot would use EURC | Supporting |
+| Avalanche | Snowtrace / Routescan verification, Builder Console faucet | Verified sources; test AVAX for the demo accounts | Minor |
+| Avalanche | Avalanche L1 | Consortium chain where only members see invoices | Roadmap (not built) |
 
-**Bonus tasks attempted:** TODO: "L1 bonus" (details in section 3.3), or "None".
+**Bonus tasks attempted:** None.
 
 ## 3. Onchain deployments
 
@@ -71,22 +80,26 @@ and the explorer for verified source. If your project deploys nothing, write
 
 ### 3.2 Transactions the demo shows
 
+Simulation on the tEUR test token: the six companies and their invoices are fictional; the transactions are real.
+All 61 transactions of the demo run, with blocks, are in [`contracts/demo/fuji-run.json`](contracts/demo/fuji-run.json)
+and on the [audit page](https://gordion-three.vercel.app/audit).
+
 | What happens | Network | Explorer link |
 |---|---|---|
 | Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa9f8978a2ea4fb9939ead76f705d230f9d2734edaf9ee773b6482a8597699e24) |
 | Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x7f8eec53895c343470b13bac946e6ff472e7bc510aaa62ba28508e679d9d9a37) |
+| Demo cluster created (six textile firms); the Pim vault is bound to it for good | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xe28301a2c52637c63ca4ab180cff0092e9ac4bcfaad72a4d50ee2a1b2bece594) |
+| Round 1: €33,800 of invoices set off, no cash moved | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xf52912c22e622fffebf298fd4fc04fd1fd1ca5401220ee0be26eefa8a22211cf) |
+| Round 2: €133,900 closed with €30,000 of a retailer's cash and a €22,000 Pim draw inside the same settle | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xd1381115107a87673e06fba26100a9fad628d37d065fafd1e9208f4fc915589e) |
+| Round 3: the remaining €62,300 closed with €44,000 of cash; every demo invoice is paid | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x34c53483744721c45073801abf4809efd8ce769362aa8992f47594b38ebd1059) |
+| The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xf4c10cd109fa4679e6e3016e54bb0a60913ba5598fb1447666cbd0421df96cac) |
+| Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x3239aa7ac69f2590b2d075815c64167900923e9df2cc13bbe993c0737bc01a8f) |
 
 ### 3.3 Own Avalanche L1
 
 <!-- Only if you claim the L1 bonus. Otherwise write "N/A: we run on C-Chain." -->
 
-| | |
-|---|---|
-| **Name / chain ID** | TODO |
-| **RPC URL** | TODO: must stay reachable through judging |
-| **Explorer** | TODO |
-| **Gas token, validators, allowlists** | TODO |
-| **Why not C-Chain** | TODO: the technical reason (own gas token, permissioned access, compliance, fee model, custom VM) |
+N/A: we run on C-Chain.
 
 ## 4. Built at the event
 
@@ -99,36 +112,87 @@ starter kits are fine; list them. AI use is unlimited; say how you used it.
 -->
 
 - **First commit of the project:** 2 Dec 2026, 22:08 (UTC+3), commit `96e6d8f`, after kickoff. The commits before it are the template's.
-- **Open-source libraries / starter kits:** [OpenZeppelin Contracts v5.4.0](https://github.com/OpenZeppelin/openzeppelin-contracts) (ERC-20, ERC-4626, SafeERC20, SafeCast, ECDSA, ReentrancyGuard), [forge-std v1.17.0](https://github.com/foundry-rs/forge-std), [Foundry](https://getfoundry.sh).
+- **Open-source libraries / starter kits:** [OpenZeppelin Contracts v5.4.0](https://github.com/OpenZeppelin/openzeppelin-contracts) (ERC-20, ERC-4626, SafeERC20, SafeCast, ECDSA, ReentrancyGuard), [forge-std v1.17.0](https://github.com/foundry-rs/forge-std), [Foundry](https://getfoundry.sh), [viem](https://viem.sh), [Next.js](https://nextjs.org) and React, Fontsource fonts (Instrument Serif, Inter, JetBrains Mono), and three agent skills from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (MIT). The solver is written from scratch at the event.
 - **How you used AI:** Claude (Anthropic) for research (market data, regulation, competitors), product decisions, writing the contracts and tests, the solver and the docs, with the team reviewing and deciding.
 
 ---
 
 ## 5. Problem
 
-TODO: Who has this problem, how they deal with it today, and why that is not good enough. Concrete beats general: one real scenario is better than three abstract claims.
+Small and mid-sized manufacturers in Türkiye finance each other through late payment. A yarn mill sells to a weaver
+on 90-day terms, the weaver waits for the garment maker, the garment maker waits for the retailer. Payment terms keep
+getting longer: in fast-moving consumer goods they went from 45–60 days in 2021 to 60–95 days in 2025, and 110–120 days
+in durables ([Capital](https://www.capital.com.tr/is-dunyasi/arastirmalar/satis-var-tahsilat-yok)). Bridging the gap is
+expensive: the commercial late-payment interest rate for 2026 is 43%
+([TÜRMOB](https://www.turmob.org.tr/ekutuphane/Read/5660f659-6379-40cd-95b8-85db1d7db8ff)) and TL commercial loans cost
+about 40% a year ([TCMB](https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Ozetleri/DUY2026-05)).
+The post-dated cheque is the usual tool, and it breaks: from January to October 2026, cheques worth 308 billion TL
+bounced, up 49% on the year ([Alomaliye / TBB Risk Merkezi](https://www.alomaliye.com/?p=194409)).
+
+Much of this debt runs in loops: A owes B, B owes C, C owes A. Each firm still waits for its own cash, although the
+loop could be cleared without any money moving. Where a chain does not close, one missing payment holds everyone
+behind it. Slovenia runs a mandatory multilateral set-off (AJPES): in its 2025 rounds, 56–59% of participating debtors
+closed at least part of their debt, but pure set-off on a sparse graph closes only a small share of the total
+([AJPES](https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf)). The missing piece is a little
+credit, exactly where a chain breaks.
 
 ## 6. Solution
 
-TODO: What you built and how it solves the problem. Describe the user's path through the product step by step.
+Gordion is a set-off network for one supply-chain cluster, with a liquidity vault for the links that do not close.
 
-1. TODO: The user does …
-2. TODO: The contract / system does …
-3. TODO: The result is …
+1. **Join.** An operator (for example a large buyer or an industrial-zone association) creates a cluster. Each firm's
+   admin key signs the cluster's framework agreement (EIP-191); its hash is stored on chain with the membership. The
+   firm names an ops key for daily work and a fixed payout address.
+2. **Invoice.** The seller registers an invoice; the debtor's ops key accepts it. The debtor's admin can veto an
+   acceptance during a short window, which defends against a stolen ops key.
+3. **Fund.** The operator opens a round. Firms that want to pay deposit a budget in the settlement token.
+4. **Solve.** The solver (TypeScript, deterministic) finds the set of partial payments that closes the most invoice
+   debt with the least cash, using each firm's budget and its Pim credit line: a min-cost circulation where invoice
+   edges are saturated before anything else and cash or credit only fills what loops cannot.
+5. **Settle.** One `settle` transaction applies every leg or none. The contract checks each invoice (cluster,
+   acceptance, veto window, due date, outstanding, whole cents), each firm's net position against its budget plus
+   credit line, borrows exactly the shortfall from the Pim vault, and books each loan with its fee.
+6. **Claim.** Each firm's result goes only to its fixed payout address. If it owes the vault, its settled payout
+   repays the loan and fee before anything reaches the firm; the fee raises the value of a vault share.
 
-**What makes it different:** TODO: one or two points that set this apart from existing protocols.
+In the demo, €230,000 of invoices among six firms close in three rounds with €74,000 of cash, of which €22,000 came
+briefly from the vault and went back with a €110 fee.
 
-**Business model:** TODO: who pays, for what, how much.
+**What makes it different:** the credit is tied to the set-off itself. Pim lends only inside `settle`, only to a firm
+in the same round, only against accepted receivables that stay open after the round, and is repaid from the borrower's
+next payouts before anything else. Factoring finances one invoice at a time; Gordion lends the one missing link that
+lets a whole chain close. And everything a firm needs to trust is on chain: the operator and the solver cannot move a
+firm's money, and anyone can re-run the solver against the chain (the audit page does it in the browser).
+
+**Business model:** a small fee on debt closed (for example 0.1%, against a 40% cost of commercial credit), the Pim
+vault's lending margin, and later set-up and licence fees for consortium deployments. The natural customer is a large
+buyer's supplier network or a sector cluster in an organized industrial zone. In Türkiye today, crypto assets may not
+be used for payments (see section 15), so the Turkish product starts in netting-only mode; cash and Pim legs start in
+the EU with EURC.
 
 ## 7. Demo
 
 <!-- Screenshots or GIFs of the real product. Put the files in docs/assets/. -->
 
-TODO: Screenshots of the key screens.
+| Audit: every round re-planned in the browser and compared | Sandbox: attack desk against live Fuji state |
+|---|---|
+| ![Audit page](docs/assets/audit.png) | ![Sandbox attack desk](docs/assets/sandbox-attacks.png) |
+| **Sandbox: what if the retailer brought less cash?** | **Pim vault: live totals and history** |
+| ![Sandbox what-if](docs/assets/sandbox-whatif.png) | ![Pim vault page](docs/assets/vault.png) |
 
-<!-- ![Main screen](docs/assets/screenshot-1.png) -->
+**How to try it (no wallet needed, about two minutes):**
 
-**How to try it:** TODO: "do X - see Y" steps a judge can finish in under two minutes, plus any test wallet, faucet link or sample input they need. Never put real secrets or private keys here.
+1. Open the [audit page](https://gordion-three.vercel.app/audit). It reads the demo run from Fuji, re-plans each
+   settled round with the solver from on-chain data alone, and shows "3/3 rounds identical to the solver". Every leg
+   and transaction links to Snowtrace.
+2. Open the [sandbox](https://gordion-three.vercel.app/sandbox) and press **Try them all** (Hepsini dene). Eleven
+   attacks (closing without cash, a fake solver, redirecting a payout, claiming twice, capturing the vault, …) are
+   simulated with `eth_call` against live state; each is refused with the contract's error.
+3. On the same page, move the sliders under **What if?**: the solver re-plans round 2 in your browser.
+4. Open the [Pim vault](https://gordion-three.vercel.app/vault): 1,000,110 tEUR, nothing lent, and the €110 fee in
+   the share value.
+
+The language switch (TR | EN) is in the header.
 
 ## 8. Architecture
 
@@ -140,22 +204,49 @@ indexer, AI model calls, other protocols.
 
 ```mermaid
 flowchart LR
-    User([User]) --> Frontend[TODO: Frontend]
-    Frontend --> Wallet[TODO: Wallet]
-    Wallet --> Contracts[(TODO: Contracts on Fuji / L1)]
-    Contracts --> Oracle[TODO: Oracle / price feed]
-    Frontend --> Backend[TODO: Backend / indexer, if any]
+    Firms([Member firms: admin, ops, payout keys]) -- "join signature, invoices, accept / veto, deposit" --> G
+    Operator([Operator]) -- "create cluster, add members, open rounds" --> G
+    Solver[Solver - TypeScript] -- "reads invoices, budgets, credit lines" --> G
+    Solver -- "settle(legs)" --> G
+    subgraph Fuji["Avalanche C-Chain (Fuji)"]
+        G[(Gordion)] -- "lend inside settle / repay from payouts" --> V[(PimVault - ERC-4626)]
+        G -- "budgets in, payouts out" --> T[(Settlement token: tEUR, later EURC)]
+        V --- T
+    end
+    LPs([Liquidity providers]) -- "deposit / withdraw idle" --> V
+    App[Web app - Next.js + viem] -- "reads receipts by hash, eth_call simulations" --> Fuji
+    App -- "re-runs the solver in the browser" --> Solver
 ```
 
 **Components**
 
 | Component | Responsibility | Tech |
 |---|---|---|
-| TODO | TODO | TODO |
+| `contracts/src/Gordion.sol` | Clusters, members (signed join), invoices, rounds, atomic `settle`, claims, loan book | Solidity 0.8.28, OpenZeppelin |
+| `contracts/src/PimVault.sol` | ERC-4626 vault bound to one cluster; lends only to Gordion inside `settle`; LPs withdraw idle assets only | OpenZeppelin ERC-4626 |
+| `contracts/src/GordionTestToken.sol` | 6-decimal tEUR with a capped public faucet, for the testnet only | OpenZeppelin ERC-20 |
+| `packages/solver` | Plans a round: which invoices to close and by how much, with budgets, credit lines and vault liquidity | TypeScript, no dependencies, runs in Node and the browser |
+| `app/` | Landing, audit, Pim vault and sandbox pages, reading Fuji directly | Next.js 15, React 19, viem |
+| `app/scripts/demo-run.mts` | Plays the demo on a local replica of Fuji, checks it, writes the signed transactions for relaying | viem, anvil |
 
-**Key flows:** TODO: walk through the most important transaction end to end, e.g. "When the user deposits, the vault reads the price from X, mints shares and …"
+**Key flows:** in round 2 of the demo, Kervan (the retailer) deposits €30,000. After the funding deadline the solver
+reads the open invoices, budgets and credit lines and submits five legs. `settle` walks the legs in id order, adds up
+each firm's net position, and finds Marmara (the garment maker) €22,000 short; Marmara's credit line, 50% of the
+receivables that stay open after this round, covers it. Gordion calls `PimVault.lend(22,000)`, checks its own balance
+rose by exactly that, records the loan plus a €110 fee, and emits the legs. In round 3, Kervan pays the rest; Marmara's
+payout goes to the vault before Marmara receives anything, and `totalAssets` rises by the fee.
 
-**Design decisions:** TODO: the two or three choices that shaped the system and why you made them.
+**Design decisions:**
+
+- *The chain enforces safety; the solver only proposes.* Every rule that protects money (budgets, credit lines, due
+  dates, veto windows, payout addresses) is checked in `settle` and `claim`. A wrong or malicious solver can at worst
+  close less than it could; it cannot move money that is not owed.
+- *Credit belongs to the set-off.* The vault lends only inside `settle`, to a member of its one cluster, against
+  receivables that stay open after the round and are past the debtor's veto window, and is repaid before anything else. This keeps
+  loans short and backed by the same invoices the network sees.
+- *Prove before sending.* The demo run is replayed on an exact local replica of Fuji (same chain id, same deployment,
+  same nonces) and checked against the story before the same signed bytes go to Fuji. The audit page reads receipts
+  by transaction hash because the public Fuji RPC limits log queries to 100 blocks.
 
 ### 8.1 Security and risks
 
@@ -167,36 +258,38 @@ valid answer; an empty row is not.
 
 | Risk | Applies? | How it is handled | Test |
 |---|---|---|---|
-| Reentrancy | TODO | TODO | TODO |
-| Oracle manipulation / stale prices | TODO | TODO | TODO |
-| Liquidation / insolvency / bad debt | TODO | TODO | TODO |
-| Access control (admin, upgrade, pause) | TODO | TODO | TODO |
-| Decimals and rounding | TODO | TODO | TODO |
-| Front-running / MEV | TODO | TODO | TODO |
-| First-depositor / share inflation (vaults) | TODO | TODO | TODO |
+| Reentrancy | Yes (token transfers, vault calls) | `nonReentrant` on `deposit`, `settle`, `claim`, `repayLoan`; state is written before transfers; claims are marked before paying | `test_02_double_claim_rejected`, `test_05_settle_twice_rejected`, fuzz test |
+| Oracle manipulation / stale prices | No | No prices: invoices, budgets and loans are all in the one settlement token | N/A |
+| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed; receivables collected in the same settle or still vetoable do not count; a loan's collateral cannot be reduced; repayment comes from settled payouts before the member receives anything. There is no write-off path (prototype limit, section 13) | `test_09`, `test_19`, `test_F2`, `test_F3`, `test_F4`, `test_F6`, `DemoParity` |
+| Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds), solver (settle only), member ops/admin keys, fixed payout addresses. A vault is bound to one cluster that only its deployer can create; only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks` |
+| Decimals and rounding | Yes | 6-decimal tokens only; invoice amounts and legs must be whole cents; budgets are floored to cents for the deficit check; draw fee rounds down; budgets count the actual balance increase | `test_16_token_checks`, `test_17_sub_cent_amounts_rejected`, fuzz test |
+| Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the fixed payout. Known: an LP can deposit just before a settle and withdraw after repayment to take part of the fee; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
+| First-depositor / share inflation (vaults) | Yes | OpenZeppelin ERC-4626 with a decimals offset of 6 (virtual shares), plus an anchor deposit at deployment | `test_20_lp_cannot_withdraw_lent_liquidity`, Pim tests |
 
-**Static analysis:** TODO: e.g. `slither .` results, or "Not run".
+An independent review (a separate agent with no part in writing the code) found five money-moving issues after the
+initial deployment, including a critical one: anyone could open a cluster on the shared vault, or on a fake vault, and pay
+themselves from other clusters' deposits. All five are fixed, each with a regression test (`contracts/test/Security.t.sol`,
+table in [`docs/SPEC.md`](docs/SPEC.md)), and the contracts were redeployed and verified.
+
+**Static analysis:** `forge lint`: notes only (style and gas). Slither: not run (our build environment had no network to
+install it).
 
 ## 9. Tech stack
 
 | Layer | Technology | Why this choice |
 |---|---|---|
-| Contracts | TODO: e.g. Solidity, Foundry, OpenZeppelin | TODO |
-| Frontend | TODO | TODO |
-| Backend / indexing | TODO | TODO |
-| Oracles / data | TODO | TODO |
-| AI / ML | TODO: model, provider, framework, or "N/A" | TODO |
-| Blockchain | TODO: network, language, tooling | TODO |
+| Contracts | Solidity 0.8.28, Foundry (forge, anvil), OpenZeppelin 5.4 | Audited building blocks (ERC-4626, SafeERC20, ECDSA); fast tests, fuzzing and a local chain for rehearsals |
+| Frontend | Next.js 15, React 19, TypeScript, viem | Static pages that read the chain directly; the same solver code runs in the browser |
+| Backend / indexing | None | Pages read receipts by transaction hash and call view functions; no server to trust |
+| Oracles / data | None | Single-token accounting needs no prices |
+| AI / ML | N/A in the product | The product has no AI component (development tools in section 4) |
+| Blockchain | Avalanche C-Chain (Fuji), Routescan verification | See section 2 |
 
 ## 10. AI and agents
 
 <!-- If your project has no AI component, write "N/A". -->
 
-- **Model(s) and provider:** TODO
-- **What the AI decides on its own:** TODO: which decisions the agent takes without a human, and which still need one.
-- **Tools / onchain actions available to the agent:** TODO, with their limits (spending caps, allowlists, session keys).
-- **Agent loop:** TODO: how it observes, decides and acts, and how often.
-- **Guardrails:** TODO: limits, validations, human approval steps, what happens when the model is wrong.
+N/A: the product has no AI component. The solver is a deterministic algorithm.
 
 ## 11. Getting started
 
@@ -205,15 +298,20 @@ Never put real API keys, private keys, seed phrases or passwords anywhere in
 this repo. Name the services someone needs an account for; they bring their own.
 -->
 
-**Prerequisites:** TODO: runtimes and versions (e.g. Node.js 22+, Foundry), and a wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
+**Prerequisites:** Node.js 22.18+ (runs TypeScript directly), [Foundry](https://getfoundry.sh), and, only to deploy,
+a fresh key with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
 
 ```bash
-git clone TODO: your repo URL
-cd TODO: repo folder
-cp .env.example .env   # then add your own keys
-TODO: install command
-TODO: run command
+git clone --recurse-submodules https://github.com/umutdelek1/gordion
+cd gordion
+cp .env.example .env              # then add your own Fuji-only key, only if you deploy
+(cd contracts && forge test)      # 39 tests: unit, attack, security regressions, fuzz, demo parity
+(cd packages/solver && npm test)  # solver tests
+cd app && npm ci && npm run dev   # http://localhost:3000, reads the Fuji deployment
 ```
+
+To deploy your own copy: `cd contracts && source ../.env && forge script script/Deploy.s.sol --rpc-url fuji --broadcast --verify`.
+The deploying key becomes the vault's deployer, the only key that can create the cluster that borrows from it.
 
 **Environment variables:** variable names and what they are for. Values stay in your own `.env`, which is never committed.
 
@@ -221,19 +319,31 @@ TODO: run command
 |---|---|---|
 | `FUJI_RPC_URL` | Yes | Fuji RPC endpoint |
 | `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key |
-| TODO | Yes / No | TODO |
+| `PIM_SEED` | No | Test liquidity the deploy script puts in the vault (default 1,000,000 tEUR) |
+| `NEXT_PUBLIC_FUJI_RPC_URL` | No | RPC the web app reads through (default: public Fuji endpoint) |
+| `DEMO_KEYS` | Only for the demo run | Path to a JSON file outside the repo with the demo's Fuji-only keys |
 
-**Tests:** TODO: how to run them and what they cover, e.g. `forge test` → every function that moves funds.
+**Tests:** `forge test` in `contracts/` runs 39 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
+(`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), a fuzz test that money is conserved
+through any settle (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), and a parity test that settles the landing page's story
+from a generated fixture, including the loan repayment (`DemoParity.t.sol`). `npm test` in `packages/solver` covers the
+solver, including the credit rule. GitHub Actions runs all of them plus the app's typecheck and build on every push.
 
 ## 12. Project structure
 
 ```text
-TODO: a short tree of the important folders and files, e.g.
 .
-├── contracts/      Solidity contracts, tests and deploy scripts
-├── app/            frontend
-├── hackathon.json  facts for the jury and the judge tool
-└── docs/           diagrams and screenshots
+├── contracts/
+│   ├── src/                Gordion.sol, PimVault.sol, GordionTestToken.sol
+│   ├── test/               Attacks, Security, Fuzz, Pim, DemoParity (+ fixtures/demo-story.json)
+│   ├── script/Deploy.s.sol deploy, wire and seed
+│   ├── deployments/        43113.json: addresses and transactions on Fuji
+│   └── demo/fuji-run.json  the 61 signed transactions of the demo run, with their Fuji blocks
+├── packages/solver/        the round solver (TypeScript)
+├── app/                    web app (Next.js); scripts/demo-run.mts plays the demo on a replica
+├── scripts/                submission check, demo fixture generator
+├── docs/                   SPEC.md, DESIGN.md, DECISIONS.md, assets/
+└── hackathon.json          facts for the jury and the judge tool
 ```
 
 ## 13. What works, what does not
@@ -242,11 +352,26 @@ TODO: a short tree of the important folders and files, e.g.
 
 | Feature | Status | Notes |
 |---|---|---|
-| TODO | ✅ Working / 🟡 Partial / 🧪 Mocked / ❌ Not started | TODO |
+| Clusters, signed membership, invoices with acceptance and veto | ✅ Working | On Fuji; demo cluster 1 |
+| Atomic round settle with budgets | ✅ Working | Three rounds settled on Fuji |
+| Pim vault credit inside settle, repayment from payouts | ✅ Working | €22,000 lent and repaid with a €110 fee on Fuji |
+| Solver | ✅ Working | Same plans in Node, in the browser and on chain (audit page: 3/3) |
+| Audit page | ✅ Working | Reads Fuji, re-plans every round in the browser |
+| Sandbox: what-if and attack desk | ✅ Working | `eth_call` simulations against live Fuji state; nothing is signed |
+| Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
+| Wallet flows for firms in the web app | ❌ Not started | Firms act through scripts in the demo; the app is read-only |
+| E-invoice (UBL-TR) import, consortium L1 | ❌ Not started | Roadmap |
 
-**Known limitations:** TODO
+**Known limitations:** no write-off path for a Pim loan that is never repaid (a real deployment needs a loss reserve
+and collection); an LP can time a deposit around a settle to share in its fee; plain ERC-20 settlement tokens only (no
+fee-on-transfer; a blacklisting token could block a payout); an LP withdrawing idle liquidity or a debtor's veto can
+make a planned settle revert (no loss, the round is re-run); round windows have no upper bound; settle cost grows with
+the square of the firms in a round; the solver and the operator are trusted for liveness and for how much closes, not
+for safety; the demo's veto window is 15 seconds so the demo fits in minutes.
 
-**Next steps:** TODO: what you would build in the next 3 months, and what you need for it.
+**Next steps:** a wallet flow for firms (join, invoice, accept, deposit, claim) and the operator; e-invoice import from
+the Turkish UBL-TR format so acceptance is one click; a pilot in netting-only mode with one supplier network; a EURC
+pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audit before real funds.
 
 ## 14. Team
 
@@ -254,7 +379,7 @@ TODO: a short tree of the important folders and files, e.g.
 |---|---|---|---|
 | Umut Delek | Founder: product, engineering, pitch | [@umutdelek1](https://github.com/umutdelek1) | [X](https://x.com/1umutdelek) · [LinkedIn](https://www.linkedin.com/in/umut-delek-09a391441) |
 
-**After the hackathon:** TODO: will you keep building, and how much time can the team give it?
+**After the hackathon:** TODO (team to confirm).
 
 ## 15. Anything else
 
@@ -265,11 +390,30 @@ the questions judges usually ask (HACKATHON.md, Procedure step 6). Use
 whatever format you like, or delete the section.
 -->
 
-TODO: or delete this section.
+**Regulation.** Türkiye's central bank regulation bans the direct or indirect use of crypto assets in payments
+([Resmî Gazete](https://www.turmob.org.tr/arsiv/mbs/resmigazete/31456-31456-1.pdf)). Gordion does not claim otherwise:
+the settlement token is a contract parameter, the Turkish product starts in netting-only mode (no money moves; this
+needs a legal opinion, which we have not obtained), cash and Pim legs start in the EU with EURC
+([Circle](https://www.circle.com/eurc)), and the Turkish cash leg would follow the digital Turkish lira, which the
+central bank treats as a digital form of the lira and is testing with selected projects
+([NTV](https://www.ntv.com.tr/ntvpara/dijital-turk-lirasinda-son-asamaya-gelindi-1699059)).
+
+**Questions judges usually ask**
+
+| Question | Answer |
+|---|---|
+| Why a blockchain? | No central clearing house: nobody, the operator included, can move a firm's money; a round closes all or nothing; every round can be checked by anyone (the audit page does it). |
+| Do loops exist in practice? | Slovenia's mandatory set-off helps more than half of the participating debtors each round; where pure set-off falls short, Pim lends the missing link. |
+| What if a Pim loan is not repaid? | Credit is capped by accepted receivables that stay open, one cluster per vault, repaid from the next payouts before anything else. A write-off path and a loss reserve are not built yet (section 13). |
+| What if the operator is malicious? | It cannot move money or change invoices; fake firms need the debtor's acceptance, a veto window and a signed agreement on chain. |
+| Is the solver optimal? | It is deterministic and closes the most debt it can with the least cash under the rules; the chain checks validity, and anyone can re-run it against the chain. |
+| How is this different from Cycles? | Debtor acceptance of each invoice, credit tied to the set-off, a consortium-chain path, and the Turkish cheque and payment-term market. Cycles raised $6.4M in 2026 ([IBS Intelligence](https://ibsintelligence.com/ibsi-news/cycles-raises-6-4m-to-expand-clearing-network-for-digital-asset-markets/)), which shows the demand. |
+
+More research and sources (in Turkish): [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## 16. License
 
-TODO: e.g. MIT, see [LICENSE](LICENSE). The template ships with MIT; change it if you need to.
+MIT, see [LICENSE](LICENSE).
 
 ---
 

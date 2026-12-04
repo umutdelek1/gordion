@@ -68,3 +68,10 @@ three verified contracts. Below 1280 px the pages keep their single column.
 (payment terms, the cost of TL commercial credit, bounced cheques), each linked to its source, in the serif-figure and
 caption style of the stats block. Step 02 now says what the solver is and how set-off and the settle transaction relate.
 The hero hint uses the informal address (sen) like the rest of the site.
+
+**Live page panel (5 Dec):** from the first visit the panel shows the cluster's skeleton (six idle firm pills around the
+vault, "lines appear as the invoices go on chain") instead of an empty dashed oval. The panel fits the screen rather
+than scrolling inside a hidden-scrollbar box, which cropped the graph; on short screens the graph gives up height first.
+The caption under the figures is gone (the graph's legend says the same); the ledger heading uses the mono gold label
+and shows the last five transactions. For two firms that owe each other, each plan chip sits at 30% from its own
+debtor, so the pair's chips never stack.

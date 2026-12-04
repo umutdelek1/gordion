@@ -561,18 +561,13 @@ export default function PlayPage() {
         {/* ------------------------------------------------------------------------------------------------ side */}
         <aside className="play-side" aria-label={t({ tr: "Kümenin canlı durumu", en: "Your cluster, live" })}>
           <div className="play-sticky">
-            {view && view.invoices.length > 0 ? (
-              <LiveGraph
-                invoices={view.invoices.filter((i) => i.status !== 0)}
-                plan={shownPlan ? Object.fromEntries(shownPlan.legs.map((l) => [l.invoiceId.toLowerCase(), l.x])) : undefined}
-                loans={Object.fromEntries(view.loans.map((l) => [l.firm, l.principal + l.fee]))}
-                draws={shownPlan?.draw}
-              />
-            ) : (
-              <div className="live-empty">
-                <p>{t({ tr: "Faturalar zincire yazıldıkça kümen burada belirir.", en: "Your cluster appears here as the invoices go on chain." })}</p>
-              </div>
-            )}
+            <LiveGraph
+              invoices={(view?.invoices ?? []).filter((i) => i.status !== 0)}
+              plan={shownPlan ? Object.fromEntries(shownPlan.legs.map((l) => [l.invoiceId.toLowerCase(), l.x])) : undefined}
+              loans={Object.fromEntries((view?.loans ?? []).map((l) => [l.firm, l.principal + l.fee]))}
+              draws={shownPlan?.draw}
+              hint={t({ tr: "faturalar zincire yazıldıkça çizgiler belirir", en: "lines appear as the invoices go on chain" })}
+            />
             <dl className="play-figs">
               <div>
                 <dt>{t({ tr: "Açık borç", en: "Open debt" })}</dt>
@@ -591,12 +586,6 @@ export default function PlayPage() {
                 <dd>{eur(owedTotal)}</dd>
               </div>
             </dl>
-            <p className="small-note play-legend">
-              {t({
-                tr: "Çizgi borçludan alacaklıya gider; kalınlığı açık tutar, arkadaki soluk iz faturanın tamamı. Parlayanlar solver’ın planındaki bacaklar.",
-                en: "A line runs from debtor to seller; its width is what is open, the faint track behind it the full invoice. Glowing lines are legs in the solver’s plan.",
-              })}
-            </p>
             <Ledger log={log} save={save} />
           </div>
         </aside>
@@ -1195,7 +1184,7 @@ function Ledger({ log, save }: { log: LogLine[]; save: LiveSave }) {
   const fromSave = save.steps.map((s) => ({ label: s.label, state: (s.ok ? "done" : "failed") as LogLine["state"], hash: s.hash }));
   const seen = new Set(fromSave.map((s) => s.hash));
   const rows = [...fromSave, ...log.filter((l) => !l.hash || !seen.has(l.hash))];
-  const shown = rows.slice(-6).reverse();
+  const shown = rows.slice(-5).reverse();
   return (
     <div className="ledger">
       <h4>

@@ -84,9 +84,10 @@ function curve(L: Layout, a: FirmKey, b: FirmKey, both: boolean) {
   const dx = q.x - p.x;
   const dy = q.y - p.y;
   const len = Math.hypot(dx, dy) || 1;
-  const bow = both ? 26 : 14;
+  const bow = both ? 30 : 14;
   const c = { x: (p.x + q.x) / 2 + (-dy / len) * bow, y: (p.y + q.y) / 2 + (dx / len) * bow };
-  const mid = quad(p, c, q, 0.5);
+  // When two firms owe each other, each chip sits nearer its own debtor, so the pair's two chips land apart.
+  const mid = quad(p, c, q, both ? 0.3 : 0.5);
   const at = quad(p, c, q, 0.62);
   const tg = tangent(p, c, q, 0.62);
   return { d: `M ${p.x} ${p.y} Q ${c.x} ${c.y} ${q.x} ${q.y}`, mid, at, angle: (Math.atan2(tg.y, tg.x) * 180) / Math.PI };
@@ -97,8 +98,11 @@ export function LiveGraph({
   plan,
   loans,
   draws,
+  hint,
 }: {
   invoices: GraphInvoice[];
+  /** Shown under the vault while the cluster has no invoices yet. */
+  hint?: string;
   /** x per invoice id in the solver's current plan. */
   plan?: Record<string, bigint>;
   /** What each firm owes the vault now. */
@@ -219,6 +223,11 @@ export function LiveGraph({
           <text x={C.x + 7} y={C.y + 5} textAnchor="middle">
             {vaultLabel}
           </text>
+          {invoices.length === 0 && hint && (
+            <text className="lg-done" x={C.x} y={C.y + 40} textAnchor="middle">
+              {hint}
+            </text>
+          )}
           {allClosed && (
             <text className="lg-done" x={C.x} y={C.y + 40} textAnchor="middle">
               {t({ tr: "bütün faturalar kapandı", en: "every invoice closed" })}

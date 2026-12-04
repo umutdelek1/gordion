@@ -2325,3 +2325,34 @@ h2 em {
     gap: 4px;
   }
 }
+
+/* /play side panel (5 Dec): it fits the screen instead of scrolling inside a hidden-scrollbar box, which cropped the
+   graph; the graph gives up height first on short screens. */
+@media (min-width: 1101px) {
+  .play-sticky {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .play-sticky .live-graph {
+    max-height: max(250px, calc(100vh - 430px));
+  }
+}
+
+.ledger h4 {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.ledger h4 .tag {
+  color: var(--soft);
+}
+
+.ledger .small-note {
+  margin: 10px 0 0;
+  color: var(--soft);
+}

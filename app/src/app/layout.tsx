@@ -4,7 +4,6 @@ import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { THEME_BOOT, ThemeProvider } from "@/lib/theme";
 import { SiteFooter, SiteHeader } from "@/components/Chrome";
-import { Stars } from "@/components/Stars";
 
 export const metadata: Metadata = {
   title: "Gordion: borç düğümünü tek işlemde çöz",
@@ -25,7 +24,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ThemeProvider>
           <LangProvider>
-            <Stars />
             <SiteHeader />
             <main id="main" tabIndex={-1}>
               {children}

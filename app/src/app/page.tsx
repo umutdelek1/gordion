@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Planet } from "@/components/Planet";
+import { Stars } from "@/components/Stars";
 import { Network } from "@/components/Network";
 import { useLang, useT } from "@/lib/i18n";
 import { ADDRESSES, addressUrl, formatEur } from "@/lib/format";
@@ -53,6 +54,7 @@ export default function Home() {
 
   return (
     <div style={{ position: "relative" }}>
+      <Stars />
       <Planet p={p} />
 
       <div className="story wrap" ref={ref}>

@@ -1791,9 +1791,18 @@ h2 em {
   backdrop-filter: blur(6px);
 }
 
-/* Locked steps on /play: dimmed, but their intro stays readable (0.45 fell below a legible contrast). */
+/* Locked steps on /play: the number and title dim; the intro stays at the soft text tone, which keeps 4.5:1 contrast
+   in both themes (dimming the whole step fell below it). */
 .lstep.locked {
-  opacity: 0.62;
+  opacity: 1;
+}
+
+.lstep.locked header {
+  opacity: 0.5;
+}
+
+.lstep.locked .round-note {
+  color: var(--soft);
 }
 
 /* Inner pages (audit, vault, sandbox) share one content width: rules, tables and the buttons at the end of a

@@ -43,8 +43,8 @@ by 60% of the width) and steps back to half opacity below 960 px, and story text
 the rings never strike through copy. Outline buttons over the planet get a blurred backing. Below 960 px the headline
 comes first, then the network, then the story. Below 600 px the header is two rows (wordmark with language and theme,
 then the menu; the verified badge stays in the footer's contract links). Failed Fuji reads show one sentence with the
-next step and fold the raw RPC error under "Technical detail". Locked steps on `/play` dim to 0.62 so their intro stays
-legible; the attack desk's heading lines up with its list.
+next step and fold the raw RPC error under "Technical detail". Locked steps on `/play` dim their number and title only; the intro stays
+at the soft tone (4.5:1 in both themes); the attack desk's heading lines up with its list.
 
 **Inner pages (4 Dec, night):** audit, vault and sandbox share one content width (1000 px): section rules, tables, the
 attack list and header buttons end at the same edge, and running text keeps a 72-character line. The sandbox opens with

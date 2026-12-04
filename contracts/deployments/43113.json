@@ -16,7 +16,7 @@
     "PimVault.deposit": "0x5716fe9582e1ff035fee09e56e0e9c468894a08fb3e1d41c79cd58c7663adb07"
   },
   "pimSeed": "1000000000000",
-  "verified": "pending",
+  "verified": "Routescan (testnet.snowtrace.io), exact match, 2026-12-04",
   "compiler": "solc 0.8.28, optimizer 200 runs, evm shanghai",
   "superseded": [
     {

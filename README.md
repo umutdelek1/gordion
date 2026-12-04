@@ -74,9 +74,9 @@ and the explorer for verified source. If your project deploys nothing, write
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| Avalanche Fuji | `Gordion`: clusters, invoices, rounds, atomic settle with Pim draws, claims | `0x33EAAcC89454fdB03086fDed60778F909BE0AB30` | [Snowtrace](https://testnet.snowtrace.io/address/0x33EAAcC89454fdB03086fDed60778F909BE0AB30) · [deploy tx](https://testnet.snowtrace.io/tx/0x26a158e2ee8df8e3c283dee4e7c8a077ec002c431232e4f5aae2c364e8749611) | Yes |
-| Avalanche Fuji | `PimVault`: ERC-4626 liquidity vault, Gordion is its only borrower | `0xea9D6b326a48eeD7709B34B1EC0d1D6A23E32ca9` | [Snowtrace](https://testnet.snowtrace.io/address/0xea9D6b326a48eeD7709B34B1EC0d1D6A23E32ca9) · [deploy tx](https://testnet.snowtrace.io/tx/0xefdb3b6f743f6e0964f6fc7d029086197196636d5a2353c3c8c506466234bf1c) | Yes |
-| Avalanche Fuji | `GordionTestToken` (tEUR): 6-decimal test settlement token | `0x74Eed1Fd75a4338FbCb9644Eab2834481f570BAc` | [Snowtrace](https://testnet.snowtrace.io/address/0x74Eed1Fd75a4338FbCb9644Eab2834481f570BAc) · [deploy tx](https://testnet.snowtrace.io/tx/0xa9a823cc7f701ac3b1d7c12ebf78b4a5cd516d5c9825d41aab007095c97b36d5) | Yes |
+| Avalanche Fuji | `Gordion`: clusters, invoices, rounds, atomic settle with Pim draws, claims | `0x9CF431B1e27cc779622F524a7De8FaC74614B384` | [Snowtrace](https://testnet.snowtrace.io/address/0x9CF431B1e27cc779622F524a7De8FaC74614B384) · [deploy tx](https://testnet.snowtrace.io/tx/0x38ba8c0bbf4ad8894f71c82aab17f61fefc47953b64b5e8446fdf446d6cda4ac) | Yes |
+| Avalanche Fuji | `PimVault`: ERC-4626 liquidity vault, Gordion is its only borrower | `0x0DCb682BD5f014673A31bCD7Fe2C3Ad874E3b110` | [Snowtrace](https://testnet.snowtrace.io/address/0x0DCb682BD5f014673A31bCD7Fe2C3Ad874E3b110) · [deploy tx](https://testnet.snowtrace.io/tx/0xc64169d3807e9a548f55bf04b0d0f008b3e30bce3ff3e0547ba7a9dabced698d) | Yes |
+| Avalanche Fuji | `GordionTestToken` (tEUR): 6-decimal test settlement token | `0x69B32d4E2599bF655A50A776502F9d6ac16ed83b` | [Snowtrace](https://testnet.snowtrace.io/address/0x69B32d4E2599bF655A50A776502F9d6ac16ed83b) · [deploy tx](https://testnet.snowtrace.io/tx/0x0b4f664bf8a722cbf117b22df1d39ef414badf551c3a811fd85618292f38bc08) | Yes |
 
 ### 3.2 Transactions the demo shows
 
@@ -86,14 +86,14 @@ and on the [audit page](https://gordion-three.vercel.app/audit).
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa9f8978a2ea4fb9939ead76f705d230f9d2734edaf9ee773b6482a8597699e24) |
-| Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x7f8eec53895c343470b13bac946e6ff472e7bc510aaa62ba28508e679d9d9a37) |
-| Demo cluster created (six textile firms); the Pim vault is bound to it for good | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xe28301a2c52637c63ca4ab180cff0092e9ac4bcfaad72a4d50ee2a1b2bece594) |
-| Round 1: €33,800 of invoices set off, no cash moved | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xf52912c22e622fffebf298fd4fc04fd1fd1ca5401220ee0be26eefa8a22211cf) |
-| Round 2: €133,900 closed with €30,000 of a retailer's cash and a €22,000 Pim draw inside the same settle | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xd1381115107a87673e06fba26100a9fad628d37d065fafd1e9208f4fc915589e) |
-| Round 3: the remaining €62,300 closed with €44,000 of cash; every demo invoice is paid | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x34c53483744721c45073801abf4809efd8ce769362aa8992f47594b38ebd1059) |
-| The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xf4c10cd109fa4679e6e3016e54bb0a60913ba5598fb1447666cbd0421df96cac) |
-| Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x3239aa7ac69f2590b2d075815c64167900923e9df2cc13bbe993c0737bc01a8f) |
+| Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xb2539b06d2a2bd97fb378ca87c2ed11e8188e33b13d85c8570d9e06e3bcc9d3e) |
+| Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x5716fe9582e1ff035fee09e56e0e9c468894a08fb3e1d41c79cd58c7663adb07) |
+| Demo cluster created (six textile firms); the Pim vault is bound to it for good | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa1e7bd7daff1a74ffee88fd5ea3bc82a5d3790455596c0aa035feb996f3787f1) |
+| Round 1: €33,800 of invoices set off, no cash moved | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa2cd92423525df0d764640c48cafeb17b9ac9aa98346b1dda4f718726935509d) |
+| Round 2: €133,900 closed with €30,000 of a retailer's cash and a €22,000 Pim draw inside the same settle | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x170501388596097531e77b500ee9e9fc6ea2084b70957241f7f55505f581381f) |
+| Round 3: the remaining €62,300 closed with €44,000 of cash; every demo invoice is paid | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xb4f6664e2dfd0c93fae1ecb0332e3773e664a68f926371fc30f3831fe8acfd2d) |
+| The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xe8061fbb5a5b82dea22237af400cb2a6a356ff715705c4144d77af074317bdd8) |
+| Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x119bb9486a548f0f1e02cf00dcc8e9d2823784ff3ee0c98a492371f006ffa600) |
 
 ### 3.3 Own Avalanche L1
 
@@ -260,16 +260,19 @@ valid answer; an empty row is not.
 |---|---|---|---|
 | Reentrancy | Yes (token transfers, vault calls) | `nonReentrant` on `deposit`, `settle`, `claim`, `repayLoan`; state is written before transfers; claims are marked before paying | `test_02_double_claim_rejected`, `test_05_settle_twice_rejected`, fuzz test |
 | Oracle manipulation / stale prices | No | No prices: invoices, budgets and loans are all in the one settlement token | N/A |
-| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed; receivables collected in the same settle or still vetoable do not count; a loan's collateral cannot be reduced; repayment comes from settled payouts before the member receives anything. There is no write-off path (prototype limit, section 13) | `test_09`, `test_19`, `test_F2`, `test_F3`, `test_F4`, `test_F6`, `DemoParity` |
-| Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds), solver (settle only), member ops/admin keys, fixed payout addresses. A vault is bound to one cluster that only its deployer can create; only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks` |
+| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed, LTV at most 90%; receivables collected in the same settle or still vetoable do not count. A borrower that sells receivables or draws in any later settle must keep its loan covered by the receivables left plus its payout, and cannot shrink the invoices behind it; repayment comes from settled payouts before the member receives anything. There is no write-off path (prototype limit, section 13) | `test_09`, `test_19`, `test_F2`–`test_F6`, `test_N1_*`, `test_N2_*`, `testFuzz_pim_loop_keeps_every_loan_covered`, `DemoParity` |
+| Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds), solver (settle only), member ops/admin keys, fixed payout addresses. A vault is bound to one cluster that only its deployer can create, takes no deposits before its borrower is set, and only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks` |
 | Decimals and rounding | Yes | 6-decimal tokens only; invoice amounts and legs must be whole cents; budgets are floored to cents for the deficit check; draw fee rounds down; budgets count the actual balance increase | `test_16_token_checks`, `test_17_sub_cent_amounts_rejected`, fuzz test |
 | Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the fixed payout. Known: an LP can deposit just before a settle and withdraw after repayment to take part of the fee; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
 | First-depositor / share inflation (vaults) | Yes | OpenZeppelin ERC-4626 with a decimals offset of 6 (virtual shares), plus an anchor deposit at deployment | `test_20_lp_cannot_withdraw_lent_liquidity`, Pim tests |
 
-An independent review (a separate agent with no part in writing the code) found five money-moving issues after the
-initial deployment, including a critical one: anyone could open a cluster on the shared vault, or on a fake vault, and pay
-themselves from other clusters' deposits. All five are fixed, each with a regression test (`contracts/test/Security.t.sol`,
-table in [`docs/SPEC.md`](docs/SPEC.md)), and the contracts were redeployed and verified.
+Two independent reviews (a separate agent with no part in writing the code) ran on the contracts. The initial one found
+five money-moving issues, including a critical one: anyone could open a cluster on the shared vault, or on a fake vault,
+and pay themselves from other clusters' deposits. The re-review of those fixes found that a later settle could still net
+a borrower's collateral away and leave its loan unsecured, plus smaller issues (the fee pushing a loan over its
+collateral, deposits before the vault's borrower is set, an unbounded delay). All of these are fixed, each with a
+regression test (`contracts/test/Security.t.sol`, table in [`docs/SPEC.md`](docs/SPEC.md)), and the contracts were
+redeployed, verified, and the demo run repeated on the new deployment.
 
 **Static analysis:** `forge lint`: notes only (style and gas). Slither: not run (our build environment had no network to
 install it).
@@ -305,7 +308,7 @@ a fresh key with Fuji test AVAX from https://build.avax.network/console/primary-
 git clone --recurse-submodules https://github.com/umutdelek1/gordion
 cd gordion
 cp .env.example .env              # then add your own Fuji-only key, only if you deploy
-(cd contracts && forge test)      # 39 tests: unit, attack, security regressions, fuzz, demo parity
+(cd contracts && forge test)      # 49 tests: unit, attack, security regressions, fuzz, demo parity
 (cd packages/solver && npm test)  # solver tests
 cd app && npm ci && npm run dev   # http://localhost:3000, reads the Fuji deployment
 ```
@@ -323,9 +326,8 @@ The deploying key becomes the vault's deployer, the only key that can create the
 | `NEXT_PUBLIC_FUJI_RPC_URL` | No | RPC the web app reads through (default: public Fuji endpoint) |
 | `DEMO_KEYS` | Only for the demo run | Path to a JSON file outside the repo with the demo's Fuji-only keys |
 
-**Tests:** `forge test` in `contracts/` runs 39 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
-(`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), a fuzz test that money is conserved
-through any settle (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), and a parity test that settles the landing page's story
+**Tests:** `forge test` in `contracts/` runs 49 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
+(`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), two fuzz tests: money is conserved through any settle, and with Pim credit on every loan stays covered (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), and a parity test that settles the landing page's story
 from a generated fixture, including the loan repayment (`DemoParity.t.sol`). `npm test` in `packages/solver` covers the
 solver, including the credit rule. GitHub Actions runs all of them plus the app's typecheck and build on every push.
 
@@ -362,7 +364,11 @@ solver, including the credit rule. GitHub Actions runs all of them plus the app'
 | Wallet flows for firms in the web app | ❌ Not started | Firms act through scripts in the demo; the app is read-only |
 | E-invoice (UBL-TR) import, consortium L1 | ❌ Not started | Roadmap |
 
-**Known limitations:** no write-off path for a Pim loan that is never repaid (a real deployment needs a loss reserve
+**Known limitations:** two member firms that collude can invoice each other and borrow against those invoices, up to
+the credit cap each; the operator admits members, so this rests on knowing the members (a real deployment would only
+count receivables from debtors the vault approves, such as the anchor buyer, and cap exposure per debtor). A seller that
+accepts invoices continuously keeps its newest receivables "young" as a block, which can hold back credit longer than the
+veto window. A borrower's unused budget in a settled round repays its loan like any other payout. No write-off path for a Pim loan that is never repaid (a real deployment needs a loss reserve
 and collection); an LP can time a deposit around a settle to share in its fee; plain ERC-20 settlement tokens only (no
 fee-on-transfer; a blacklisting token could block a payout); an LP withdrawing idle liquidity or a debtor's veto can
 make a planned settle revert (no loss, the round is re-run); round windows have no upper bound; settle cost grows with

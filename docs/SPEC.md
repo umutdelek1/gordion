@@ -15,7 +15,8 @@ and leg is a whole cent (10,000 units).
 - **Pim vault:** ERC-4626 over the cluster token, bound to exactly one cluster (`bindCluster`), which only the vault's
   deployer can create. Credit limit per member = min(LTV × collateral, cap), where collateral = accepted receivables
   outstanding, minus those still inside the debtor's veto window, minus what this settle collects from them (`sold`);
-  credit line = limit − owed (`creditLineAfter`). Draws happen inside `settle`, and Gordion checks its own balance
+  credit line = limit − owed (`creditLineAfter`); LTV ≤ 90%. A member with a loan that sells receivables or draws in
+  a settle must keep principal ≤ creditLimit(sold) + payout. Draws happen inside `settle`, and Gordion checks its own balance
   that the loan arrived. Repayment is taken from the member's later *settled* payouts before anything else; refunds
   of aborted rounds are the member's own cash. There is no write-off path for bad debt (prototype limit).
 
@@ -73,6 +74,11 @@ From the independent review after the first deployment; `contracts/test/Security
 | F4 | Reduce the invoice that backs an open loan | `CreditExceeded` |
 | F6 | Refund of an aborted round used to repay a loan | refund paid in full to the member |
 | — | Call the vault's `lend`, `onRepay`, `bindCluster` from anywhere but Gordion | `NotBorrower` |
+| N1 | A later settle nets away a borrower's collateral (with cash, or in a cash-free cycle) | `CreditExceeded` unless receivables left + payout cover the principal |
+| N2 | LTV high enough that the fee pushes a loan over its collateral | LTV above 90% → `InvalidParam` |
+| N4 | Reducing a young invoice understates collateral | young bucket reduced too |
+| N5 | LPs deposit before the vault's borrower is set | `BorrowerNotSet` |
+| N7 | Eligibility delay so large that accepts overflow | above 30 days → `InvalidParam` |
 
 Also: `test/Fuzz.t.sol` (any three-firm loop and budgets: a settle either reverts and changes nothing, or pays out
 every euro deposited and leaves Gordion empty) and `test/DemoParity.t.sol` (the landing page's story, from

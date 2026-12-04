@@ -9,6 +9,8 @@ import {GordionTestToken} from "../src/GordionTestToken.sol";
 
 /// Deploys the test token, the Pim vault and Gordion, wires the vault to Gordion and seeds the vault with test
 /// liquidity (the "anchor" deposit of the demo). Writes the addresses to deployments/<chainId>.json.
+/// The deploying key becomes the vault's deployer: only it can create the one cluster that borrows from this vault,
+/// so the demo cluster must be created with the same key.
 ///
 ///   cp ../.env.example ../.env   # set PRIVATE_KEY to a fresh Fuji-only key with test AVAX
 ///   source ../.env

@@ -137,7 +137,7 @@ contract AttacksTest is Base {
 
     // 6
     function test_06_invoice_of_another_cluster_rejected() public {
-        uint256 c2 = newCluster(true);
+        uint256 c2 = newCluster(false);
         member(c2, "A");
         member(c2, "B");
         bytes32 foreign = invoice(c2, "A", "B", "X-1", 100 * EUR, 5);
@@ -172,7 +172,8 @@ contract AttacksTest is Base {
 
     // 9
     function test_09_draw_above_credit_line_rejected() public {
-        // A's line: 50% of the €100 B owes it = €50. Closing A's €100 debt alone needs €100.
+        // A's line: 50% of the €100 B owes it = €50 (once the veto window is over). Closing A's €100 debt needs €100.
+        vm.warp(block.timestamp + DELAY);
         assertEq(g.creditLine(c, admin("A")), 50 * EUR);
         uint64 r = openAfterDelay(c);
         closeFunding();

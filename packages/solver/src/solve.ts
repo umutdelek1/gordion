@@ -60,6 +60,12 @@ export interface RoundInput {
   budgets?: Record<string, bigint>;
   /** Remaining Pim credit line per member, token units. Missing = 0. */
   credit?: Record<string, bigint>;
+  /**
+   * The contract's `creditLineAfter`: credit a member may draw if this round collects `sold` of its receivables
+   * (collected receivables stop backing a loan). When given, a member whose draw exceeds it gets a lower line and
+   * the round is planned again, until every draw fits. Without it, `credit` is taken as final.
+   */
+  creditAfterSold?: (member: Hex, sold: bigint) => bigint;
   /** Assets the Pim vault can lend right now, token units. Missing = no limit beyond the credit lines. */
   pimLiquidity?: bigint;
   /** Largest number of legs allowed (default DEFAULT_MAX_LEGS). */
@@ -332,6 +338,35 @@ function toPlan(c: Clean, invoices: CleanInvoice[], xCents: bigint[]): RoundPlan
 
 /** Plans one round. Pure and deterministic; the same code runs in Node and in the browser. */
 export function solveRound(input: RoundInput): RoundPlan {
+  const rule = input.creditAfterSold;
+  if (!rule) return solveFixed(input);
+
+  // Lower each over-drawing member's line to what the contract allows after this plan's collections, then plan
+  // again. A line only ever goes down, and by at least one cent, so this ends; a line of 0 can never over-draw.
+  const sellerOf = new Map<Hex, Hex>(input.invoices.map((inv) => [toHex(inv.id), toHex(inv.seller)]));
+  const credit = new Map<Hex, bigint>();
+  for (const [k, v] of Object.entries(input.credit ?? {})) credit.set(toHex(k), v);
+  for (;;) {
+    const plan = solveFixed({ ...input, credit: Object.fromEntries(credit) });
+    const sold = new Map<Hex, bigint>();
+    for (const leg of plan.legs) {
+      const seller = sellerOf.get(leg.invoiceId) as Hex;
+      sold.set(seller, (sold.get(seller) ?? 0n) + leg.x);
+    }
+    let lowered = false;
+    for (const [m, d] of Object.entries(plan.draw) as [Hex, bigint][]) {
+      const allowed = (rule(m, sold.get(m) ?? 0n) / CENT) * CENT;
+      if (d > allowed) {
+        const current = credit.get(m) ?? 0n;
+        credit.set(m, allowed < current ? allowed : current - CENT > 0n ? current - CENT : 0n);
+        lowered = true;
+      }
+    }
+    if (!lowered) return plan;
+  }
+}
+
+function solveFixed(input: RoundInput): RoundPlan {
   const c = clean(input);
   const maxLegs = input.maxLegs ?? DEFAULT_MAX_LEGS;
   const plan = toPlan(c, c.invoices, minCostSetOff(c, c.invoices));

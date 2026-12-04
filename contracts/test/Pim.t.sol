@@ -38,8 +38,11 @@ contract PimTest is Base {
         vm.stopPrank();
     }
 
-    function test_credit_line_is_ltv_of_accepted_receivables() public view {
+    function test_credit_line_is_ltv_of_accepted_receivables() public {
         assertEq(g.receivables(c, admin("A")), 300 * EUR);
+        // Freshly accepted receivables back no credit while the debtor can still veto them.
+        assertEq(g.creditLine(c, admin("A")), 0);
+        vm.warp(block.timestamp + DELAY);
         assertEq(g.creditLine(c, admin("A")), 150 * EUR); // 50% LTV
         assertEq(g.creditLine(c, admin("C")), 50 * EUR); // B owes C €100
         assertEq(g.creditLine(c, admin("D")), 0); // nobody owes D

@@ -18,14 +18,15 @@ export interface StoryRound {
 function plan(outstanding: bigint[], budgets: Partial<Record<FirmKey, number>>, withCredit: boolean): StoryRound {
   const receivable = new Map<FirmKey, bigint>();
   INVOICES.forEach((inv, i) => receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding[i] as bigint)));
+  // The contract's rule: a draw is backed by receivables still open after the round (creditLineAfter).
+  const cap = BigInt(CLUSTER.creditCapEur) * EUR;
+  const limit = (rec: bigint) => {
+    const byLtv = (rec * BigInt(CLUSTER.ltvBps)) / 10_000n;
+    return byLtv < cap ? byLtv : cap;
+  };
+  const recOf = new Map<string, bigint>(FIRMS.map((f) => [memberAddress(f.key), receivable.get(f.key) ?? 0n]));
   const credit: Record<string, bigint> = {};
-  if (withCredit) {
-    for (const f of FIRMS) {
-      const byLtv = ((receivable.get(f.key) ?? 0n) * BigInt(CLUSTER.ltvBps)) / 10_000n;
-      const cap = BigInt(CLUSTER.creditCapEur) * EUR;
-      credit[memberAddress(f.key)] = byLtv < cap ? byLtv : cap;
-    }
-  }
+  if (withCredit) for (const f of FIRMS) credit[memberAddress(f.key)] = limit(receivable.get(f.key) ?? 0n);
   const budgetUnits: Record<string, bigint> = {};
   for (const [k, v] of Object.entries(budgets)) budgetUnits[memberAddress(k as FirmKey)] = BigInt(v as number) * EUR;
   const result = solveRound({
@@ -39,6 +40,14 @@ function plan(outstanding: bigint[], budgets: Partial<Record<FirmKey, number>>, 
     })),
     budgets: budgetUnits,
     credit,
+    ...(withCredit
+      ? {
+          creditAfterSold: (m: string, sold: bigint) => {
+            const rec = recOf.get(m.toLowerCase()) ?? 0n;
+            return limit(rec > sold ? rec - sold : 0n);
+          },
+        }
+      : {}),
   });
   const x = INVOICES.map(() => 0n);
   for (const leg of result.legs) x[Number(BigInt(leg.invoiceId)) - 1] = leg.x;

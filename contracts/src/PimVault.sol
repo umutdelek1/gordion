@@ -12,7 +12,8 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 ///         deposit; Gordion borrows from it inside `settle` to close debt chains that cannot close with the members'
 ///         own cash, and repays from the borrowers' later payouts. Fees stay in the vault and raise the share price.
 /// @dev    totalAssets = idle balance + principal lent out. Withdrawals are limited to idle assets, so liquidity that
-///         is lent out cannot be pulled. Loan losses are out of scope for the hackathon build.
+///         is lent out cannot be pulled. A vault serves exactly one cluster, which only its deployer can create.
+///         Loan losses (no write-off path) are out of scope for the hackathon build; see README risks.
 contract PimVault is ERC4626 {
     using SafeERC20 for IERC20;
 
@@ -22,14 +23,18 @@ contract PimVault is ERC4626 {
     address public borrower;
     /// @notice Principal currently lent out.
     uint256 public totalLent;
+    /// @notice The one Gordion cluster this vault lends to; 0 until bound.
+    uint256 public clusterId;
 
     event BorrowerSet(address indexed borrower);
+    event ClusterBound(uint256 indexed clusterId);
     event Lent(uint256 amount);
     event Repaid(uint256 principal, uint256 fee);
 
     error NotBorrower();
     error NotDeployer();
     error BorrowerAlreadySet();
+    error AlreadyBound();
     error InsufficientLiquidity(uint256 idle, uint256 wanted);
     error RepayExceedsLent(uint256 lent, uint256 principal);
 
@@ -48,6 +53,14 @@ contract PimVault is ERC4626 {
         if (borrower != address(0)) revert BorrowerAlreadySet();
         borrower = borrower_;
         emit BorrowerSet(borrower_);
+    }
+
+    /// @notice Binds the vault to the cluster Gordion is creating. Once; only the borrower (Gordion) can call it, and
+    ///         Gordion only does so for a cluster created by this vault's deployer.
+    function bindCluster(uint256 clusterId_) external onlyBorrower {
+        if (clusterId != 0) revert AlreadyBound();
+        clusterId = clusterId_;
+        emit ClusterBound(clusterId_);
     }
 
     /// @notice Assets held by the vault and available to lend or withdraw.

@@ -34,9 +34,12 @@ abstract contract Base is Test {
     function setUp() public virtual {
         vm.warp(1_000 days);
         token = new GordionTestToken("Test Euro", "tEUR");
-        pim = new PimVault(IERC20(address(token)), "Gordion Pim tEUR", "pimEUR");
         g = new Gordion();
+        // The operator deploys the vault: only a vault's deployer can create the one cluster that borrows from it.
+        vm.startPrank(operator);
+        pim = new PimVault(IERC20(address(token)), "Gordion Pim tEUR", "pimEUR");
         pim.setBorrower(address(g));
+        vm.stopPrank();
     }
 
     // ---------------------------------------------------------------- helpers

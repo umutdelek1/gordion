@@ -129,6 +129,10 @@ contract Gordion is ReentrancyGuard {
     mapping(uint256 => mapping(uint64 => mapping(address => MemberRound))) public memberRounds;
     /// @notice Σ outstanding of accepted invoices, by seller: the collateral behind Pim credit.
     mapping(uint256 => mapping(address => uint256)) public receivables;
+    /// @notice Receivables accepted so recently that the debtor can still veto them; they back no credit until
+    ///         `youngUntil`. One bucket per seller: a new acceptance while the bucket is young extends it.
+    mapping(uint256 => mapping(address => uint256)) public youngReceivables;
+    mapping(uint256 => mapping(address => uint64)) public youngUntil;
     mapping(uint256 => mapping(address => Loan)) public loans;
 
     // ------------------------------------------------------------------ events
@@ -216,11 +220,13 @@ contract Gordion is ReentrancyGuard {
     error CreditExceeded(address member);
     error AlreadyClaimed();
     error WrongPayoutAccount();
+    error PimShortfall(uint256 expected, uint256 received);
 
     // ------------------------------------------------------------------ clusters and members
 
     /// @notice Creates a cluster; the caller becomes its operator.
-    /// @param pim Pim vault over `token`, wired to this contract, or address(0) for netting without credit.
+    /// @param pim Pim vault over `token`, wired to this contract and deployed by the caller, or address(0) for netting
+    ///        without credit. The vault is bound to this cluster for good, so no other cluster can borrow from it.
     function createCluster(
         IERC20 token,
         PimVault pim,
@@ -234,7 +240,10 @@ contract Gordion is ReentrancyGuard {
         if (address(token) == address(0) || IERC20Metadata(address(token)).decimals() != 6) {
             revert UnsupportedToken();
         }
-        if (address(pim) != address(0) && (pim.asset() != address(token) || pim.borrower() != address(this))) {
+        if (
+            address(pim) != address(0)
+                && (pim.asset() != address(token) || pim.borrower() != address(this) || pim.deployer() != msg.sender)
+        ) {
             revert UnsupportedToken();
         }
         if (solver == address(0) || eligibilityDelay < MIN_ELIGIBILITY_DELAY || ltvBps > BPS || feeBps > MAX_FEE_BPS) {
@@ -251,6 +260,7 @@ contract Gordion is ReentrancyGuard {
         c.feeBps = feeBps;
         c.creditCap = creditCap;
         c.agreementHash = agreementHash;
+        if (address(pim) != address(0)) pim.bindCluster(clusterId);
         emit ClusterCreated(
             clusterId,
             msg.sender,
@@ -368,6 +378,10 @@ contract Gordion is ReentrancyGuard {
         inv.status = InvoiceStatus.Accepted;
         inv.acceptedAt = uint64(block.timestamp);
         receivables[inv.clusterId][inv.seller] += inv.outstanding;
+        // Until the veto window closes, the new receivable backs no credit.
+        if (block.timestamp >= youngUntil[inv.clusterId][inv.seller]) youngReceivables[inv.clusterId][inv.seller] = 0;
+        youngReceivables[inv.clusterId][inv.seller] += inv.outstanding;
+        youngUntil[inv.clusterId][inv.seller] = inv.acceptedAt + clusters[inv.clusterId].eligibilityDelay;
         emit InvoiceAccepted(inv.clusterId, id, inv.acceptedAt);
     }
 
@@ -381,6 +395,8 @@ contract Gordion is ReentrancyGuard {
         }
         inv.status = InvoiceStatus.Vetoed;
         receivables[inv.clusterId][inv.seller] -= inv.outstanding;
+        uint256 young = youngReceivables[inv.clusterId][inv.seller];
+        youngReceivables[inv.clusterId][inv.seller] = young > inv.outstanding ? young - inv.outstanding : 0;
         emit InvoiceVetoed(inv.clusterId, id);
     }
 
@@ -394,7 +410,14 @@ contract Gordion is ReentrancyGuard {
         if (amount % CENT != 0) revert NotCentMultiple();
         if (amount > inv.outstanding) revert ExceedsOutstanding();
         inv.outstanding -= amount;
-        if (inv.status == InvoiceStatus.Accepted) receivables[inv.clusterId][inv.seller] -= amount;
+        if (inv.status == InvoiceStatus.Accepted) {
+            receivables[inv.clusterId][inv.seller] -= amount;
+            // A seller that owes the Pim vault cannot lower the receivables that back the loan below its limit.
+            Loan storage l = loans[inv.clusterId][inv.seller];
+            if (uint256(l.principal) + l.fee > creditLimit(inv.clusterId, inv.seller, 0)) {
+                revert CreditExceeded(inv.seller);
+            }
+        }
         emit InvoiceReduced(inv.clusterId, id, amount, inv.outstanding);
     }
 
@@ -434,15 +457,33 @@ contract Gordion is ReentrancyGuard {
         emit BudgetDeposited(clusterId, roundId, member, received, mr.budget);
     }
 
-    /// @notice Remaining Pim credit of a member: min(LTV × accepted receivables, cap) − what it already owes.
-    function creditLine(uint256 clusterId, address member) public view returns (uint256) {
+    /// @notice Most a member may owe the Pim vault: min(LTV × collateral, cap). Collateral is its accepted receivables
+    ///         minus those still inside the veto window, minus `sold`: receivables this settle collects, which stop
+    ///         backing anything once paid.
+    function creditLimit(uint256 clusterId, address member, uint256 sold) public view returns (uint256) {
         Cluster storage c = clusters[clusterId];
         if (address(c.pim) == address(0)) return 0;
-        uint256 byLtv = receivables[clusterId][member] * c.ltvBps / BPS;
-        uint256 limit = byLtv < c.creditCap ? byLtv : c.creditCap;
+        uint256 collateral = receivables[clusterId][member];
+        if (block.timestamp < youngUntil[clusterId][member]) {
+            uint256 young = youngReceivables[clusterId][member];
+            collateral = collateral > young ? collateral - young : 0;
+        }
+        collateral = collateral > sold ? collateral - sold : 0;
+        uint256 byLtv = collateral * c.ltvBps / BPS;
+        return byLtv < c.creditCap ? byLtv : c.creditCap;
+    }
+
+    /// @notice Pim credit a member can still draw if this settle collects `sold` of its receivables.
+    function creditLineAfter(uint256 clusterId, address member, uint256 sold) public view returns (uint256) {
+        uint256 limit = creditLimit(clusterId, member, sold);
         Loan storage l = loans[clusterId][member];
         uint256 owed = uint256(l.principal) + l.fee;
         return limit > owed ? limit - owed : 0;
+    }
+
+    /// @notice Pim credit a member can draw today, before any settle.
+    function creditLine(uint256 clusterId, address member) external view returns (uint256) {
+        return creditLineAfter(clusterId, member, 0);
     }
 
     /// @notice The solver applies the round's set-off. Every leg and every member position is checked; any failure
@@ -459,7 +500,13 @@ contract Gordion is ReentrancyGuard {
         (Position[] memory pos, uint256 n, uint256 closed) = _applyLegs(clusterId, r, c.eligibilityDelay, legs);
         (uint256 cashUsed, uint256 pimUsed) = _checkPositions(clusterId, roundId, c, pos, n);
 
-        if (pimUsed > 0) c.pim.lend(pimUsed);
+        if (pimUsed > 0) {
+            // Trust the token balance, not the vault: the loan must actually arrive.
+            uint256 before = c.token.balanceOf(address(this));
+            c.pim.lend(pimUsed);
+            uint256 received = c.token.balanceOf(address(this)) - before;
+            if (received < pimUsed) revert PimShortfall(pimUsed, received);
+        }
 
         r.phase = Phase.Settled;
         r.closed = closed.toUint128();
@@ -513,10 +560,11 @@ contract Gordion is ReentrancyGuard {
         internal
         returns (uint256 cashUsed, uint256 pimUsed)
     {
-        // Credit lines are read before any receivable changes, the same snapshot the solver used.
+        // Credit lines are read before any receivable changes and exclude what this settle collects, so a draw is
+        // always backed by receivables that are still open after the round (the solver applies the same rule).
         uint256[] memory lines = new uint256[](n);
         for (uint256 i = 0; i < n; i++) {
-            lines[i] = creditLine(clusterId, pos[i].member);
+            lines[i] = creditLineAfter(clusterId, pos[i].member, pos[i].sold);
         }
         uint16 feeBps = c.feeBps;
         for (uint256 i = 0; i < n; i++) {
@@ -567,7 +615,8 @@ contract Gordion is ReentrancyGuard {
     // ------------------------------------------------------------------ claims and loans
 
     /// @notice Pays a member's result for a round to its fixed payout address: budget + net + draw (Settled) or the
-    ///         budget (Aborted). While the member owes the Pim vault, the payout repays the loan first.
+    ///         budget (Aborted). While the member owes the Pim vault, a settled payout repays the loan before anything
+    ///         else reaches the member.
     /// @param to must equal the member's payout address; checked before anything else.
     function claim(uint256 clusterId, uint64 roundId, address member, address to) external nonReentrant {
         Member storage m = members[clusterId][member];
@@ -585,7 +634,8 @@ contract Gordion is ReentrancyGuard {
             amount = (int256(uint256(mr.budget)) + mr.net + int256(uint256(mr.draw))).toUint256();
         }
         Cluster storage c = clusters[clusterId];
-        uint256 repaid = _repay(clusterId, member, amount, address(this));
+        // Payouts of settled rounds repay an open Pim loan first; a refund of an aborted round is the member's own cash.
+        uint256 repaid = r.phase == Phase.Settled ? _repay(clusterId, member, amount, address(this)) : 0;
         if (amount > repaid) c.token.safeTransfer(to, amount - repaid);
         emit Claimed(clusterId, roundId, member, to, amount.toUint128(), repaid.toUint128());
     }

@@ -229,12 +229,12 @@ flowchart LR
 | `app/` | Landing, audit, Pim vault and sandbox pages, reading Fuji directly | Next.js 15, React 19, viem |
 | `app/scripts/demo-run.mts` | Plays the demo on a local replica of Fuji, checks it, writes the signed transactions for relaying | viem, anvil |
 
-**Key flows:** in round 2 of the demo, Kervan (the retailer) deposits €30,000. After the funding deadline the solver
+**Key flows:** in round 2 of the demo, Arasta (the retailer) deposits €30,000. After the funding deadline the solver
 reads the open invoices, budgets and credit lines and submits five legs. `settle` walks the legs in id order, adds up
-each firm's net position, and finds Marmara (the garment maker) €22,000 short; Marmara's credit line, 50% of the
+each firm's net position, and finds Teyel (the garment maker) €22,000 short; Teyel's credit line, 50% of the
 receivables that stay open after this round, covers it. Gordion calls `PimVault.lend(22,000)`, checks its own balance
-rose by exactly that, records the loan plus a €110 fee, and emits the legs. In round 3, Kervan pays the rest; Marmara's
-payout goes to the vault before Marmara receives anything, and `totalAssets` rises by the fee.
+rose by exactly that, records the loan plus a €110 fee, and emits the legs. In round 3, Arasta pays the rest; Teyel's
+payout goes to the vault before Teyel receives anything, and `totalAssets` rises by the fee.
 
 **Design decisions:**
 

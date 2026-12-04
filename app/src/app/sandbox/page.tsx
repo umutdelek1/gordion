@@ -35,7 +35,7 @@ function WhatIf() {
   const t = useT();
   const { lang } = useLang();
   const eur = (v: bigint) => formatEur(v, lang);
-  const [cash, setCash] = useState<number>(ROUND2_BUDGETS.kervan ?? 30_000);
+  const [cash, setCash] = useState<number>(ROUND2_BUDGETS.arasta ?? 30_000);
   const [ltv, setLtv] = useState<number>(CLUSTER.ltvBps);
   const r = useMemo(() => whatIfRound2(cash, ltv), [cash, ltv]);
   const startOfRound = STORY.totalDebt - STORY.round1.closed;
@@ -49,14 +49,14 @@ function WhatIf() {
       </header>
       <p className="round-note">
         {t({
-          tr: `2. turun başında ${eur(startOfRound)} fatura açık. Kervan’ın getirdiği nakdi ve kasanın kredi oranını değiştir; solver her değişiklikte turu baştan planlar.`,
-          en: `At the start of round 2, ${eur(startOfRound)} of invoices are open. Change Kervan’s cash and the vault’s credit ratio; the solver plans the round again on every change.`,
+          tr: `2. turun başında ${eur(startOfRound)} fatura açık. Arasta’nın getirdiği nakdi ve kasanın kredi oranını değiştir; solver her değişiklikte turu baştan planlar.`,
+          en: `At the start of round 2, ${eur(startOfRound)} of invoices are open. Change Arasta’s cash and the vault’s credit ratio; the solver plans the round again on every change.`,
         })}
       </p>
       <div className="whatif">
         <label>
           <span>
-            {t({ tr: "Kervan’ın nakdi", en: "Kervan’s cash" })} <b className="num">{eur(BigInt(cash) * 1_000_000n)}</b>
+            {t({ tr: "Arasta’nın nakdi", en: "Arasta’s cash" })} <b className="num">{eur(BigInt(cash) * 1_000_000n)}</b>
           </span>
           <input type="range" min={0} max={74_000} step={1_000} value={cash} onChange={(e) => setCash(Number(e.target.value))} />
         </label>
@@ -128,8 +128,8 @@ function OpenRound() {
       {state.kind === "ready" && (
         <p className="round-note">
           {t({
-            tr: `Kervan, Lale’ye ${eur(state.data.outstanding)} borçlu. Bu tura yatırdığı nakit ${eur(state.data.kervanBudget)}, kredi hakkı ${eur(state.data.credit)} (Kervan’ın teminat olacak alacağı yok). Solver zincirden okuyup planlar: `,
-            en: `Kervan owes Lale ${eur(state.data.outstanding)}. Its cash in this round is ${eur(state.data.kervanBudget)} and its credit line ${eur(state.data.credit)} (Kervan has no receivables to back a loan). The solver reads the chain and plans: `,
+            tr: `Arasta, Bohça’ya ${eur(state.data.outstanding)} borçlu. Bu tura yatırdığı nakit ${eur(state.data.arastaBudget)}, kredi hakkı ${eur(state.data.credit)} (Arasta’nın teminat olacak alacağı yok). Solver zincirden okuyup planlar: `,
+            en: `Arasta owes Bohça ${eur(state.data.outstanding)}. Its cash in this round is ${eur(state.data.arastaBudget)} and its credit line ${eur(state.data.credit)} (Arasta has no receivables to back a loan). The solver reads the chain and plans: `,
           })}
           <b>
             {state.data.plan.legs.length === 0

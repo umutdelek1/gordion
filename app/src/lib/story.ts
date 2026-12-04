@@ -91,7 +91,7 @@ const owedAfterR2: Partial<Record<FirmKey, bigint>> = {};
 for (const [k, d] of Object.entries(round2.draws) as [FirmKey, bigint][]) {
   owedAfterR2[k] = d + (d * BigInt(CLUSTER.feeBps)) / 10_000n;
 }
-// Round 3: Kervan pays the rest; Marmara's payout repays its Pim loan before anything reaches Marmara.
+// Round 3: Arasta pays the rest; Teyel's payout repays its Pim loan before anything reaches Teyel.
 const round3 = plan(afterR2, ROUND3_BUDGETS, true, owedAfterR2, CLUSTER.ltvBps, round2.draws);
 const afterR3 = afterR2.map((o, i) => o - (round3.x[i] as bigint));
 
@@ -107,9 +107,9 @@ export const STORY = {
   afterR3,
 };
 
-/** The sandbox's what-if: round 2 of the demo with a different cash amount from Kervan and a different LTV. */
-export function whatIfRound2(kervanCashEur: number, ltvBps: number) {
-  const r = plan(afterR1, { kervan: kervanCashEur }, true, {}, ltvBps);
+/** The sandbox's what-if: round 2 of the demo with a different cash amount from Arasta and a different LTV. */
+export function whatIfRound2(arastaCashEur: number, ltvBps: number) {
+  const r = plan(afterR1, { arasta: arastaCashEur }, true, {}, ltvBps);
   const left = afterR1.reduce((a, o, i) => a + o - (r.x[i] as bigint), 0n);
   return { closed: r.closed, ownCash: r.ownCash, pim: r.pim, left, draws: r.draws };
 }

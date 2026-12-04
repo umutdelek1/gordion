@@ -7,8 +7,8 @@ import { useLang, useT } from "@/lib/i18n";
 
 /*
   The demo cluster as a network that the scroll unties. Everything follows p (0 → 1), how far the story has scrolled:
-  the tangle of 11 invoices; round 1 sets off the loops it can close with no cash; round 2 brings Kervan's cash and
-  the Pim vault, which sits at the centre and lends to Marmara; the firms settle into a ring with what is left.
+  the tangle of 11 invoices; round 1 sets off the loops it can close with no cash; round 2 brings Arasta's cash and
+  the Pim vault, which sits at the centre and lends to Teyel; the firms settle into a ring with what is left.
   Which invoice closes in which round comes from the solver (lib/story.ts), not from constants here.
 */
 
@@ -48,7 +48,7 @@ const afterR1 = STORY.start.map((o, i) => o - (STORY.round1.x[i] as bigint));
 /** 0: closed in round 1, 1: closed in round 2, 2: still open. */
 const LEVEL = INVOICES.map((_, i) => (afterR1[i] === 0n ? 0 : STORY.afterR2[i] === 0n ? 1 : 2));
 const maxEur = Math.max(...INVOICES.map((i) => i.eur));
-const MARMARA = index("marmara");
+const TEYEL = index("teyel");
 
 let seed = 11;
 const rnd = () => {
@@ -131,8 +131,8 @@ export function Network({ p }: { p: number }) {
         className="stage"
         role="img"
         aria-label={t({
-          tr: "Altı firmanın borç ağı: on bir fatura iki turda ikiye iniyor; Pim Kasası ortada Marmara’ya kredi veriyor.",
-          en: "Six firms’ debt network: eleven invoices fall to two over two rounds; the Pim vault in the centre lends to Marmara.",
+          tr: "Altı firmanın borç ağı: on bir fatura iki turda ikiye iniyor; Pim Kasası ortada Teyel’e kredi veriyor.",
+          en: "Six firms’ debt network: eleven invoices fall to two over two rounds; the Pim vault in the centre lends to Teyel.",
         })}
       >
         <svg className="orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -161,7 +161,7 @@ export function Network({ p }: { p: number }) {
         {edges.map((e) => (
           <Edge key={e.j} from={e.from} to={e.to} h={e.h} opacity={e.opacity} colour={e.lv === 2 ? "var(--net)" : "var(--edge)"} delay={700 + e.j * 70} />
         ))}
-        <Edge from={CENTRE} to={pos[MARMARA]!} h={2.2} opacity={pimIn} colour="var(--pim)" dashed delay={0} />
+        <Edge from={CENTRE} to={pos[TEYEL]!} h={2.2} opacity={pimIn} colour="var(--pim)" dashed delay={0} />
 
         {leftLabels &&
           edges

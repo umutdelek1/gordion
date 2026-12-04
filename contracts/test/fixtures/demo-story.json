@@ -7,88 +7,88 @@
     "eligibilityDelay": 15
   },
   "firms": [
-    "anka",
-    "bursa",
-    "ege",
-    "marmara",
-    "lale",
-    "kervan"
+    "oreke",
+    "cozgu",
+    "kokboya",
+    "teyel",
+    "bohca",
+    "arasta"
   ],
   "invoices": [
     {
-      "number": "ANK-2026-1184",
-      "seller": "anka",
-      "debtor": "bursa",
+      "number": "ORK-2026-1184",
+      "seller": "oreke",
+      "debtor": "cozgu",
       "amount": 42000000000,
       "daysOverdue": 35
     },
     {
-      "number": "EGE-2026-0731",
-      "seller": "ege",
-      "debtor": "bursa",
+      "number": "KBY-2026-0731",
+      "seller": "kokboya",
+      "debtor": "cozgu",
       "amount": 18000000000,
       "daysOverdue": 20
     },
     {
-      "number": "BRS-2026-2207",
-      "seller": "bursa",
-      "debtor": "marmara",
+      "number": "CZG-2026-2207",
+      "seller": "cozgu",
+      "debtor": "teyel",
       "amount": 56000000000,
       "daysOverdue": 28
     },
     {
-      "number": "EGE-2026-0758",
-      "seller": "ege",
-      "debtor": "marmara",
+      "number": "KBY-2026-0758",
+      "seller": "kokboya",
+      "debtor": "teyel",
       "amount": 9500000000,
       "daysOverdue": 15
     },
     {
-      "number": "MRM-2026-4410",
-      "seller": "marmara",
-      "debtor": "kervan",
+      "number": "TYL-2026-4410",
+      "seller": "teyel",
+      "debtor": "arasta",
       "amount": 74000000000,
       "daysOverdue": 10
     },
     {
-      "number": "LAL-2026-0392",
-      "seller": "lale",
-      "debtor": "anka",
+      "number": "BHC-2026-0392",
+      "seller": "bohca",
+      "debtor": "oreke",
       "amount": 6500000000,
       "daysOverdue": 22
     },
     {
-      "number": "LAL-2026-0405",
-      "seller": "lale",
-      "debtor": "marmara",
+      "number": "BHC-2026-0405",
+      "seller": "bohca",
+      "debtor": "teyel",
       "amount": 8000000000,
       "daysOverdue": 12
     },
     {
-      "number": "MRM-2026-4388",
-      "seller": "marmara",
-      "debtor": "lale",
+      "number": "TYL-2026-4388",
+      "seller": "teyel",
+      "debtor": "bohca",
       "amount": 3200000000,
       "daysOverdue": 30
     },
     {
-      "number": "BRS-2026-2190",
-      "seller": "bursa",
-      "debtor": "ege",
+      "number": "CZG-2026-2190",
+      "seller": "cozgu",
+      "debtor": "kokboya",
       "amount": 5400000000,
       "daysOverdue": 25
     },
     {
-      "number": "ANK-2026-1201",
-      "seller": "anka",
-      "debtor": "lale",
+      "number": "ORK-2026-1201",
+      "seller": "oreke",
+      "debtor": "bohca",
       "amount": 2800000000,
       "daysOverdue": 18
     },
     {
-      "number": "EGE-2026-0766",
-      "seller": "ege",
-      "debtor": "anka",
+      "number": "KBY-2026-0766",
+      "seller": "kokboya",
+      "debtor": "oreke",
       "amount": 4600000000,
       "daysOverdue": 16
     }

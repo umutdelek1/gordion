@@ -118,8 +118,8 @@ export default function Home() {
             <h2>{t({ tr: "Eksik halkaya pim.", en: "A pin for the missing link." })}</h2>
             <p>
               {t({
-                tr: `2. turda Kervan ${eur(STORY.round2.ownCash)} nakit getirir. Marmara’nın eksiğini Pim Kasası, onaylı alacaklarının ${ltv}’sine kadar, aynı işlemin içinde ${eur(STORY.round2.pim)} krediyle tamamlar. Bu turda ${eur(STORY.round2.closed)} kapanır.`,
-                en: `In round 2 Kervan brings ${eur(STORY.round2.ownCash)} of cash. The Pim vault lends Marmara the ${eur(STORY.round2.pim)} it is short, up to ${ltv} of its accepted receivables, inside the same transaction. The round closes ${eur(STORY.round2.closed)}.`,
+                tr: `2. turda Arasta ${eur(STORY.round2.ownCash)} nakit getirir. Teyel’in eksiğini Pim Kasası, onaylı alacaklarının ${ltv}’sine kadar, aynı işlemin içinde ${eur(STORY.round2.pim)} krediyle tamamlar. Bu turda ${eur(STORY.round2.closed)} kapanır.`,
+                en: `In round 2 Arasta brings ${eur(STORY.round2.ownCash)} of cash. The Pim vault lends Teyel the ${eur(STORY.round2.pim)} it is short, up to ${ltv} of its accepted receivables, inside the same transaction. The round closes ${eur(STORY.round2.closed)}.`,
               })}
             </p>
           </section>
@@ -128,8 +128,8 @@ export default function Home() {
             <h2>{t({ tr: "Sadece kalan bekler.", en: "Only the rest waits." })}</h2>
             <p>
               {t({
-                tr: `İki turda ${eur(closed)} borç kapandı; yalnızca ${eur(cash)} nakit hareket etti. Kalan ${eur(STORY.remaining)} sonraki tura kalır; Marmara’nın sonraki tahsilatı her şeyden önce krediyi kasaya öder. Fuji’deki demo koşusunda 3. tur bunu yaptı ve bütün faturalar kapandı.`,
-                en: `Two rounds closed ${eur(closed)} of debt while only ${eur(cash)} of cash moved. The remaining ${eur(STORY.remaining)} waits for the next round; Marmara’s next payout repays the vault before anything else. In the Fuji demo run, round 3 did exactly that and every invoice closed.`,
+                tr: `İki turda ${eur(closed)} borç kapandı; yalnızca ${eur(cash)} nakit hareket etti. Kalan ${eur(STORY.remaining)} sonraki tura kalır; Teyel’in sonraki tahsilatı her şeyden önce krediyi kasaya öder. Fuji’deki demo koşusunda 3. tur bunu yaptı ve bütün faturalar kapandı.`,
+                en: `Two rounds closed ${eur(closed)} of debt while only ${eur(cash)} of cash moved. The remaining ${eur(STORY.remaining)} waits for the next round; Teyel’s next payout repays the vault before anything else. In the Fuji demo run, round 3 did exactly that and every invoice closed.`,
               })}
             </p>
           </section>

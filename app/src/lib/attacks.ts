@@ -8,10 +8,10 @@ import { FIRMS, type FirmKey } from "./demo";
 import { ADDRESSES } from "./format";
 
 type Addr = `0x${string}`;
-const firms = RUN.firms as Record<FirmKey, { admin: Addr; ops: Addr; payout: Addr }>;
+const firms = RUN.firms as unknown as Record<FirmKey, { admin: Addr; ops: Addr; payout: Addr }>;
 const CLUSTER_ID = BigInt(RUN.clusterId);
 const OPEN_ROUND = 4n;
-const EXTRA = RUN.invoices.find((i) => i.number === "LAL-2026-0417")!;
+const EXTRA = RUN.invoices.find((i) => i.number === "BHC-2026-0417")!;
 const EUR = 1_000_000n;
 /** An outsider with no role anywhere. */
 export const STRANGER: Addr = "0x000000000000000000000000000000000000bad1";
@@ -40,8 +40,8 @@ export const SCENARIOS: Scenario[] = [
     key: "no-cash",
     title: { tr: "Parası yatmadan kapatma", en: "Closing without the cash" },
     attempt: {
-      tr: "Solver, Kervan’ın Lale’ye olan €5.000’lık faturasını kapatmaya çalışır; ama Kervan bu tura nakit yatırmadı ve kredisi yok.",
-      en: "The solver tries to close Kervan’s €5,000 invoice to Lale, but Kervan deposited nothing this round and has no credit.",
+      tr: "Solver, Arasta’nın Bohça’ya olan €5.000’lık faturasını kapatmaya çalışır; ama Arasta bu tura nakit yatırmadı ve kredisi yok.",
+      en: "The solver tries to close Arasta’s €5,000 invoice to Bohça, but Arasta deposited nothing this round and has no credit.",
     },
     expect: "BudgetDeficit",
     call: { from: RUN.solver as Addr, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "settle", args: [CLUSTER_ID, OPEN_ROUND, leg(5_000n * EUR)] },
@@ -70,21 +70,21 @@ export const SCENARIOS: Scenario[] = [
     key: "redirect",
     title: { tr: "Ödemeyi başka hesaba yönlendirme", en: "Redirecting a payout" },
     attempt: {
-      tr: "Biri, Marmara’nın 3. tur tahsilatını kendi adresine çekmeye çalışır.",
-      en: "Someone tries to pay Marmara’s round 3 payout to their own address.",
+      tr: "Biri, Teyel’in 3. tur tahsilatını kendi adresine çekmeye çalışır.",
+      en: "Someone tries to pay Teyel’s round 3 payout to their own address.",
     },
     expect: "WrongPayoutAccount",
-    call: { from: STRANGER, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "claim", args: [CLUSTER_ID, 3n, firms.marmara.admin, STRANGER] },
+    call: { from: STRANGER, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "claim", args: [CLUSTER_ID, 3n, firms.teyel.admin, STRANGER] },
   },
   {
     key: "twice",
     title: { tr: "Aynı tahsilatı iki kez alma", en: "Claiming twice" },
     attempt: {
-      tr: "Marmara’nın 3. tur tahsilatı, doğru hesaba ama ikinci kez istenir.",
-      en: "Marmara’s round 3 payout is claimed again, to the right account.",
+      tr: "Teyel’in 3. tur tahsilatı, doğru hesaba ama ikinci kez istenir.",
+      en: "Teyel’s round 3 payout is claimed again, to the right account.",
     },
     expect: "AlreadyClaimed",
-    call: { from: STRANGER, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "claim", args: [CLUSTER_ID, 3n, firms.marmara.admin, firms.marmara.payout] },
+    call: { from: STRANGER, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "claim", args: [CLUSTER_ID, 3n, firms.teyel.admin, firms.teyel.payout] },
   },
   {
     key: "replay",
@@ -126,24 +126,24 @@ export const SCENARIOS: Scenario[] = [
     key: "duplicate",
     title: { tr: "Aynı faturayı iki kez kaydetme", en: "Registering an invoice twice" },
     attempt: {
-      tr: "Lale, LAL-2026-0417 numaralı faturayı ikinci kez kaydetmeye çalışır.",
-      en: "Lale tries to register invoice LAL-2026-0417 a second time.",
+      tr: "Bohça, BHC-2026-0417 numaralı faturayı ikinci kez kaydetmeye çalışır.",
+      en: "Bohça tries to register invoice BHC-2026-0417 a second time.",
     },
     expect: "DuplicateInvoice",
     call: {
-      from: firms.lale.ops,
+      from: firms.bohca.ops,
       address: ADDRESSES.gordion,
       abi: gordionAbi,
       functionName: "createInvoice",
-      args: [CLUSTER_ID, firms.lale.admin, firms.kervan.admin, keccak256(toBytes("LAL-2026-0417")), 5_000n * EUR, 0n],
+      args: [CLUSTER_ID, firms.bohca.admin, firms.arasta.admin, keccak256(toBytes("BHC-2026-0417")), 5_000n * EUR, 0n],
     },
   },
   {
     key: "impersonate",
     title: { tr: "Başkası adına fatura", en: "An invoice in someone else’s name" },
     attempt: {
-      tr: "Bir yabancı, Lale adına Kervan’a fatura kesmeye çalışır.",
-      en: "A stranger tries to invoice Kervan in Lale’s name.",
+      tr: "Bir yabancı, Bohça adına Arasta’ya fatura kesmeye çalışır.",
+      en: "A stranger tries to invoice Arasta in Bohça’s name.",
     },
     expect: "Unauthorized",
     call: {
@@ -151,18 +151,18 @@ export const SCENARIOS: Scenario[] = [
       address: ADDRESSES.gordion,
       abi: gordionAbi,
       functionName: "createInvoice",
-      args: [CLUSTER_ID, firms.lale.admin, firms.kervan.admin, keccak256(toBytes("LAL-FAKE-1")), 50_000n * EUR, 0n],
+      args: [CLUSTER_ID, firms.bohca.admin, firms.arasta.admin, keccak256(toBytes("BHC-FAKE-1")), 50_000n * EUR, 0n],
     },
   },
   {
     key: "late-veto",
     title: { tr: "Süresi geçmiş itiraz", en: "A veto after the window" },
     attempt: {
-      tr: "Kervan, itiraz süresi çoktan dolmuş bir faturayı geri çevirmeye çalışır.",
-      en: "Kervan tries to veto an invoice long after its veto window closed.",
+      tr: "Arasta, itiraz süresi çoktan dolmuş bir faturayı geri çevirmeye çalışır.",
+      en: "Arasta tries to veto an invoice long after its veto window closed.",
     },
     expect: "DeadlinePassed",
-    call: { from: firms.kervan.admin, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "vetoInvoice", args: [EXTRA.id] },
+    call: { from: firms.arasta.admin, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "vetoInvoice", args: [EXTRA.id] },
   },
 ];
 
@@ -200,16 +200,16 @@ export async function runScenario(client: PublicClient, s: Scenario): Promise<Ou
 export async function honestPlan(client: PublicClient) {
   const [inv, budget, line] = await Promise.all([
     client.readContract({ address: ADDRESSES.gordion, abi: gordionAbi, functionName: "invoices", args: [EXTRA.id as Hex] }),
-    client.readContract({ address: ADDRESSES.gordion, abi: gordionAbi, functionName: "memberRounds", args: [CLUSTER_ID, OPEN_ROUND, firms.kervan.admin] }),
-    client.readContract({ address: ADDRESSES.gordion, abi: gordionAbi, functionName: "creditLine", args: [CLUSTER_ID, firms.kervan.admin] }),
+    client.readContract({ address: ADDRESSES.gordion, abi: gordionAbi, functionName: "memberRounds", args: [CLUSTER_ID, OPEN_ROUND, firms.arasta.admin] }),
+    client.readContract({ address: ADDRESSES.gordion, abi: gordionAbi, functionName: "creditLine", args: [CLUSTER_ID, firms.arasta.admin] }),
   ]);
   const outstanding = (inv as readonly unknown[])[4] as bigint;
-  const kervanBudget = (budget as readonly unknown[])[0] as bigint;
+  const arastaBudget = (budget as readonly unknown[])[0] as bigint;
   const plan = solveRound({
     members: FIRMS.map((f) => adminOf(f.key)),
-    invoices: outstanding > 0n ? [{ id: EXTRA.id, debtor: firms.kervan.admin, seller: firms.lale.admin, outstanding, daysOverdue: 5 }] : [],
-    budgets: { [firms.kervan.admin]: kervanBudget },
-    credit: { [firms.kervan.admin]: line as bigint },
+    invoices: outstanding > 0n ? [{ id: EXTRA.id, debtor: firms.arasta.admin, seller: firms.bohca.admin, outstanding, daysOverdue: 5 }] : [],
+    budgets: { [firms.arasta.admin]: arastaBudget },
+    credit: { [firms.arasta.admin]: line as bigint },
   });
   const outcome = await runScenario(client, {
     key: "honest",
@@ -217,5 +217,5 @@ export async function honestPlan(client: PublicClient) {
     attempt: { tr: "", en: "" },
     call: { from: RUN.solver as Addr, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "settle", args: [CLUSTER_ID, OPEN_ROUND, plan.legs] },
   });
-  return { outstanding, kervanBudget, credit: line as bigint, plan, outcome };
+  return { outstanding, arastaBudget, credit: line as bigint, plan, outcome };
 }

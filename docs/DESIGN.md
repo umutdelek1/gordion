@@ -14,7 +14,7 @@ history). The values live in `app/src/app/globals.css`; this file says how to us
 - **Background:** a ringed body that tilts as the reader scrolls. Decorative only.
 - **The story:** the left column tells the demo in four steps (the knot, set-off, the pin, what is left); the right
   column is a sticky network of the six firms that follows the scroll: the tangle of 11 invoices, round 1 removes what
-  set-off closes, round 2 brings Kervan's cash and the Pim vault (centre, dashed gold credit to Marmara), and the firms
+  set-off closes, round 2 brings Arasta's cash and the Pim vault (centre, dashed gold credit to Teyel), and the firms
   settle into a ring with the 2 invoices left. The outstanding figure counts down with it.
 - **Numbers come from the solver** (`lib/story.ts`): which invoice closes in which round, the totals, the Pim draw.
   Nothing on the page is typed in by hand.

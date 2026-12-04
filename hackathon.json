@@ -74,7 +74,7 @@
       "txHash": "0xa2cd92423525df0d764640c48cafeb17b9ac9aa98346b1dda4f718726935509d"
     },
     {
-      "what": "Round 2: EUR 133,900 closed with EUR 30,000 of Kervan's cash and a EUR 22,000 Pim draw inside the same settle",
+      "what": "Round 2: EUR 133,900 closed with EUR 30,000 of Arasta's cash and a EUR 22,000 Pim draw inside the same settle",
       "chainId": 43113,
       "txHash": "0x170501388596097531e77b500ee9e9fc6ea2084b70957241f7f55505f581381f"
     },
@@ -84,7 +84,7 @@
       "txHash": "0xb4f6664e2dfd0c93fae1ecb0332e3773e664a68f926371fc30f3831fe8acfd2d"
     },
     {
-      "what": "Marmara's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee); the pimEUR share price rises",
+      "what": "Teyel's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee); the pimEUR share price rises",
       "chainId": 43113,
       "txHash": "0xe8061fbb5a5b82dea22237af400cb2a6a356ff715705c4144d77af074317bdd8"
     },

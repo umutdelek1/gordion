@@ -230,11 +230,11 @@ async function round(
   check("Pim", r[6], story.pim);
 }
 
-// Kervan's cash for rounds 2 and 3, from the test-token faucet.
+// Arasta's cash for rounds 2 and 3, from the test-token faucet.
 phase = "cash";
-const kervanCash = BigInt((ROUND2_BUDGETS.kervan ?? 0) + (ROUND3_BUDGETS.kervan ?? 0)) * EUR;
-await send("tEUR faucet → Kervan", firm.kervan.ops, TOKEN, call(testTokenAbi, "mint", [firm.kervan.ops.address, kervanCash]));
-await send("Kervan approves Gordion", firm.kervan.ops, TOKEN, call(testTokenAbi, "approve", [GORDION, kervanCash]));
+const arastaCash = BigInt((ROUND2_BUDGETS.arasta ?? 0) + (ROUND3_BUDGETS.arasta ?? 0)) * EUR;
+await send("tEUR faucet → Arasta", firm.arasta.ops, TOKEN, call(testTokenAbi, "mint", [firm.arasta.ops.address, arastaCash]));
+await send("Arasta approves Gordion", firm.arasta.ops, TOKEN, call(testTokenAbi, "approve", [GORDION, arastaCash]));
 
 await round(1, STORY.round1, {}, 10n, lastAccept);
 
@@ -242,8 +242,8 @@ await round(2, STORY.round2, ROUND2_BUDGETS, FUNDING_WINDOW);
 for (const f of FIRMS) {
   await send(`claim round 2 ${f.key}`, operator, GORDION, call(gordionAbi, "claim", [clusterId, 2n, firm[f.key].admin.address, firm[f.key].payout]));
 }
-const [principal, fee] = await read<readonly [bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.marmara.admin.address]);
-check("Marmara owes the vault", principal + fee, STORY.owedAfterR2.marmara ?? 0n);
+const [principal, fee] = await read<readonly [bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.teyel.admin.address]);
+check("Teyel owes the vault", principal + fee, STORY.owedAfterR2.teyel ?? 0n);
 
 const priceBefore = await read<bigint>(PIM, pimVaultAbi, "convertToAssets", [10n ** 18n]);
 await round(3, STORY.round3, ROUND3_BUDGETS, FUNDING_WINDOW);
@@ -261,8 +261,8 @@ for (const f of FIRMS) {
     }
   }
 }
-const [p2, f2] = await read<readonly [bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.marmara.admin.address]);
-check("Marmara owes the vault after round 3", p2 + f2, 0n);
+const [p2, f2] = await read<readonly [bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.teyel.admin.address]);
+check("Teyel owes the vault after round 3", p2 + f2, 0n);
 const priceAfter = await read<bigint>(PIM, pimVaultAbi, "convertToAssets", [10n ** 18n]);
 if (priceAfter <= priceBefore) throw new Error("share price did not rise");
 console.log(`  ✓ pimEUR share price ${priceBefore} → ${priceAfter} (assets per 1e18 shares)`);
@@ -270,22 +270,22 @@ check("left on Gordion", await read<bigint>(TOKEN, testTokenAbi, "balanceOf", [G
 
 // A new invoice and an open round, so the sandbox can simulate settles (and attacks) against live state.
 phase = "open-round";
-const extra = { number: "LAL-2026-0417", seller: "lale" as FirmKey, debtor: "kervan" as FirmKey, eur: 5_000, daysOverdue: 5 };
-const extraId = await read<Hex>(GORDION, gordionAbi, "invoiceId", [clusterId, firm.lale.admin.address, numberHash(extra.number)]);
+const extra = { number: "BHC-2026-0417", seller: "bohca" as FirmKey, debtor: "arasta" as FirmKey, eur: 5_000, daysOverdue: 5 };
+const extraId = await read<Hex>(GORDION, gordionAbi, "invoiceId", [clusterId, firm.bohca.admin.address, numberHash(extra.number)]);
 await send(
   `createInvoice ${extra.number}`,
-  firm.lale.ops,
+  firm.bohca.ops,
   GORDION,
   call(gordionAbi, "createInvoice", [
     clusterId,
-    firm.lale.admin.address,
-    firm.kervan.admin.address,
+    firm.bohca.admin.address,
+    firm.arasta.admin.address,
     numberHash(extra.number),
     BigInt(extra.eur) * EUR,
     nowSec - BigInt(extra.daysOverdue) * 86_400n,
   ]),
 );
-await send(`acceptInvoice ${extra.number}`, firm.kervan.ops, GORDION, call(gordionAbi, "acceptInvoice", [extraId]));
+await send(`acceptInvoice ${extra.number}`, firm.arasta.ops, GORDION, call(gordionAbi, "acceptInvoice", [extraId]));
 await send("openRound 4", operator, GORDION, call(gordionAbi, "openRound", [clusterId, 10n, LONG_SETTLE_WINDOW]), {
   wait: { after: `acceptInvoice ${extra.number}`, seconds: CLUSTER.eligibilityDelay + 3 },
 });
@@ -304,7 +304,7 @@ const bundle = {
   rounds: {
     "1": { closed: STORY.round1.closed.toString() },
     "2": { closed: STORY.round2.closed.toString(), pim: STORY.round2.pim.toString() },
-    "3": { closed: STORY.round3.closed.toString(), loanRepaid: (STORY.owedAfterR2.marmara ?? 0n).toString() },
+    "3": { closed: STORY.round3.closed.toString(), loanRepaid: (STORY.owedAfterR2.teyel ?? 0n).toString() },
     "4": { open: true },
   },
   steps,

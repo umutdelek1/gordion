@@ -277,7 +277,7 @@ const PHASE_NAMES: Record<string, { tr: string; en: string }> = {
   fund: { tr: "Gaz için AVAX", en: "AVAX for gas" },
   cluster: { tr: "Küme ve üyeler", en: "Cluster and members" },
   invoices: { tr: "Faturalar ve onaylar", en: "Invoices and acceptances" },
-  cash: { tr: "Kervan’ın test nakdi", en: "Kervan’s test cash" },
+  cash: { tr: "Arasta’nın test nakdi", en: "Arasta’s test cash" },
   round1: { tr: "1. tur", en: "Round 1" },
   round2: { tr: "2. tur", en: "Round 2" },
   round3: { tr: "3. tur", en: "Round 3" },

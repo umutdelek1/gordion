@@ -32,6 +32,7 @@ import {
   readVault,
   setUpCluster,
   settle,
+  settleAndContinue,
   storeSave,
   TxError,
   tryOnChain,
@@ -216,9 +217,11 @@ export default function PlayPage() {
 
   // When a step finishes, bring the next one into view so the visitor does not have to scroll down to it.
   const lastStage = useRef<Stage | null>(null);
+  const stageSince = useRef(Date.now());
   useEffect(() => {
     const prev = lastStage.current;
     lastStage.current = stage;
+    stageSince.current = Date.now();
     if (prev === null || prev === stage) return;
     const el = document.querySelector<HTMLElement>(".lstep.active");
     if (!el) return;
@@ -314,7 +317,7 @@ export default function PlayPage() {
           case "r2-open":
           case "r3-open": {
             const n = before === "r1-open" ? 1 : before === "r2-open" ? 2 : 3;
-            await act(`r${n}`, async (x) => settle(client, x, n, await plan(n), report, cancel.current));
+            await act(`r${n}`, async (x) => settleAndContinue(client, x, n, await plan(n), report, cancel.current));
             break;
           }
           case "r2-settled":
@@ -356,6 +359,21 @@ export default function PlayPage() {
                     : t({ tr: "Kalan adımları sırayla kendisi çalıştırır, yaklaşık iki dakika. İstediğin an durdurabilirsin.", en: "Runs the remaining steps in order by itself, about two minutes. Stop it whenever you like." })}
                 </p>
               </div>
+              {auto && (() => {
+                const total = AUTO_LEFT.new;
+                const left = Math.max(2, AUTO_LEFT[stage] - Math.round((now - stageSince.current) / 1000));
+                const stepNo = Math.min(9, AUTO_STEP[stage]);
+                return (
+                  <div className="autoplay-progress" role="status">
+                    <div className="autoplay-bar" aria-hidden="true">
+                      <span style={{ width: `${Math.min(100, Math.round(((total - left) / total) * 100))}%` }} />
+                    </div>
+                    <span className="num">
+                      {t({ tr: `Adım ${stepNo}/9 · yaklaşık ${left} sn kaldı`, en: `Step ${stepNo}/9 · about ${left} s left` })}
+                    </span>
+                  </div>
+                );
+              })()}
               {auto ? (
                 <button className="btn ghost" type="button" onClick={() => (autoStop.current = true)}>
                   {t({ tr: "Bu adımdan sonra dur", en: "Stop after this step" })}
@@ -717,6 +735,40 @@ export default function PlayPage() {
     </section>
   );
 }
+
+/** Autoplay's estimate of the seconds left from the start of each stage, measured on Fuji (5 Dec run). */
+const AUTO_LEFT: Record<Stage, number> = {
+  new: 110,
+  funded: 98,
+  cluster: 84,
+  invoiced: 78,
+  uploaded: 74,
+  accepted: 66,
+  "r1-open": 46,
+  "r1-done": 40,
+  "r2-open": 34,
+  "r2-settled": 26,
+  "r2-done": 22,
+  "r3-open": 14,
+  "r3-settled": 4,
+  done: 0,
+};
+const AUTO_STEP: Record<Stage, number> = {
+  new: 1,
+  funded: 2,
+  cluster: 3,
+  invoiced: 4,
+  uploaded: 5,
+  accepted: 6,
+  "r1-open": 6,
+  "r1-done": 7,
+  "r2-open": 7,
+  "r2-settled": 7,
+  "r2-done": 8,
+  "r3-open": 8,
+  "r3-settled": 8,
+  done: 9,
+};
 
 /**
  * The sample e-invoice, read the same way the upload step reads it: dates moved to today (10 days overdue), parsed as

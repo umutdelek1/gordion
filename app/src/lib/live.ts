@@ -35,8 +35,8 @@ const VAULT_SEED = 150_000n * EUR;
 // Gas is cheap on Fuji (base fee in wei today); these amounts cover what a transaction must hold upfront at the
 // 0.2 gwei fee cap many times over, so a visitor's keys can run several clusters before asking for more.
 const FIRM_GAS = 500_000_000_000_000n; // 0.0005 AVAX each
-// Long enough for Arasta's deposit to land after openRound, short enough not to keep the visitor waiting.
-const FUNDING_WINDOW = 12n;
+// The contract's minimum. Arasta's deposit goes out as soon as openRound is mined and lands in 2-4 s.
+const FUNDING_WINDOW = 10n;
 const SETTLE_WINDOW = 7n * DAY;
 const STORAGE = "gordion.live.v1";
 
@@ -706,6 +706,51 @@ export async function settle(client: PublicClient, save: LiveSave, n: 2 | 1 | 3,
     report,
   );
   save.stage = n === 1 ? "r1-done" : n === 2 ? "r2-settled" : "r3-settled";
+}
+
+/**
+ * Autoplay's round end: one batch from the operator key holds the settle, then (rounds 2 and 3) every member's claim,
+ * then (rounds 1 and 2) the next round's openRound. One key, consecutive nonces, so they run in that order; a settle
+ * that reverts takes the rest down with it. The later transactions cannot be gas-estimated before the settle is mined,
+ * so they carry a fixed, generous limit. Same labels as the separate steps, so the ledger and the audit read it the same.
+ */
+export async function settleAndContinue(
+  client: PublicClient,
+  save: LiveSave,
+  n: 1 | 2 | 3,
+  plan: LivePlan,
+  report: Report,
+  signal?: { cancelled: boolean },
+) {
+  const w = who(save);
+  const clusterId = BigInt(save.clusterId!);
+  const round = await readRound(client, save, n);
+  if (round.phase !== 1) {
+    // Already settled (a retry): fall back to the separate steps.
+    save.stage = n === 1 ? "r1-done" : n === 2 ? "r2-settled" : "r3-settled";
+    return;
+  }
+  await waitForChain(client, round.fundingDeadline, signal);
+  const txs: Tx[] = [{ label: `settle round ${n}`, from: w.operator, to: ADDRESSES.gordion, data: call(gordionAbi, "settle", [clusterId, BigInt(n), plan.legs]) }];
+  if (n !== 1)
+    for (const f of FIRMS)
+      txs.push({
+        label: `claim round ${n} ${f.key}`,
+        from: w.operator,
+        to: ADDRESSES.gordion,
+        data: call(gordionAbi, "claim", [clusterId, BigInt(n), w.firm[f.key].address, w.firm[f.key].address]),
+        gas: 300_000n,
+      });
+  if (n !== 3)
+    txs.push({
+      label: `openRound ${n + 1}`,
+      from: w.operator,
+      to: ADDRESSES.gordion,
+      data: call(gordionAbi, "openRound", [clusterId, FUNDING_WINDOW, SETTLE_WINDOW]),
+      gas: 200_000n,
+    });
+  await sendAll(client, save, txs, report);
+  save.stage = n === 1 ? "r1-done" : n === 2 ? "r2-done" : "done";
 }
 
 /** Pays every member its share of round n; a borrower's payout repays the vault first. */

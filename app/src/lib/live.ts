@@ -22,6 +22,7 @@ import { pimVaultBytecode } from "./bytecode";
 import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
 import { ADDRESSES, EUR } from "./format";
 import { planRound } from "./plan";
+import { walletSend } from "./wallet";
 import type { RunRecord } from "./audit";
 
 export type Addr = `0x${string}`;
@@ -37,6 +38,9 @@ const VAULT_SEED = 150_000n * EUR;
 const FIRM_GAS = 500_000_000_000_000n; // 0.0005 AVAX each
 // The contract's minimum. Arasta's deposit goes out as soon as openRound is mined and lands in 2-4 s.
 const FUNDING_WINDOW = 10n;
+/** With the visitor's wallet in the loop, Arasta's deposit waits for a person to approve it. */
+const WALLET_FUNDING_WINDOW = 60n;
+const fundingWindow = (s: LiveSave) => (s.wallet ? WALLET_FUNDING_WINDOW : FUNDING_WINDOW);
 const SETTLE_WINDOW = 7n * DAY;
 const STORAGE = "gordion.live.v1";
 
@@ -82,6 +86,8 @@ export interface LiveSave {
   fundingDeadline?: string;
   /** Fraud attempts written to the chain on purpose, each a reverted transaction. */
   attempts: { key: string; hash: Hex; error?: string }[];
+  /** The visitor's own wallet, when it plays Arasta: Arasta's ops key and payout account. */
+  wallet?: Addr;
 }
 
 // ------------------------------------------------------------------------------------------------- keys and storage
@@ -117,14 +123,30 @@ export function storeSave(s: LiveSave) {
   }
 }
 
+/** A key the visitor's wallet holds: the page asks the wallet to send, it never sees the key. */
+export interface WalletSigner {
+  address: Addr;
+  wallet: true;
+}
+export type Signer = PrivateKeyAccount | WalletSigner;
+const isWallet = (s: Signer): s is WalletSigner => (s as WalletSigner).wallet === true;
+
 export interface Who {
   operator: PrivateKeyAccount;
+  /** Each firm's admin key: it joins, owns the firm's place, and is the firm's address in the contract. */
   firm: Record<FirmKey, PrivateKeyAccount>;
+  /** The key that acts for the firm (accepts, deposits): the admin key, or the visitor's wallet for Arasta. */
+  ops: Record<FirmKey, Signer>;
+  /** Where the firm's payouts go. */
+  payout: Record<FirmKey, Addr>;
 }
-export const who = (s: LiveSave): Who => ({
-  operator: privateKeyToAccount(s.operator),
-  firm: Object.fromEntries(FIRMS.map((f) => [f.key, privateKeyToAccount(s.firms[f.key])])) as Record<FirmKey, PrivateKeyAccount>,
-});
+export const who = (s: LiveSave): Who => {
+  const firm = Object.fromEntries(FIRMS.map((f) => [f.key, privateKeyToAccount(s.firms[f.key])])) as Record<FirmKey, PrivateKeyAccount>;
+  const ops = { ...firm } as Record<FirmKey, Signer>;
+  if (s.wallet) ops.arasta = { address: s.wallet, wallet: true };
+  const payout = Object.fromEntries(FIRMS.map((f) => [f.key, ops[f.key].address])) as Record<FirmKey, Addr>;
+  return { operator: privateKeyToAccount(s.operator), firm, ops, payout };
+};
 
 /** The run as the audit page reads it (same labels as the scripted demo run). */
 export function asRun(s: LiveSave): RunRecord {
@@ -144,7 +166,7 @@ export type Report = (e: { label: string; state: "sent" | "done" | "failed"; has
 
 interface Tx {
   label: string;
-  from: PrivateKeyAccount;
+  from: Signer;
   to?: Addr;
   data: Hex;
   value?: bigint;
@@ -214,10 +236,28 @@ async function sendAll(client: PublicClient, save: LiveSave, txs: Tx[], report: 
   const hashes: Hex[] = new Array(txs.length);
   await Promise.all(
     [...byKey.values()].map(async (idx) => {
-      let nonce = await client.getTransactionCount({ address: txs[idx[0]!]!.from.address, blockTag: "pending" });
+      if (isWallet(txs[idx[0]!]!.from)) {
+        // The wallet keeps its own nonce; its transactions go one at a time, each approved by the visitor.
+        for (const i of idx) {
+          const t = txs[i]!;
+          report({ label: t.label, state: "sent" });
+          try {
+            hashes[i] = await walletSend(t.label, t.from.address, { to: t.to, data: t.data, value: t.value, gas: gas[i]!, ...fee });
+          } catch (e) {
+            report({ label: t.label, state: "failed", message: reason(e) });
+            throw new TxError(t.label, reason(e));
+          }
+          report({ label: t.label, state: "sent", hash: hashes[i] });
+          // The next one may depend on this one (approve after mint), so wait for it before asking again.
+          if (idx.length > 1) await client.waitForTransactionReceipt({ hash: hashes[i]!, pollingInterval: 350, timeout: 120_000 });
+        }
+        return;
+      }
+      const from = txs[idx[0]!]!.from as PrivateKeyAccount;
+      let nonce = await client.getTransactionCount({ address: from.address, blockTag: "pending" });
       for (const i of idx) {
         const t = txs[i]!;
-        const raw = await t.from.signTransaction({
+        const raw = await from.signTransaction({
           chainId: CHAIN_ID,
           type: "eip1559",
           nonce: nonce++,
@@ -279,6 +319,10 @@ export async function balanceOf(client: PublicClient, address: Addr) {
 
 /** What the operator key needs before step 1: gas for six firms plus its own deploy. */
 export const NEEDED = FIRM_GAS * 6n + 2_000_000_000_000_000n;
+/** Gas the operator hands the visitor's wallet when it plays Arasta and holds less than half of this. */
+const WALLET_GAS = 1_500_000_000_000_000n; // 0.0015 AVAX
+/** NEEDED, for this run: with a wallet, Arasta's admin key sends nothing and the wallet gets its own share. */
+export const neededFor = (s: LiveSave) => (s.wallet ? FIRM_GAS * 5n + WALLET_GAS + 2_000_000_000_000_000n : NEEDED);
 
 export async function askDrip(address: Addr): Promise<{ ok: boolean; error?: string; hash?: Hex }> {
   try {
@@ -308,10 +352,11 @@ const vatHash = (k: FirmKey, op: string) => keccak256(toBytes(`GORDION-LIVE-VKN-
 export async function fundFirms(client: PublicClient, save: LiveSave, report: Report) {
   const w = who(save);
   const txs: Tx[] = [];
-  const bals = await Promise.all(FIRMS.map((f) => client.getBalance({ address: w.firm[f.key].address })));
+  const bals = await Promise.all(FIRMS.map((f) => client.getBalance({ address: w.ops[f.key].address })));
   for (const [i, f] of FIRMS.entries()) {
     const bal = bals[i]!;
-    if (bal < FIRM_GAS / 2n) txs.push({ label: `AVAX for gas → ${f.key}`, from: w.operator, to: w.firm[f.key].address, data: "0x", value: FIRM_GAS });
+    const share = f.key === "arasta" && save.wallet ? WALLET_GAS : FIRM_GAS;
+    if (bal < share / 2n) txs.push({ label: `AVAX for gas → ${f.key}`, from: w.operator, to: w.ops[f.key].address, data: "0x", value: share });
   }
   if (txs.length) await sendAll(client, save, txs, report);
   save.stage = "funded";
@@ -338,7 +383,8 @@ export async function setUpCluster(client: PublicClient, save: LiveSave, report:
     storeSave(save);
   }
   const vault = save.vault!;
-  const arasta = w.firm.arasta;
+  // Arasta's cash sits with its ops key, which deposits it: a browser key, or the visitor's wallet.
+  const arasta = w.ops.arasta;
   const arastaCash = BigInt((ROUND2_BUDGETS.arasta ?? 0) + (ROUND3_BUDGETS.arasta ?? 0)) * EUR;
   const borrower = await read<Addr>(client, vault, pimVaultAbi, "borrower");
   if (borrower.toLowerCase() !== ADDRESSES.gordion.toLowerCase()) {
@@ -393,8 +439,10 @@ export async function setUpCluster(client: PublicClient, save: LiveSave, report:
       const m = w.firm[f.key];
       const exists = (await read<readonly [Addr, Addr, Hex, boolean]>(client, ADDRESSES.gordion, gordionAbi, "members", [clusterId, m.address]))[3];
       if (exists) return null;
-      // One key per firm here: it is the firm's admin, its ops key and its payout account.
-      const message = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "joinMessage", [clusterId, m.address, m.address, m.address, vatHash(f.key, op.address)]);
+      // One key per firm is its admin, ops key and payout account; when the visitor's wallet plays Arasta, the wallet
+      // is Arasta's ops key and payout account, and the browser key stays its admin.
+      const ops = w.ops[f.key].address;
+      const message = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "joinMessage", [clusterId, m.address, ops, w.payout[f.key], vatHash(f.key, op.address)]);
       return { f, m, sig: await m.signMessage({ message: { raw: message } }) };
     }),
   );
@@ -405,7 +453,7 @@ export async function setUpCluster(client: PublicClient, save: LiveSave, report:
       label: `addMember ${f.key}`,
       from: op,
       to: ADDRESSES.gordion,
-      data: call(gordionAbi, "addMember", [clusterId, m.address, m.address, m.address, vatHash(f.key, op.address), sig]),
+      data: call(gordionAbi, "addMember", [clusterId, m.address, w.ops[f.key].address, w.payout[f.key], vatHash(f.key, op.address), sig]),
     });
   }
   if (members.length) await sendAll(client, save, members, report);
@@ -519,7 +567,7 @@ export async function acceptAll(client: PublicClient, save: LiveSave, report: Re
   const w = who(save);
   const txs: Tx[] = all
     .filter((i) => i.status === 1)
-    .map((i) => ({ label: `acceptInvoice ${i.number}`, from: w.firm[i.debtor], to: ADDRESSES.gordion, data: call(gordionAbi, "acceptInvoice", [i.id]) }));
+    .map((i) => ({ label: `acceptInvoice ${i.number}`, from: w.ops[i.debtor], to: ADDRESSES.gordion, data: call(gordionAbi, "acceptInvoice", [i.id]) }));
   if (txs.length) await sendAll(client, save, txs, report);
   const after = await readInvoices(client, save);
   const last = after.reduce((a, i) => (i.acceptedAt > a ? i.acceptedAt : a), 0n);
@@ -532,7 +580,7 @@ export async function openRound(client: PublicClient, save: LiveSave, n: 1 | 2 |
   const w = who(save);
   const clusterId = BigInt(save.clusterId!);
   if (n === 1 && save.eligibleAt) await waitForChain(client, BigInt(save.eligibleAt), signal);
-  const window = n === 1 ? 10n : FUNDING_WINDOW;
+  const window = n === 1 ? 10n : fundingWindow(save);
   const counter = (await read<readonly unknown[]>(client, ADDRESSES.gordion, gordionAbi, "clusters", [clusterId]))[9] as bigint;
   if (counter < BigInt(n))
     await sendAll(
@@ -548,7 +596,7 @@ export async function openRound(client: PublicClient, save: LiveSave, n: 1 | 2 |
     if (m[0] > 0n) continue;
     deposits.push({
     label: `deposit ${k} €${eur}`,
-    from: w.firm[k],
+    from: w.ops[k],
     to: ADDRESSES.gordion,
     data: call(gordionAbi, "deposit", [clusterId, w.firm[k].address, BigInt(eur) * EUR]),
     });
@@ -738,7 +786,7 @@ export async function settleAndContinue(
         label: `claim round ${n} ${f.key}`,
         from: w.operator,
         to: ADDRESSES.gordion,
-        data: call(gordionAbi, "claim", [clusterId, BigInt(n), w.firm[f.key].address, w.firm[f.key].address]),
+        data: call(gordionAbi, "claim", [clusterId, BigInt(n), w.firm[f.key].address, w.payout[f.key]]),
         gas: 300_000n,
       });
   if (n !== 3)
@@ -746,7 +794,7 @@ export async function settleAndContinue(
       label: `openRound ${n + 1}`,
       from: w.operator,
       to: ADDRESSES.gordion,
-      data: call(gordionAbi, "openRound", [clusterId, FUNDING_WINDOW, SETTLE_WINDOW]),
+      data: call(gordionAbi, "openRound", [clusterId, fundingWindow(save), SETTLE_WINDOW]),
       gas: 200_000n,
     });
   await sendAll(client, save, txs, report);
@@ -763,7 +811,7 @@ export async function claimAll(client: PublicClient, save: LiveSave, n: 2 | 3, r
   );
   for (const [i, f] of FIRMS.entries()) {
     if (rounds[i]![3]) continue;
-    txs.push({ label: `claim round ${n} ${f.key}`, from: w.operator, to: ADDRESSES.gordion, data: call(gordionAbi, "claim", [clusterId, BigInt(n), w.firm[f.key].address, w.firm[f.key].address]) });
+    txs.push({ label: `claim round ${n} ${f.key}`, from: w.operator, to: ADDRESSES.gordion, data: call(gordionAbi, "claim", [clusterId, BigInt(n), w.firm[f.key].address, w.payout[f.key]]) });
   }
   if (txs.length) await sendAll(client, save, txs, report);
   save.stage = n === 2 ? "r2-done" : "done";
@@ -863,7 +911,7 @@ export async function fraudAttempts(client: PublicClient, save: LiveSave, plan: 
         en: "Arasta does not wait for the solver and tries to settle a plan that suits it: one leg that closes its own debt.",
       },
       expect: "NotSolver",
-      from: w.firm.arasta.address,
+      from: w.ops.arasta.address,
       signer: "arasta",
       to: ADDRESSES.gordion,
       data: settleWith([{ invoiceId: big.id, x: big.outstanding }]),
@@ -905,10 +953,10 @@ export function payoutAttempts(save: LiveSave): Attempt[] {
       title: { tr: "Ödemeyi başka hesaba yönlendirme", en: "Redirecting a payout" },
       what: { tr: "Arasta, Bohça’nın 2. tur ödemesini kendi hesabına çekmeye çalışır.", en: "Arasta tries to have Bohça’s round 2 payout sent to its own account." },
       expect: "WrongPayoutAccount",
-      from: w.firm.arasta.address,
+      from: w.ops.arasta.address,
       signer: "arasta",
       to: ADDRESSES.gordion,
-      data: call(gordionAbi, "claim", [clusterId, 2n, w.firm.bohca.address, w.firm.arasta.address]),
+      data: call(gordionAbi, "claim", [clusterId, 2n, w.firm.bohca.address, w.payout.arasta]),
     },
     {
       key: "twice",
@@ -918,7 +966,7 @@ export function payoutAttempts(save: LiveSave): Attempt[] {
       from: w.operator.address,
       signer: "operator",
       to: ADDRESSES.gordion,
-      data: call(gordionAbi, "claim", [clusterId, 2n, w.firm.teyel.address, w.firm.teyel.address]),
+      data: call(gordionAbi, "claim", [clusterId, 2n, w.firm.teyel.address, w.payout.teyel]),
     },
   ];
 }
@@ -936,7 +984,7 @@ export async function trySimulate(client: PublicClient, a: Attempt): Promise<{ o
 /** Sends the attempt for real, with fixed gas, so the refusal is on record as a reverted Fuji transaction. */
 export async function tryOnChain(client: PublicClient, save: LiveSave, a: Attempt, report: Report): Promise<Hex | undefined> {
   const w = who(save);
-  const from = a.signer === "operator" ? w.operator : w.firm[a.signer];
+  const from = a.signer === "operator" ? w.operator : w.ops[a.signer];
   try {
     await sendAll(client, save, [{ label: `attempt ${a.key}`, from, to: a.to, data: a.data, gas: 400_000n }], report);
   } catch (e) {

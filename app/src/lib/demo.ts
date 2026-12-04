@@ -60,3 +60,6 @@ export const CLUSTER = {
 
 /** Round 2: the retailer brings part of what it owes; the rest of the chain closes on Pim credit. */
 export const ROUND2_BUDGETS: Partial<Record<FirmKey, number>> = { kervan: 30_000 };
+
+/** Round 3: the retailer pays the rest; Marmara's payout repays its Pim loan first. */
+export const ROUND3_BUDGETS: Partial<Record<FirmKey, number>> = { kervan: 44_000 };

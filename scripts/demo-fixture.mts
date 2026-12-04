@@ -2,7 +2,7 @@
 // contract tests settle exactly the plan the landing shows. Run after changing demo.ts, story.ts or the solver:
 //   node --import ./scripts/ts-register.mjs scripts/demo-fixture.mts
 import { writeFileSync, mkdirSync } from "node:fs";
-import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS } from "../app/src/lib/demo.ts";
+import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS } from "../app/src/lib/demo.ts";
 import { STORY } from "../app/src/lib/story.ts";
 
 const EUR = 1_000_000n;
@@ -32,10 +32,20 @@ const fixture = {
     pim: num(STORY.round2.pim),
   },
   remaining: num(STORY.remaining),
+  owedAfterR2: FIRMS.map((f) => num(STORY.owedAfterR2[f.key] ?? 0n)),
+  round3: {
+    budgets: FIRMS.map((f) => num(BigInt(ROUND3_BUDGETS[f.key] ?? 0) * EUR)),
+    x: STORY.round3.x.map(num),
+    closed: num(STORY.round3.closed),
+    ownCash: num(STORY.round3.ownCash),
+    pim: num(STORY.round3.pim),
+  },
+  remainingAfterR3: num(STORY.afterR3.reduce((a, b) => a + b, 0n)),
 };
 mkdirSync(new URL("../contracts/test/fixtures/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../contracts/test/fixtures/demo-story.json", import.meta.url), JSON.stringify(fixture, null, 2) + "\n");
 console.log(
   `round1 closed €${STORY.round1.closed / EUR}, round2 closed €${STORY.round2.closed / EUR} ` +
-    `(own cash €${STORY.round2.ownCash / EUR}, Pim €${STORY.round2.pim / EUR}), remaining €${STORY.remaining / EUR}`,
+    `(own cash €${STORY.round2.ownCash / EUR}, Pim €${STORY.round2.pim / EUR}), remaining €${STORY.remaining / EUR}; ` +
+    `round3 closed €${STORY.round3.closed / EUR} (own cash €${STORY.round3.ownCash / EUR}), left €${STORY.afterR3.reduce((a, b) => a + b, 0n) / EUR}`,
 );

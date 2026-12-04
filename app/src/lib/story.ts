@@ -1,7 +1,7 @@
 // The demo chain worked through with the real solver and the contract's credit rule, so the landing page shows the
 // same numbers the sandbox produces on chain. Simulation figures on a test token.
 import { solveRound } from "@gordion/solver";
-import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, type FirmKey } from "./demo";
+import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
 import { EUR } from "./format";
 
 const memberAddress = (k: FirmKey) => `0x${(FIRMS.findIndex((f) => f.key === k) + 1).toString(16).padStart(40, "0")}`;
@@ -13,9 +13,16 @@ export interface StoryRound {
   pim: bigint;
   /** x per invoice, same order as INVOICES. */
   x: bigint[];
+  /** Pim draw per firm (only firms that drew). */
+  draws: Partial<Record<FirmKey, bigint>>;
 }
 
-function plan(outstanding: bigint[], budgets: Partial<Record<FirmKey, number>>, withCredit: boolean): StoryRound {
+function plan(
+  outstanding: bigint[],
+  budgets: Partial<Record<FirmKey, number>>,
+  withCredit: boolean,
+  owed: Partial<Record<FirmKey, bigint>> = {},
+): StoryRound {
   const receivable = new Map<FirmKey, bigint>();
   INVOICES.forEach((inv, i) => receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding[i] as bigint)));
   // The contract's rule: a draw is backed by receivables still open after the round (creditLineAfter).
@@ -24,9 +31,16 @@ function plan(outstanding: bigint[], budgets: Partial<Record<FirmKey, number>>, 
     const byLtv = (rec * BigInt(CLUSTER.ltvBps)) / 10_000n;
     return byLtv < cap ? byLtv : cap;
   };
+  // The line is the limit minus what the firm already owes the vault.
+  const owedOf = new Map<string, bigint>(FIRMS.map((f) => [memberAddress(f.key), owed[f.key] ?? 0n]));
+  const line = (m: string, rec: bigint) => {
+    const l = limit(rec);
+    const o = owedOf.get(m) ?? 0n;
+    return l > o ? l - o : 0n;
+  };
   const recOf = new Map<string, bigint>(FIRMS.map((f) => [memberAddress(f.key), receivable.get(f.key) ?? 0n]));
   const credit: Record<string, bigint> = {};
-  if (withCredit) for (const f of FIRMS) credit[memberAddress(f.key)] = limit(receivable.get(f.key) ?? 0n);
+  if (withCredit) for (const f of FIRMS) credit[memberAddress(f.key)] = line(memberAddress(f.key), receivable.get(f.key) ?? 0n);
   const budgetUnits: Record<string, bigint> = {};
   for (const [k, v] of Object.entries(budgets)) budgetUnits[memberAddress(k as FirmKey)] = BigInt(v as number) * EUR;
   const result = solveRound({
@@ -44,14 +58,19 @@ function plan(outstanding: bigint[], budgets: Partial<Record<FirmKey, number>>, 
       ? {
           creditAfterSold: (m: string, sold: bigint) => {
             const rec = recOf.get(m.toLowerCase()) ?? 0n;
-            return limit(rec > sold ? rec - sold : 0n);
+            return line(m.toLowerCase(), rec > sold ? rec - sold : 0n);
           },
         }
       : {}),
   });
   const x = INVOICES.map(() => 0n);
   for (const leg of result.legs) x[Number(BigInt(leg.invoiceId)) - 1] = leg.x;
-  return { closed: result.closed, ownCash: result.cashIn - result.pimUsed, pim: result.pimUsed, x };
+  const draws: Partial<Record<FirmKey, bigint>> = {};
+  for (const f of FIRMS) {
+    const d = result.draw[memberAddress(f.key) as `0x${string}`];
+    if (d) draws[f.key] = d;
+  }
+  return { closed: result.closed, ownCash: result.cashIn - result.pimUsed, pim: result.pimUsed, x, draws };
 }
 
 const start = INVOICES.map((inv) => BigInt(inv.eur) * EUR);
@@ -59,6 +78,14 @@ const round1 = plan(start, {}, false);
 const afterR1 = start.map((o, i) => o - (round1.x[i] as bigint));
 const round2 = plan(afterR1, ROUND2_BUDGETS, true);
 const afterR2 = afterR1.map((o, i) => o - (round2.x[i] as bigint));
+// What each firm owes the vault after round 2: the draw plus the cluster fee, as the contract books it.
+const owedAfterR2: Partial<Record<FirmKey, bigint>> = {};
+for (const [k, d] of Object.entries(round2.draws) as [FirmKey, bigint][]) {
+  owedAfterR2[k] = d + (d * BigInt(CLUSTER.feeBps)) / 10_000n;
+}
+// Round 3: Kervan pays the rest; Marmara's payout repays its Pim loan before anything reaches Marmara.
+const round3 = plan(afterR2, ROUND3_BUDGETS, true, owedAfterR2);
+const afterR3 = afterR2.map((o, i) => o - (round3.x[i] as bigint));
 
 export const STORY = {
   totalDebt: start.reduce((a, b) => a + b, 0n),
@@ -67,4 +94,7 @@ export const STORY = {
   round2,
   remaining: afterR2.reduce((a, b) => a + b, 0n),
   afterR2,
+  owedAfterR2,
+  round3,
+  afterR3,
 };

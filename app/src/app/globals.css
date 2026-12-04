@@ -2546,3 +2546,15 @@ h2 em {
 .rail-nav ol {
   margin-top: 14px;
 }
+
+/* At the end of /play the sticky panel would ride up with the end of the grid and lose its top: the steps column
+   keeps enough room under it for the whole panel to stay in view. */
+@media (min-width: 1101px) {
+  .play-steps {
+    padding-bottom: 300px;
+  }
+
+  .page.play {
+    padding-bottom: 40px;
+  }
+}

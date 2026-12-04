@@ -92,6 +92,16 @@
       "what": "Round 4 opened and left open, so the sandbox can simulate settles against live state",
       "chainId": 43113,
       "txHash": "0xcd794b8a48b072a2cfd41dafed2ac40f9ddf7952763cb9526ec6b97a3b6b5316"
+    },
+    {
+      "what": "Live page, round 2: EUR 133,900 closed with EUR 30,000 of cash and a EUR 22,000 Pim draw (a visitor's own cluster and vault)",
+      "chainId": 43113,
+      "txHash": "0xa67126a10f96439feee44b2476fbd9c502175c92841fdf1ba6cc1c0367d0f143"
+    },
+    {
+      "what": "Live page, round 3: the rest closed; the payout repays the visitor's Pim vault",
+      "chainId": 43113,
+      "txHash": "0x4ab14c8c3eabaa3b42404bb1b7a25a77cd62efbe0ee4dd5170fd8f2d06218f19"
     }
   ],
   "mocked": [

@@ -102,7 +102,9 @@ and on the [audit page](https://gordion-three.vercel.app/audit).
 A run of the [live page](https://gordion-three.vercel.app/play) on Fuji (4 Dec, 63 transactions from browser-held test
 keys, three minutes): cluster 2 with its own Pim vault
 [`0x5111…2930`](https://testnet.snowtrace.io/address/0x51112e0e71c78f683b6b45906c61d049d0222930), the same
-€230,000 closed with €74,000 of cash, and the page's audit of that cluster at 3/3.
+€230,000 closed with €74,000 of cash, and the page's audit of that cluster at 3/3. An **Autoplay** run on Fuji
+(5 Dec, a fresh cluster from the preview deployment of the same app): 62 of 62 transactions in under 100 seconds
+(79 s between the first and the last), the same €230,000 closed with €74,000 of cash, audit 3/3.
 
 | What happens | Network | Explorer link |
 |---|---|---|
@@ -200,7 +202,10 @@ the EU with EURC.
 | **Sandbox: what if the retailer brought less cash?** | **Pim vault: live totals and history** |
 | ![Sandbox what-if](docs/assets/sandbox-whatif.png) | ![Pim vault page](docs/assets/vault.png) |
 
-**How to try it (no wallet needed, about three minutes):**
+<sub>Screenshots (5 Dec): the app against an exact local replica of the Fuji deployment and demo run (the same signed
+transactions, so the same hashes and state); the two live-page frames are a run of the page on that replica.</sub>
+
+**How to try it (no wallet needed, about two minutes):**
 
 1. Open [Try it live](https://gordion-three.vercel.app/play) and press **Start** (Başla). Your browser makes an
    operator key and six firm keys (kept in this browser, Fuji only) and gets a little test AVAX from the site's gas
@@ -211,7 +216,9 @@ the EU with EURC.
    with `eth_call`, or **Put on chain** to leave the reverted transaction on Fuji). Round 3 closes the rest, and
    Teyel's payout repays the loan and its €110 fee. **Audit my cluster** then re-plans your three rounds from chain
    data (3/3). Every transaction links to Snowtrace. If the gas server is off, the page shows the operator address
-   to fund from the public Fuji faucet.
+   to fund from the public Fuji faucet. In a hurry? **Autoplay** (Otomatik oynat) runs the remaining steps by itself
+   in about a minute and a half, with a progress bar; finished steps fold to one line and the page follows the step
+   in progress.
 2. Open the [audit page](https://gordion-three.vercel.app/audit). It reads the demo run from Fuji, re-plans each
    settled round with the solver from on-chain data alone, and shows "3/3 rounds identical to the solver". Every leg
    and transaction links to Snowtrace.
@@ -262,7 +269,7 @@ flowchart LR
 | `contracts/src/GordionTestToken.sol` | 6-decimal tEUR with a capped public faucet, for the testnet only | OpenZeppelin ERC-20 |
 | `packages/solver` | Plans a round: which invoices to close and by how much, with budgets, credit lines and vault liquidity | TypeScript, no dependencies, runs in Node and the browser |
 | `app/` | Landing, live, audit, Pim vault and sandbox pages, reading Fuji directly | Next.js 15, React 19, viem |
-| `app/src/lib/live.ts`, `app/src/app/play/` | The live page: browser-held Fuji test keys run a cluster of the visitor's own (own Pim vault, invoices, three rounds, fraud desk); same planner as the audit page (`app/src/lib/plan.ts`) | viem |
+| `app/src/lib/live.ts`, `app/src/app/play/` | The live page: browser-held Fuji test keys run a cluster of the visitor's own (own Pim vault, invoices, three rounds, fraud desk); same planner as the audit page (`app/src/lib/plan.ts`). Autoplay runs the steps with the same functions and sends each round's end (settle, claims, next round) as one batch from the operator key | viem |
 | `app/src/app/api/drip/` | Gas server: sends a little test AVAX to a visitor's new key; Fuji only (checks the chain id), rate-limited, off without `RELAYER_KEY` | Next.js route |
 | `app/scripts/demo-run.mts` | Plays the demo on a local replica of Fuji, checks it, writes the signed transactions for relaying | viem, anvil |
 

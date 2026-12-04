@@ -48,15 +48,15 @@ fraction of a cent of test AVAX), so a round per day for small firms is affordab
 **What you would lose on another EVM chain:** the contracts are plain Solidity and would run on any EVM chain; we chose
 Avalanche for three reasons. Circle issues EURC (MiCA-regulated) and USDC natively on Avalanche C-Chain, the settlement
 tokens a European pilot would use. Finality is fast and fees are low, which matters when many firms wait on one settle.
-And Avalanche L1s give a path to a permissioned consortium chain where only members see the debt graph (roadmap, not
-built here).
+And Avalanche L1s give a path to a permissioned consortium chain that only members can use and only its validators
+can sync: designed in [`docs/L1.md`](docs/L1.md) with a checked genesis in [`l1/`](l1), not deployed.
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
 | Avalanche | C-Chain (Fuji testnet) | Hosts `Gordion` and `PimVault`; every round is one atomic `settle` transaction | Core |
 | Avalanche | Circle EURC / USDC on C-Chain | The settlement token is a contract parameter (any plain 6-decimal ERC-20); the demo uses the tEUR test token, a pilot would use EURC | Supporting |
 | Avalanche | Snowtrace / Routescan verification, Builder Console faucet | Verified sources; test AVAX for the demo accounts | Minor |
-| Avalanche | Avalanche L1 | Consortium chain where only members see invoices | Roadmap (not built) |
+| Avalanche | Avalanche L1 (Subnet-EVM allow lists, native minter, Warp; ICTT for EURC) | Consortium chain: only enabled member keys transact, only validators sync it, gas minted by the operator | Designed, not deployed ([`docs/L1.md`](docs/L1.md)) |
 
 **Bonus tasks attempted:** None.
 
@@ -114,7 +114,10 @@ keys, three minutes): cluster 2 with its own Pim vault
 
 <!-- Only if you claim the L1 bonus. Otherwise write "N/A: we run on C-Chain." -->
 
-N/A: we run on C-Chain.
+N/A: we run on C-Chain. A consortium L1 is designed ([`docs/L1.md`](docs/L1.md): genesis with the transaction and
+deployer allow lists, native minter and Warp; validator-only subnet config; EURC bridged in with ICTT; launch steps and
+cost) and its configuration is checked in CI (`node l1/check.mjs`), but it is not deployed, so we do not claim the L1
+bonus.
 
 ## 4. Built at the event
 
@@ -404,7 +407,7 @@ in every round, 8/8 attacks refused, and the audit loader matching all three rou
 | Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
 | E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; three fictional sample invoices included |
 | Wallet flows for real firms | ❌ Not started (next) | On the live page the browser holds throwaway test keys for all seven roles; a real firm would join, invoice, accept and deposit from its own wallet (e.g. Core) |
-| Consortium L1 | ❌ Not started (roadmap) | A permissioned Avalanche L1 where only members see the debt graph |
+| Consortium L1 | 🟡 Designed, not deployed | [`docs/L1.md`](docs/L1.md) and [`l1/`](l1): Subnet-EVM genesis with transaction and deployer allow lists, native minter and Warp, validator-only subnet config, EURC via ICTT, launch steps and cost; checked in CI. Launching needs five always-on validators |
 
 **Known limitations:** two member firms that collude can invoice each other and borrow against those invoices, up to
 the credit cap each; the operator admits members, so this rests on knowing the members (a real deployment would only
@@ -420,7 +423,7 @@ for safety; the demo's veto window is 15 seconds so the demo fits in minutes.
 **Next steps:** a wallet flow for real firms (join, invoice, accept, deposit, claim) and the operator, on top of the live page's flow; connecting the e-invoice
 import to an e-invoice integrator so a firm's accepted invoices flow in without uploads; a pilot in netting-only mode
 with one supplier network; a EURC pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audit
-before real funds; a consortium L1.
+before real funds; launching the consortium L1 designed in [`docs/L1.md`](docs/L1.md).
 
 ## 14. Team
 

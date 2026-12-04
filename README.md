@@ -65,16 +65,16 @@ and the explorer for verified source. If your project deploys nothing, write
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| Avalanche Fuji | `Gordion`: clusters, invoices, rounds, atomic settle with Pim draws, claims | `0x19B74a906cf7aB7f670F9B7764645d970c47Fd74` | [Snowtrace](https://testnet.snowtrace.io/address/0x19B74a906cf7aB7f670F9B7764645d970c47Fd74) · [deploy tx](https://testnet.snowtrace.io/tx/0x77753b7639394788bbaa45dfb35531aa40b4c22d7cee50b7724714056b35b9d7) | Yes |
-| Avalanche Fuji | `PimVault`: ERC-4626 liquidity vault, Gordion is its only borrower | `0x720CD106f729E2499fcceE542249F892cB2F9E47` | [Snowtrace](https://testnet.snowtrace.io/address/0x720CD106f729E2499fcceE542249F892cB2F9E47) · [deploy tx](https://testnet.snowtrace.io/tx/0xc3b0d17f70196deccabc5ab9f0ad41ac1c86aa7d5ce3a120899a8ebfa6d927ec) | Yes |
-| Avalanche Fuji | `GordionTestToken` (tEUR): 6-decimal test settlement token | `0xC3040e2909b2f3C64C019281018C4B08c5938a5B` | [Snowtrace](https://testnet.snowtrace.io/address/0xC3040e2909b2f3C64C019281018C4B08c5938a5B) · [deploy tx](https://testnet.snowtrace.io/tx/0x4e8577e96a30ad3254d3400e63a5748565fb99c3180be670595a73f2c7032ddd) | Yes |
+| Avalanche Fuji | `Gordion`: clusters, invoices, rounds, atomic settle with Pim draws, claims | `0x33EAAcC89454fdB03086fDed60778F909BE0AB30` | [Snowtrace](https://testnet.snowtrace.io/address/0x33EAAcC89454fdB03086fDed60778F909BE0AB30) · [deploy tx](https://testnet.snowtrace.io/tx/0x26a158e2ee8df8e3c283dee4e7c8a077ec002c431232e4f5aae2c364e8749611) | Yes |
+| Avalanche Fuji | `PimVault`: ERC-4626 liquidity vault, Gordion is its only borrower | `0xea9D6b326a48eeD7709B34B1EC0d1D6A23E32ca9` | [Snowtrace](https://testnet.snowtrace.io/address/0xea9D6b326a48eeD7709B34B1EC0d1D6A23E32ca9) · [deploy tx](https://testnet.snowtrace.io/tx/0xefdb3b6f743f6e0964f6fc7d029086197196636d5a2353c3c8c506466234bf1c) | Yes |
+| Avalanche Fuji | `GordionTestToken` (tEUR): 6-decimal test settlement token | `0x74Eed1Fd75a4338FbCb9644Eab2834481f570BAc` | [Snowtrace](https://testnet.snowtrace.io/address/0x74Eed1Fd75a4338FbCb9644Eab2834481f570BAc) · [deploy tx](https://testnet.snowtrace.io/tx/0xa9a823cc7f701ac3b1d7c12ebf78b4a5cd516d5c9825d41aab007095c97b36d5) | Yes |
 
 ### 3.2 Transactions the demo shows
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x72207a6eea1132a7ef12992a5fbc6458e65c4d038c9848cf75485663bf6f8d65) |
-| Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xb94fa70151063c05b54237922ccf532308ece8342dba4a0a0f704458bcf5f385) |
+| Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa9f8978a2ea4fb9939ead76f705d230f9d2734edaf9ee773b6482a8597699e24) |
+| Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x7f8eec53895c343470b13bac946e6ff472e7bc510aaa62ba28508e679d9d9a37) |
 
 ### 3.3 Own Avalanche L1
 

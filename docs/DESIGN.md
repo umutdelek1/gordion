@@ -28,5 +28,5 @@ history). The values live in `app/src/app/globals.css`; this file says how to us
 
 **Additions (4 Dec):** the "gordion" wordmark is set in Fraunces Variable at weight 900 with SOFT 100, WONK 1 (a heavy,
 soft retro serif, the free stand-in for the Bringbold Nineties reference; swap in a licensed file if the team buys it).
-The planet's disc is warm amber with cloud bands parallel to the rings; a fixed, seeded star field sits behind every
+The planet's disc keeps its dark body with a faint warm tint toward the light; a fixed, seeded star field sits behind every
 page (fainter in ivory, still with reduced motion).

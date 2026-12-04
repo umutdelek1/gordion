@@ -62,6 +62,31 @@
       "what": "Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault (ERC-4626 shares minted)",
       "chainId": 43113,
       "txHash": "0x7f8eec53895c343470b13bac946e6ff472e7bc510aaa62ba28508e679d9d9a37"
+    },
+    {
+      "what": "Demo cluster created: six fictional textile firms, Pim vault bound to it for good",
+      "chainId": 43113,
+      "txHash": "0xe28301a2c52637c63ca4ab180cff0092e9ac4bcfaad72a4d50ee2a1b2bece594"
+    },
+    {
+      "what": "Round 1: EUR 33,800 of invoices set off in one transaction, no cash moved (simulation on tEUR)",
+      "chainId": 43113,
+      "txHash": "0xf52912c22e622fffebf298fd4fc04fd1fd1ca5401220ee0be26eefa8a22211cf"
+    },
+    {
+      "what": "Round 2: EUR 133,900 closed with EUR 30,000 of Kervan's cash and a EUR 22,000 Pim draw inside the same settle",
+      "chainId": 43113,
+      "txHash": "0xd1381115107a87673e06fba26100a9fad628d37d065fafd1e9208f4fc915589e"
+    },
+    {
+      "what": "Round 3: the remaining EUR 62,300 closed with EUR 44,000 of cash; every invoice of the demo is now paid",
+      "chainId": 43113,
+      "txHash": "0x34c53483744721c45073801abf4809efd8ce769362aa8992f47594b38ebd1059"
+    },
+    {
+      "what": "Marmara's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee); the pimEUR share price rises",
+      "chainId": 43113,
+      "txHash": "0xf4c10cd109fa4679e6e3016e54bb0a60913ba5598fb1447666cbd0421df96cac"
     }
   ],
   "mocked": [],

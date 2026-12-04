@@ -58,3 +58,8 @@ centre. Invoices between the same two firms in the same direction merge into one
 length; two firms that owe each other get two lines bowed to opposite sides. Planned lines turn gold and move, with a
 chip of the amount they close; Pim credit is dotted gold with its own chip. A legend sits under the graph. Below 600 px
 the ring turns upright (one firm at the top and one at the bottom) so the middle row holds only the vault.
+
+**Right rail (4 Dec, late):** from 1280 px, audit, vault and sandbox gain a sticky right rail aligned with the header's
+right edge: "on this page" links with the current section marked in gold (the sandbox's pills under the intro step
+aside), and a card with one key fact (audit: rounds matched; vault: credit ratio and fee; sandbox: eth_call) above the
+three verified contracts. Below 1280 px the pages keep their single column.

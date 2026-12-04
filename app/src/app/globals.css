@@ -2082,3 +2082,143 @@ h2 em {
     padding-top: 24px;
   }
 }
+
+/* ------------------------------------------------------------------ right rail on wide screens (4 Dec, late) */
+
+.page-rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .page.has-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1000px) 260px;
+    column-gap: clamp(48px, 5vw, 96px);
+    justify-content: space-between;
+    align-content: start;
+  }
+
+  .page.has-rail > * {
+    grid-column: 1;
+  }
+
+  .page.has-rail > .page-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    grid-column: 2;
+    grid-row: 1 / span 60;
+    align-self: start;
+    position: sticky;
+    top: 32px;
+    margin-top: 14px;
+  }
+
+  /* The rail carries the section links here, so the pills under the sandbox intro step aside. */
+  .page.has-rail > .page-index {
+    display: none;
+  }
+}
+
+.rail-k {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.rail-nav ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--hair);
+}
+
+.page .rail-nav a {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 0 6px 16px;
+  border-bottom: 0;
+  border-left: 1px solid transparent;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--soft);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.page .rail-nav a:hover {
+  color: var(--ink);
+}
+
+.page .rail-nav a[aria-current="location"] {
+  color: var(--ink);
+  border-left-color: var(--gold);
+}
+
+.rail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--pill) 60%, transparent);
+}
+
+.rail-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+.rail-big {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.rail-card dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.rail-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rail-card dt {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.rail-card dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.page .rail-card dd a {
+  color: var(--soft);
+  border-bottom: 0;
+}
+
+.page .rail-card dd a:hover {
+  color: var(--gold);
+}
+
+.rail-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--soft);
+}

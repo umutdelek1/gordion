@@ -1,5 +1,6 @@
 "use client";
 
+import { PageRail } from "@/components/PageRail";
 import { RpcError } from "@/components/RpcError";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -18,7 +19,7 @@ type Result = { kind: "running" } | { kind: "done"; outcome: Outcome } | { kind:
 export default function SandboxPage() {
   const t = useT();
   return (
-    <section className="page wrap audit">
+    <section className="page wrap audit has-rail">
       <h2>Sandbox</h2>
       <p className="lead">
         {t({
@@ -35,6 +36,19 @@ export default function SandboxPage() {
       <AttackDesk />
       <WhatIf />
       <EInvoiceImport />
+      <PageRail
+        links={[
+          { id: "acik-tur", label: t({ tr: "Açık tur, canlı", en: "The open round, live" }) },
+          { id: "saldiri", label: t({ tr: "Saldırı masası", en: "Attack desk" }) },
+          { id: "ya-soyle", label: t({ tr: "Ya şöyle olsaydı?", en: "What if?" }) },
+          { id: "e-fatura", label: t({ tr: "E-faturadan Gordion faturasına", en: "From e-invoice to Gordion invoice" }) },
+        ]}
+      >
+        <div className="rail-fact">
+          <span className="rail-big">eth_call</span>
+          <span>{t({ tr: "her deneme canlı Fuji durumuna karşı; hiçbir şey imzalanmaz", en: "every attempt against live Fuji state; nothing is signed" })}</span>
+        </div>
+      </PageRail>
     </section>
   );
 }
@@ -263,7 +277,7 @@ function OpenRound() {
   }, []);
   useEffect(load, [load]);
   return (
-    <article className="round">
+    <article className="round" id="acik-tur">
       <header>
         <h3>{t({ tr: "Açık tur, canlı", en: "The open round, live" })}</h3>
         <span className="tag">{t({ tr: "4. tur, Fuji", en: "round 4, Fuji" })}</span>

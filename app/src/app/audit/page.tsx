@@ -1,5 +1,6 @@
 "use client";
 
+import { PageRail, type RailLink } from "@/components/PageRail";
 import { RpcError } from "@/components/RpcError";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -29,7 +30,7 @@ export default function AuditPage() {
   useEffect(load, [load]);
 
   return (
-    <section className="page wrap audit">
+    <section className="page wrap audit has-rail">
       <h2>{t({ tr: "Denetim", en: "Audit" })}</h2>
       <p className="lead">
         {t({
@@ -47,6 +48,7 @@ export default function AuditPage() {
       {state.kind === "ready" && <Report audit={state.audit} eur={eur} />}
 
       <AllTransactions />
+      <AuditRail state={state} />
     </section>
   );
 }
@@ -68,7 +70,7 @@ function Report({ audit, eur }: { audit: Audit; eur: (v: bigint) => string }) {
 
   return (
     <>
-      <dl className="audit-sum">
+      <dl className="audit-sum" id="ozet">
         <div>
           <dt>{t({ tr: "Solver ile birebir aynı", en: "Identical to the solver" })}</dt>
           <dd className={matched === settled.length ? "g" : "bad"}>
@@ -113,7 +115,7 @@ function Report({ audit, eur }: { audit: Audit; eur: (v: bigint) => string }) {
       ))}
 
       {open && (
-        <article className="round">
+        <article className="round" id={`tur-${open.id}`}>
           <header>
             <h3>{t({ tr: `${open.id}. tur`, en: `Round ${open.id}` })}</h3>
             <span className="tag">{t({ tr: "açık", en: "open" })}</span>
@@ -130,7 +132,7 @@ function Report({ audit, eur }: { audit: Audit; eur: (v: bigint) => string }) {
       )}
 
       {audit.loans.length > 0 && (
-        <article className="round">
+        <article className="round" id="krediler">
           <header>
             <h3>{t({ tr: "Pim kredileri", en: "Pim loans" })}</h3>
           </header>
@@ -182,7 +184,7 @@ function RoundCard({ round, eur }: { round: AuditRound; eur: (v: bigint) => stri
   const own = round.cashUsed - pim;
   const budgets = Object.entries(round.budgets) as [FirmKey, bigint][];
   return (
-    <article className="round">
+    <article className="round" id={`tur-${round.id}`}>
       <header>
         <h3>{t({ tr: `${round.id}. tur`, en: `Round ${round.id}` })}</h3>
         <span className="tag">{round.credit ? t({ tr: "mahsup + kredi", en: "netting + credit" }) : t({ tr: "yalnızca mahsup", en: "netting only" })}</span>
@@ -279,7 +281,7 @@ function AllTransactions() {
   const t = useT();
   const phases = [...new Set(RUN.steps.map((s) => s.phase))];
   return (
-    <details className="all-tx">
+    <details className="all-tx" id="islemler">
       <summary>
         {t({ tr: `Demo koşusunun ${RUN.steps.length} işleminin tamamı`, en: `All ${RUN.steps.length} transactions of the demo run` })}
       </summary>
@@ -310,4 +312,28 @@ function AllTransactions() {
       ))}
     </details>
   );
+}
+
+function AuditRail({ state }: { state: { kind: string; audit?: Audit } }) {
+  const t = useT();
+  const links: RailLink[] = [];
+  let fact = null;
+  if (state.kind === "ready" && state.audit) {
+    const a = state.audit;
+    const settled = a.rounds.filter((r) => r.phase === "Settled");
+    const matched = settled.filter((r) => r.check?.match).length;
+    links.push({ id: "ozet", label: t({ tr: "Özet", en: "Summary" }) });
+    for (const r of a.rounds) links.push({ id: `tur-${r.id}`, label: t({ tr: `${r.id}. tur`, en: `Round ${r.id}` }) + (r.phase === "Funding" ? t({ tr: " (açık)", en: " (open)" }) : "") });
+    if (a.loans.length > 0) links.push({ id: "krediler", label: t({ tr: "Pim kredileri", en: "Pim loans" }) });
+    fact = (
+      <div className="rail-fact">
+        <span className="rail-big">
+          {matched}/{settled.length}
+        </span>
+        <span>{t({ tr: "tur solver ile birebir aynı", en: "rounds identical to the solver" })}</span>
+      </div>
+    );
+  }
+  links.push({ id: "islemler", label: t({ tr: "Tüm işlemler", en: "All transactions" }) });
+  return <PageRail links={links}>{fact}</PageRail>;
 }

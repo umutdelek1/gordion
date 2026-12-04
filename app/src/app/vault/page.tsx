@@ -1,5 +1,6 @@
 "use client";
 
+import { PageRail } from "@/components/PageRail";
 import { RpcError } from "@/components/RpcError";
 import { useCallback, useEffect, useState } from "react";
 import { parseEventLogs, type Hex } from "viem";
@@ -80,7 +81,7 @@ export default function VaultPage() {
   };
 
   return (
-    <section className="page wrap audit">
+    <section className="page wrap audit has-rail">
       <h2>{t({ tr: "Pim Kasası", en: "Pim vault" })}</h2>
       <p className="lead">
         {t({
@@ -97,7 +98,7 @@ export default function VaultPage() {
       {state.kind === "error" && <RpcError message={state.message} onRetry={load} />}
       {state.kind === "ready" && (
         <>
-          <dl className="audit-sum">
+          <dl className="audit-sum" id="ozet">
             <div>
               <dt>{t({ tr: "Kasadaki toplam varlık", en: "Total assets" })}</dt>
               <dd className="num">{eur(state.vault.totalAssets)}</dd>
@@ -116,7 +117,7 @@ export default function VaultPage() {
             </div>
           </dl>
 
-          <article className="round">
+          <article className="round" id="gecmis">
             <header>
               <h3>{t({ tr: "Kasanın geçmişi", en: "The vault’s history" })}</h3>
             </header>
@@ -158,7 +159,7 @@ export default function VaultPage() {
             </table>
           </article>
 
-          <article className="round">
+          <article className="round" id="kurallar">
             <header>
               <h3>{t({ tr: "Kurallar, kontratta", en: "Rules, in the contract" })}</h3>
             </header>
@@ -205,6 +206,22 @@ export default function VaultPage() {
           </article>
         </>
       )}
+      <PageRail
+        links={
+          state.kind === "ready"
+            ? [
+                { id: "ozet", label: t({ tr: "Özet", en: "Summary" }) },
+                { id: "gecmis", label: t({ tr: "Kasanın geçmişi", en: "The vault’s history" }) },
+                { id: "kurallar", label: t({ tr: "Kurallar", en: "Rules" }) },
+              ]
+            : []
+        }
+      >
+        <div className="rail-fact">
+          <span className="rail-big">{ltv}</span>
+          <span>{t({ tr: `kredi oranı, onaylı alacaklara karşı; ücret ${fee}`, en: `credit ratio against accepted receivables; fee ${fee}` })}</span>
+        </div>
+      </PageRail>
     </section>
   );
 }

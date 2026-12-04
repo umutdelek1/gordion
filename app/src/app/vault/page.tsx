@@ -1,5 +1,6 @@
 "use client";
 
+import { RpcError } from "@/components/RpcError";
 import { useCallback, useEffect, useState } from "react";
 import { parseEventLogs, type Hex } from "viem";
 import { gordionAbi, pimVaultAbi, testTokenAbi } from "@/lib/abi";
@@ -93,17 +94,7 @@ export default function VaultPage() {
           {t({ tr: "Kasa Fuji’den okunuyor…", en: "Reading the vault from Fuji…" })}
         </p>
       )}
-      {state.kind === "error" && (
-        <div className="audit-status bad" role="alert">
-          <p>
-            {t({ tr: "Fuji’ye ulaşılamadı: ", en: "Could not reach Fuji: " })}
-            <span className="mono">{state.message.slice(0, 160)}</span>
-          </p>
-          <button className="btn ghost" type="button" onClick={load}>
-            {t({ tr: "Tekrar oku", en: "Read again" })}
-          </button>
-        </div>
-      )}
+      {state.kind === "error" && <RpcError message={state.message} onRetry={load} />}
       {state.kind === "ready" && (
         <>
           <dl className="audit-sum">

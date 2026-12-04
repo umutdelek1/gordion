@@ -1763,3 +1763,147 @@ h2 em {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ------------------------------------------------------------------ design pass (4 Dec, night) */
+
+/* The planet sits behind the story column, so its rings used to cut through body text. A halo in the page colour
+   keeps every glyph readable while the rings stay visible around it. */
+.story-col :is(h1, h2, h3, p, .eyebrow, .hint, .k, dt) {
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 8px var(--bg),
+    0 0 16px var(--bg),
+    0 0 28px var(--bg);
+}
+
+/* On wide screens the planet fades toward the text column, so its rings stay a backdrop and not a strikethrough. */
+@media (min-width: 961px) {
+  .planet-sticky {
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.42) 38%, #000 60%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.42) 38%, #000 60%);
+  }
+}
+
+/* Outline buttons over the planet get a quiet backing so the rings do not run through their labels. */
+.story-col .btn.ghost {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Locked steps on /play: dimmed, but their intro stays readable (0.45 fell below a legible contrast). */
+.lstep.locked {
+  opacity: 0.62;
+}
+
+/* Attack desk: the heading and its "try them all" button line up with the list instead of the page edge. */
+.attack-desk > header {
+  max-width: 980px;
+}
+
+/* A failed RPC read: a plain sentence first, the raw error folded away. */
+.rpc-detail {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.rpc-detail summary {
+  cursor: pointer;
+  width: max-content;
+}
+
+.rpc-detail summary:hover {
+  color: var(--ink);
+}
+
+.rpc-detail code {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  /* The text runs full width here, so the planet steps back further. */
+  .planet-sticky {
+    opacity: 0.5;
+  }
+
+  /* Small screens: the headline comes first, then the network, then the story. */
+  .story-col {
+    display: contents;
+  }
+
+  .story-col > * {
+    order: 2;
+  }
+
+  .story-col > .hero {
+    order: 0;
+  }
+
+  .net-col {
+    order: 1;
+  }
+}
+
+@media (max-width: 1100px) {
+  /* Stacked above the steps, the panel shows in full instead of scrolling inside a hidden-scrollbar box. */
+  .play-sticky {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .live-empty {
+    aspect-ratio: auto;
+    border-radius: 18px;
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Header in two rows: wordmark with language and theme, then the menu. */
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand meta"
+      "nav nav";
+    gap: 14px 12px;
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  .site-header .left {
+    display: contents;
+  }
+
+  .site-header .brand {
+    grid-area: brand;
+    font-size: 30px;
+  }
+
+  .site-header .site-nav {
+    grid-area: nav;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-header .meta {
+    grid-area: meta;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .site-header .badge {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 24px;
+  }
+}

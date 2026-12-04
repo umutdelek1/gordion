@@ -1,5 +1,6 @@
 "use client";
 
+import { RpcError } from "@/components/RpcError";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { honestPlan, runScenario, SCENARIOS, type Outcome } from "@/lib/attacks";
@@ -263,16 +264,7 @@ function OpenRound() {
         <span className="tag">{t({ tr: "4. tur, Fuji", en: "round 4, Fuji" })}</span>
       </header>
       {state.kind === "loading" && <p className="round-note">{t({ tr: "Fuji’den okunuyor…", en: "Reading from Fuji…" })}</p>}
-      {state.kind === "error" && (
-        <div className="round-note" role="alert">
-          <p>
-            {t({ tr: "Fuji’ye ulaşılamadı. ", en: "Could not reach Fuji. " })}
-            <button className="btn ghost" type="button" onClick={load}>
-              {t({ tr: "Tekrar oku", en: "Read again" })}
-            </button>
-          </p>
-        </div>
-      )}
+      {state.kind === "error" && <RpcError className="round-note" message={state.message} onRetry={load} />}
       {state.kind === "ready" && (
         <p className="round-note">
           {t({
@@ -312,7 +304,7 @@ function AttackDesk() {
   const done = Object.values(results).filter((r) => r.kind === "done" && r.outcome.asExpected).length;
 
   return (
-    <article className="round">
+    <article className="round attack-desk">
       <header>
         <h3>{t({ tr: "Saldırı masası", en: "Attack desk" })}</h3>
         <span className="tag">
@@ -350,7 +342,7 @@ function AttackDesk() {
                             </span>
                           </>
                         ))}
-                  {r?.kind === "error" && <span>{t({ tr: "Fuji’ye ulaşılamadı: ", en: "Could not reach Fuji: " }) + r.message}</span>}
+                  {r?.kind === "error" && <span>{t({ tr: "Fuji’ye şu an ulaşılamıyor; birazdan tekrar dene.", en: "Fuji cannot be reached right now; try again shortly." })}</span>}
                 </p>
               </div>
             </li>

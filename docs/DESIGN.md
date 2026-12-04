@@ -37,3 +37,11 @@ visitor's cluster drawn from chain state (one line per invoice, debtor to seller
 track of the full amount; legs of the current plan glow with a moving dash; Pim loans dashed from the centre), four
 figures, and the visitor's last Fuji transactions. Below 1100 px the panel moves above the steps. The moving dash
 stops under reduced motion.
+
+**Design pass (4 Dec, night):** the planet fades toward the story column on wide screens (a horizontal mask, 32% → full
+by 60% of the width) and steps back to half opacity below 960 px, and story text carries a halo in the page colour, so
+the rings never strike through copy. Outline buttons over the planet get a blurred backing. Below 960 px the headline
+comes first, then the network, then the story. Below 600 px the header is two rows (wordmark with language and theme,
+then the menu; the verified badge stays in the footer's contract links). Failed Fuji reads show one sentence with the
+next step and fold the raw RPC error under "Technical detail". Locked steps on `/play` dim to 0.62 so their intro stays
+legible; the attack desk's heading lines up with its list.

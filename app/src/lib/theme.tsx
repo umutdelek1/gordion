@@ -12,7 +12,11 @@ export const THEME_BOOT = `try{var t=localStorage.getItem("gordion.theme");if(t=
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("night");
   useEffect(() => {
-    if (document.documentElement.classList.contains("theme-ivory")) setTheme("ivory");
+    if (document.documentElement.classList.contains("theme-ivory")) {
+      setTheme("ivory");
+      // The browser chrome follows the saved theme too, not only the toggle.
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#ece4d5");
+    }
   }, []);
   const toggle = () => {
     const next: Theme = theme === "night" ? "ivory" : "night";

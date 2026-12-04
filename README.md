@@ -385,7 +385,7 @@ pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audi
 |---|---|---|---|
 | Umut Delek | Founder: product, engineering, pitch | [@umutdelek1](https://github.com/umutdelek1) | [X](https://x.com/1umutdelek) · [LinkedIn](https://www.linkedin.com/in/umut-delek-09a391441) |
 
-**After the hackathon:** TODO (team to confirm).
+**After the hackathon:** yes, full time: the next step is a netting-only pilot with one supplier network, then a EURC pilot in the EU.
 
 ## 15. Anything else
 

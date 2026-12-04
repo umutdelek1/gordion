@@ -320,8 +320,11 @@ collateral, deposits before the vault's borrower is set, an unbounded delay). Al
 regression test (`contracts/test/Security.t.sol`, table in [`docs/SPEC.md`](docs/SPEC.md)), and the contracts were
 redeployed, verified, and the demo run repeated on the new deployment.
 
-**Static analysis:** `forge lint`: notes only (style and gas). Slither: not run (our build environment had no network to
-install it).
+**Static analysis:** `forge lint`: notes only (style and gas). Slither 0.11.6 (5 Dec, informational and optimization
+detectors off): 13 results, none a vulnerability we could reproduce: reentrancy notes around the Pim loan in `settle`
+(guarded by `nonReentrant` and the balance check), two intended zero-initialized locals, a missing zero check on the
+deployer-only `setBorrower`, and timestamp comparisons for the windows. Triage per result: [`docs/SLITHER.md`](docs/SLITHER.md).
+The same run re-ran `forge test`: 49/49.
 
 ## 9. Tech stack
 

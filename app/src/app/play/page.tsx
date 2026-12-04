@@ -339,15 +339,17 @@ export default function PlayPage() {
 
   return (
     <section className="page wrap audit play">
-      <h2>{t({ tr: "Canlı dene", en: "Try it live" })}</h2>
-      <p className="lead">
-        {t({
-          tr: "Burada Gordion’u sen çalıştırırsın: kendi kümen, kendi Pim Kasan, Fuji’de gerçek işlemler. Tarayıcın yedi anahtar üretti (bir operatör, altı firma); hepsi bu tarayıcıda durur ve yalnızca test ağında imza atar. Cüzdan gerekmez.",
-          en: "Here you run Gordion: your own cluster, your own Pim vault, real transactions on Fuji. Your browser made seven keys (one operator, six firms); they stay in this browser and only ever sign on the test network. No wallet needed.",
-        })}
-      </p>
-
       <div className="play-grid">
+        <div className="play-intro">
+          <h2>{t({ tr: "Canlı dene", en: "Try it live" })}</h2>
+          <p className="lead">
+            {t({
+              tr: "Burada Gordion’u sen çalıştırırsın: kendi kümen, kendi Pim Kasan, Fuji’de gerçek işlemler. Tarayıcın yedi anahtar üretti (bir operatör, altı firma); hepsi bu tarayıcıda durur ve yalnızca test ağında imza atar. Cüzdan gerekmez.",
+              en: "Here you run Gordion: your own cluster, your own Pim vault, real transactions on Fuji. Your browser made seven keys (one operator, six firms); they stay in this browser and only ever sign on the test network. No wallet needed.",
+            })}
+          </p>
+        </div>
+
         <div className="play-steps">
           {stage !== "done" && (
             <div className="autoplay" role="group" aria-label={t({ tr: "Otomatik oynat", en: "Autoplay" })}>
@@ -703,6 +705,30 @@ export default function PlayPage() {
         {/* ------------------------------------------------------------------------------------------------ side */}
         <aside className="play-side" aria-label={t({ tr: "Kümenin canlı durumu", en: "Your cluster, live" })}>
           <div className="play-sticky">
+            <div className="net-head">
+              <span>{t({ tr: "KÜMEN · 6 FİRMA", en: "YOUR CLUSTER · 6 FIRMS" })}</span>
+              <span className="phase">
+              {(() => {
+                const ph: Record<Stage, { tr: string; en: string }> = {
+                  new: { tr: "HAZIRLIK", en: "SETTING UP" },
+                  funded: { tr: "HAZIRLIK", en: "SETTING UP" },
+                  cluster: { tr: "FATURALAR", en: "INVOICES" },
+                  invoiced: { tr: "E-FATURA", en: "E-INVOICE" },
+                  uploaded: { tr: "ONAY", en: "ACCEPTANCE" },
+                  accepted: { tr: "0. TUR · DÜĞÜM", en: "ROUND 0 · THE KNOT" },
+                  "r1-open": { tr: "1. TUR · MAHSUP", en: "ROUND 1 · SET-OFF" },
+                  "r1-done": { tr: "1. TUR · MAHSUP", en: "ROUND 1 · SET-OFF" },
+                  "r2-open": { tr: "2. TUR · NAKİT + PİM", en: "ROUND 2 · CASH + PIM" },
+                  "r2-settled": { tr: "2. TUR · NAKİT + PİM", en: "ROUND 2 · CASH + PIM" },
+                  "r2-done": { tr: "2. TUR · NAKİT + PİM", en: "ROUND 2 · CASH + PIM" },
+                  "r3-open": { tr: "3. TUR · KAPANIŞ", en: "ROUND 3 · CLOSING" },
+                  "r3-settled": { tr: "3. TUR · KAPANIŞ", en: "ROUND 3 · CLOSING" },
+                  done: { tr: "KAPANDI", en: "CLOSED" },
+                };
+                return t(ph[stage]);
+              })()}
+              </span>
+            </div>
             <LiveGraph
               invoices={(view?.invoices ?? []).filter((i) => i.status !== 0)}
               plan={shownPlan ? Object.fromEntries(shownPlan.legs.map((l) => [l.invoiceId.toLowerCase(), l.x])) : undefined}

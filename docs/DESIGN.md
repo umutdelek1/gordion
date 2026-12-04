@@ -91,3 +91,9 @@ manual path is unchanged.
 funding window is the contract's 10 s minimum. On Fuji a full autoplay run took under 100 s (79 s between the first and
 last transaction, was 115 s), 62 of 62 transactions succeeded and the cluster's audit matched 3/3. The bar shows
 "step n/9" and an estimate of the seconds left.
+
+**One grid (5 Dec):** every two-column page shares the same left and right edges, a 64 px column gap, and a right-hand
+column that starts at the top of the content. The landing page and `/play` use the same 6:5 split; `/play`'s title and
+intro moved into the left column so its live panel sits beside them, as the network sits beside the hero. The inner
+pages pair a main column with a 300 px rail. Each right-hand column opens with the same head row: a mono label over a
+hairline ("Cluster · 6 firms" with the phase in gold on the landing page and `/play`, "On this page" on the rails).

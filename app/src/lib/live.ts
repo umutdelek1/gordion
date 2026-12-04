@@ -32,7 +32,9 @@ const DAY = 86_400n;
 export const UPLOADED = "TYL-2026-4410";
 /** The Pim vault's own liquidity, from the tEUR faucet. */
 const VAULT_SEED = 150_000n * EUR;
-const FIRM_GAS = 1_000_000_000_000_000n; // 0.001 AVAX each
+// Gas is cheap on Fuji (base fee in wei today); these amounts cover what a transaction must hold upfront at the
+// 0.2 gwei fee cap many times over, so a visitor's keys can run several clusters before asking for more.
+const FIRM_GAS = 500_000_000_000_000n; // 0.0005 AVAX each
 const FUNDING_WINDOW = 25n;
 const SETTLE_WINDOW = 7n * DAY;
 const STORAGE = "gordion.live.v1";
@@ -276,7 +278,7 @@ export async function balanceOf(client: PublicClient, address: Addr) {
 }
 
 /** What the operator key needs before step 1: gas for six firms plus its own deploy. */
-export const NEEDED = FIRM_GAS * 6n + 4_000_000_000_000_000n;
+export const NEEDED = FIRM_GAS * 6n + 2_000_000_000_000_000n;
 
 export async function askDrip(address: Addr): Promise<{ ok: boolean; error?: string; hash?: Hex }> {
   try {

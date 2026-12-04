@@ -305,7 +305,7 @@ export default function PlayPage() {
                 {drip === false && (
                   <p className="round-note small-note">
                     {t({
-                      tr: "Gas sunucusu şu an kapalı. Faucet’ten yukarıdaki operatör adresine test AVAX (0,01 yeter) gönderip “Başla”ya basabilirsin.",
+                      tr: "Gas sunucusu şu an kapalı. Faucet’ten yukarıdaki operatör adresine test AVAX (0,01 fazlasıyla yeter) gönderip “Başla”ya basabilirsin.",
                       en: "The gas server is off right now. Send test AVAX (0.01 is enough) from the faucet to the operator address above, then press Start.",
                     })}
                   </p>

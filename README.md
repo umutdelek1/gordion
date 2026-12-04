@@ -360,7 +360,7 @@ The deploying key becomes the vault's deployer, the only key that can create the
 | `NEXT_PUBLIC_FUJI_RPC_URL` | No | RPC the web app reads through (default: public Fuji endpoint) |
 | `DEMO_KEYS` | Only for the demo run | Path to a JSON file outside the repo with the demo's Fuji-only keys |
 | `RELAYER_KEY` | No (server only) | Key of a Fuji-only account with test AVAX that the live page's gas server sends from; without it the page asks visitors to use the public faucet |
-| `DRIP_AVAX` | No | Test AVAX per visitor (default 0.015) |
+| `DRIP_AVAX` | No | Test AVAX per visitor (default 0.006; a whole run uses far less, the rest stays for the next cluster) |
 
 **Tests:** `forge test` in `contracts/` runs 49 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
 (`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), two fuzz tests: money is conserved through any settle, and with Pim credit on every loan stays covered (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), and a parity test that settles the landing page's story

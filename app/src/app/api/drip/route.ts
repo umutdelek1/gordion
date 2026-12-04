@@ -12,18 +12,19 @@ export const dynamic = "force-dynamic";
 
 const FUJI = 43113;
 const RPC = process.env.FUJI_RPC_URL ?? process.env.NEXT_PUBLIC_FUJI_RPC_URL ?? "https://api.avax-test.network/ext/bc/C/rpc";
-const AMOUNT = parseEther(process.env.DRIP_AVAX ?? "0.015");
+const AMOUNT = parseEther(process.env.DRIP_AVAX ?? "0.006");
 /** A key that already holds this much gets nothing more. */
 const ENOUGH = AMOUNT / 2n;
 /** The relayer keeps this much back, so a drained relayer fails loudly instead of sending dust. */
 const RESERVE = parseEther("0.01");
 
-// Best-effort limits, per server instance: a few drips per IP per hour, one per address, a ceiling per hour overall.
+// Best-effort limits, per server instance: a few drips per IP per hour, three per address, a ceiling per hour overall.
 const PER_IP = 5;
 const PER_HOUR = 120;
 const HOUR = 3_600_000;
 const byIp = new Map<string, number[]>();
-const served = new Set<string>();
+const PER_ADDRESS = 3;
+const served = new Map<string, number>();
 let recent: number[] = [];
 
 function key(): Hex | undefined {
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || "unknown";
   const mine = (byIp.get(ip) ?? []).filter((t) => now - t < HOUR);
   recent = recent.filter((t) => now - t < HOUR);
-  if (served.has(who)) return NextResponse.json({ error: "already" }, { status: 429 });
+  if ((served.get(who) ?? 0) >= PER_ADDRESS) return NextResponse.json({ error: "already" }, { status: 429 });
   if (mine.length >= PER_IP || recent.length >= PER_HOUR) return NextResponse.json({ error: "busy" }, { status: 429 });
 
   try {
@@ -83,7 +84,7 @@ export async function POST(req: Request) {
       maxPriorityFeePerGas: tip,
     });
     const hash = await client.sendRawTransaction({ serializedTransaction: raw });
-    served.add(who);
+    served.set(who, (served.get(who) ?? 0) + 1);
     mine.push(now);
     byIp.set(ip, mine);
     recent.push(now);

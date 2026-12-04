@@ -55,7 +55,7 @@ function check(what: string, ok: boolean, detail = "") {
 const t0 = Date.now();
 const save = freshSave();
 const w = who(save);
-await raw("anvil_setBalance", [w.operator.address, `0x${parseEther("0.015").toString(16)}`]);
+await raw("anvil_setBalance", [w.operator.address, `0x${parseEther("0.006").toString(16)}`]);
 
 await fundFirms(client, save, report);
 await setUpCluster(client, save, report);

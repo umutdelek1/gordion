@@ -1,215 +1,222 @@
 "use client";
 
 import Link from "next/link";
-import { Hero } from "@/components/Hero";
-import { Cheque } from "@/components/Cheque";
-import { Linchpin } from "@/components/Linchpin";
-import { CarryChart, CreditLineChart, TermsChart } from "@/components/Charts";
-import { StepIcon } from "@/components/Mosaic";
+import { useEffect, useRef, useState } from "react";
+import { Planet } from "@/components/Planet";
+import { Network } from "@/components/Network";
 import { useLang, useT } from "@/lib/i18n";
-import { formatEur } from "@/lib/format";
-import { CLUSTER, INVOICES } from "@/lib/demo";
+import { ADDRESSES, addressUrl, formatEur } from "@/lib/format";
+import { CLUSTER } from "@/lib/demo";
 import { STORY } from "@/lib/story";
 
-const STEPS = [
-  {
-    title: { tr: "Fatura onaylanır", en: "Invoices are accepted" },
-    text: {
-      tr: "Satıcı faturayı kaydeder, borçlu zincirde onaylar. Ardından 15 saniyelik itiraz süresi işler.",
-      en: "The seller registers the invoice and the debtor accepts it on chain. A 15-second veto window follows.",
-    },
-  },
-  {
-    title: { tr: "Solver planlar", en: "The solver plans" },
-    text: {
-      tr: "En çok borcu en az nakitle kapatan mahsubu bulur. Eski faturalar önce, firmanın kendi nakdi Pim’den önce gelir.",
-      en: "It finds the set-off that closes the most debt with the least cash. Older invoices first, own cash before Pim.",
-    },
-  },
-  {
-    title: { tr: "Tek işlemde kapanır", en: "One transaction settles" },
-    text: {
-      tr: "Kapanış işlemi her faturayı ve her firmanın bakiyesini kontrol eder. Biri bile tutmazsa hiçbir token hareket etmez.",
-      en: "The settling transaction checks every invoice and every firm’s position. If one check fails, no token moves.",
-    },
-  },
-  {
-    title: { tr: "Pim eksik halkayı tamamlar", en: "Pim lends the missing link" },
-    text: {
-      tr: "Nakdi yetmeyen firma onaylı alacaklarına karşılık Pim Kasası’ndan çeker. Sonraki ödemesi önce kasaya döner.",
-      en: "A firm short of cash draws from the Pim vault against its accepted receivables. Its next payout repays the vault first.",
-    },
-  },
-];
+/** How far the story has scrolled, 0 → 1. One value drives the planet and the network. */
+function useStoryProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    let last = -1;
+    const measure = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const next = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+      if (Math.abs(next - last) < 0.001) return;
+      last = next;
+      setP(next);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    measure();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return { ref, p };
+}
 
 export default function Home() {
   const t = useT();
   const { lang } = useLang();
   const eur = (u: bigint) => formatEur(u, lang);
-  const pct = (bps: number) => (lang === "tr" ? `%${(bps / 100).toLocaleString("tr-TR")}` : `${bps / 100}%`);
-  // Marmara's accepted receivables when round 2 opens, and the credit line the contract gives against them.
-  const marmaraReceivable = INVOICES.reduce(
-    (sum, inv, i) => (inv.seller === "marmara" ? sum + (STORY.start[i] as bigint) - (STORY.round1.x[i] as bigint) : sum),
-    0n,
-  );
-  const capUnits = BigInt(CLUSTER.creditCapEur) * 1_000_000n;
-  const byLtv = (marmaraReceivable * BigInt(CLUSTER.ltvBps)) / 10_000n;
-  const marmaraLine = byLtv < capUnits ? byLtv : capUnits;
+  const { ref, p } = useStoryProgress();
+  const closed = STORY.round1.closed + STORY.round2.closed;
+  const cash = STORY.round2.ownCash + STORY.round2.pim;
+  const ltv = lang === "tr" ? `%${CLUSTER.ltvBps / 100}` : `${CLUSTER.ltvBps / 100}%`;
 
   return (
-    <>
-      <Hero />
+    <div style={{ position: "relative" }}>
+      <Planet p={p} />
 
-      <section className="section problem">
-        <div className="wrap">
-          <div className="problem-lead">
-            <div>
-              <h2>{t({ tr: "Bir halka kopunca bütün zincir kopuyor", en: "When one link fails, the whole chain fails" })}</h2>
-              <p className="lede">
-                {t({
-                  tr: "Türk iş dünyası çok taraflı ödemeyi zaten yapıyor: aldığı çeki ciro edip tedarikçisine veriyor. Ama kâğıt, zincirin her halkasına bağlı.",
-                  en: "Turkish firms already settle across many parties: they endorse the cheque they received to their supplier. But the paper hangs on every link.",
-                })}
-              </p>
-              <p className="big-figure num">
-                {lang === "tr" ? (
-                  <>
-                    308
-                    <br />
-                    milyar&nbsp;TL
-                  </>
-                ) : (
-                  "₺308\u00a0bn"
-                )}
-              </p>
-              <p>
-                {t({
-                  tr: "Ocak–Ekim 2026 arasında karşılıksız çıkan çek tutarı; bir yıl öncesinden %49 fazla.",
-                  en: "Bounced cheques from January to October 2026, up 49% on a year earlier.",
-                })}{" "}
-                <a className="source" href="https://www.alomaliye.com/?p=194409">
-                  {t({ tr: "Kaynak: TBB Risk Merkezi", en: "Source: TBB Risk Merkezi" })}
-                </a>
-              </p>
+      <div className="story wrap" ref={ref}>
+        <div className="story-col">
+          <section className="hero">
+            <div className="eyebrow fade-in" style={{ animationDelay: ".1s" }}>
+              {t({ tr: "Tedarik zinciri mahsubu · Avalanche", en: "Supply-chain set-off · Avalanche" })}
             </div>
-            <Cheque />
-          </div>
-
-          <div className="facts">
-            <div className="fact">
-              <p className="fact-figure num">{t({ tr: "60–95\u00a0gün", en: "60–95\u00a0days" })}</p>
-              <p>
-                {t({
-                  tr: "Hızlı tüketimde ortalama ödeme vadesi, 2025. 2021’de 45–60 gündü; dayanıklı tüketimde 110–120 güne çıktı.",
-                  en: "Average payment terms in fast-moving consumer goods, 2025, up from 45–60 days in 2021; 110–120 days in durables.",
-                })}{" "}
-                <a className="source" href="https://www.capital.com.tr/is-dunyasi/arastirmalar/satis-var-tahsilat-yok">
-                  {t({ tr: "Kaynak: Capital", en: "Source: Capital" })}
-                </a>
-              </p>
-              <TermsChart />
-            </div>
-            <div className="fact">
-              <p className="fact-figure num">{t({ tr: "%40,1", en: "40.1%" })}</p>
-              <p>
-                {t({
-                  tr: "TL ticari kredi faizi. Alacağını bekleyen firma ya bu faizle borçlanıyor ya da kendi tedarikçisini bekletiyor.",
-                  en: "Commercial lira loan rate. A firm waiting for its receivables borrows at this rate or makes its own suppliers wait.",
-                })}{" "}
-                <a className="source" href="https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Ozetleri/DUY2026-05">
-                  {t({ tr: "Kaynak: TCMB", en: "Source: TCMB" })}
-                </a>
-              </p>
-              <CarryChart />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap">
-          <h2>{t({ tr: "Bir tur nasıl kapanır", en: "How a round closes" })}</h2>
-          <p className="lede">
-            {t({
-              tr: "Kümedeki firmalar faturalarını zincire kaydeder. Bir tur açıldığında hepsi tek bir hesapta buluşur.",
-              en: "Firms in a cluster record their invoices on chain. When a round opens, all of them meet in one calculation.",
-            })}
-          </p>
-          <ol className="stations">
-            {STEPS.map((s, i) => (
-              <li key={s.title.en}>
-                <span className="station-mark num" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <StepIcon step={(i + 1) as 1 | 2 | 3 | 4} />
-                <h3>{t(s.title)}</h3>
-                <p>{t(s.text)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section pim">
-        <div className="wrap pim-grid">
-          <div>
-            <h2>{t({ tr: "Düğümü çözen pim", en: "The pin that frees the knot" })}</h2>
-            <blockquote className="legend">
+            <h1 className="fade-in" style={{ animationDelay: ".25s" }}>
+              <span className="h-night">
+                {t({ tr: "Borç düğümünü ", en: "Untie the debt knot in " })}
+                <em>{t({ tr: "tek işlemde", en: "one transaction." })}</em>
+                {t({ tr: " çöz.", en: "" })}
+              </span>
+              <span className="h-ivory">
+                {t({ tr: "Düğümü ", en: "The " })}
+                <em>{t({ tr: "pim çözer.", en: "pin unties it." })}</em>
+              </span>
+            </h1>
+            <p className="lead fade-in" style={{ animationDelay: ".4s" }}>
               {t({
-                tr: "Bir anlatıma göre İskender düğümü kesmedi. Arabanın okundaki pimi çekti; ipin uçları ortaya çıktı ve düğüm çözüldü.",
-                en: "In one account Alexander did not cut the knot. He drew the linchpin from the wagon’s pole; the ends of the cord came free and the knot came undone.",
-              })}
-            </blockquote>
-            <p className="small">
-              {t({
-                tr: "Aristobulos’un anlatımı, Plutarkhos ve Arrianos’ta aktarılır. Gordion, Ankara’nın güneybatısındaki Frig başkentidir. ",
-                en: "Aristobulus’s account, as told by Plutarch and Arrian. Gordion is the Phrygian capital south-west of Ankara. ",
-              })}
-              <a href="https://en.wikipedia.org/wiki/Gordian_Knot">{t({ tr: "Kaynak", en: "Source" })}</a>
-            </p>
-            <Linchpin />
-          </div>
-          <div>
-            <p className="lede">
-              {t({
-                tr: "Gordion’da o pim, Pim Kasası. Bir zincir kendi nakdiyle kapanamadığında kasa, sıkışan firmaya onaylı alacaklarına karşılık, kapanış işleminin içinde kredi verir. Firmanın bir sonraki ödemesi önce kasaya döner.",
-                en: "In Gordion that pin is the Pim vault. When a chain cannot close on its own cash, the vault lends to the firm that is short, against its accepted receivables, inside the settling transaction. The firm’s next payout repays the vault first.",
+                tr: "Gordion, ödenmemiş faturaların içindeki halkaları bulur, birbirini götüreni tek işlemde mahsup eder; nakdi yetmeyen halkayı Pim Kasası tamamlar. Her tur Avalanche’ta kayıtlı.",
+                en: "Gordion finds the loops inside a web of unpaid invoices, sets off what cancels in one transaction, and lets the Pim vault lend to the link that falls short. Every round is on record on Avalanche.",
               })}
             </p>
-            <CreditLineChart receivable={marmaraReceivable} line={marmaraLine} drawn={STORY.round2.pim} />
-            <dl className="terms">
-              <dt>{t({ tr: "Kredi sınırı", en: "Credit line" })}</dt>
-              <dd>
-                {t({ tr: "Onaylı alacakların ", en: "" })}
-                <span className="figure num">{pct(CLUSTER.ltvBps)}</span>
-                {t({ tr: "’si, en çok ", en: " of accepted receivables, at most " })}
-                <span className="figure num">{eur(capUnits)}</span>
-              </dd>
-              <dt>{t({ tr: "Ücret", en: "Fee" })}</dt>
-              <dd>
-                {t({ tr: "Çekilen tutarın ", en: "" })}
-                <span className="figure num">{pct(CLUSTER.feeBps)}</span>
-                {t({ tr: "’i, geri ödemeyle kasaya kalır", en: " of the amount drawn, paid to the vault with the repayment" })}
-              </dd>
-              <dt>{t({ tr: "Kasa payı", en: "Vault share" })}</dt>
-              <dd>
-                {t({
-                  tr: "ERC-4626. Ücretler payın değerini artırır; çekim yalnızca kasada boşta duran tutar kadar yapılır.",
-                  en: "ERC-4626. Fees raise the share price; withdrawals are limited to what sits idle in the vault.",
-                })}
-              </dd>
+            <div className="btns fade-in" style={{ animationDelay: ".55s" }}>
+              <Link className="btn" href="/sandbox">
+                {t({ tr: "Sandbox’ı aç", en: "Open the sandbox" })}
+              </Link>
+              <Link className="btn ghost" href="/audit">
+                {t({ tr: "Denetimi oku", en: "Read the audit" })}
+              </Link>
+            </div>
+            <div className="hint fade-in" style={{ animationDelay: ".7s" }}>
+              {t({ tr: "Aşağı kaydırın ↓ demo küme çözülsün", en: "Scroll ↓ to untie the demo cluster" })}
+            </div>
+          </section>
+
+          <section className="step">
+            <div className="k">{t({ tr: "01 — DÜĞÜM", en: "01 — THE KNOT" })}</div>
+            <h2>{t({ tr: "Herkes herkese borçlu.", en: "Everyone owes everyone." })}</h2>
+            <p>
+              {t({
+                tr: `Aynı tedarik zincirindeki altı firma, ${eur(STORY.totalDebt)} tutarında onaylı faturanın üzerinde oturuyor. Her biri önce ötekinin ödemesini bekliyor.`,
+                en: `Six firms in one supply chain sit on ${eur(STORY.totalDebt)} of accepted invoices. Each one waits for someone else to pay first.`,
+              })}
+            </p>
+          </section>
+          <section className="step">
+            <div className="k">{t({ tr: "02 — MAHSUP", en: "02 — SET-OFF" })}</div>
+            <h2>{t({ tr: "Sadece dönen para.", en: "Money that only goes in circles." })}</h2>
+            <p>
+              {t({
+                tr: `Solver fatura ağındaki halkaları bulur: A B’ye, B C’ye, C A’ya borçlu. Gordion kontratı onları tek işlemde mahsup eder. 1. tur ${eur(STORY.round1.closed)} borcu hiç nakit kullanmadan kapatır.`,
+                en: `The solver finds the loops in the invoice network: A owes B, B owes C, C owes A. The Gordion contract sets them off in one transaction. Round 1 closes ${eur(STORY.round1.closed)} without any cash.`,
+              })}
+            </p>
+          </section>
+          <section className="step">
+            <div className="k">{t({ tr: "03 — PİM", en: "03 — THE PIN" })}</div>
+            <h2>{t({ tr: "Eksik halkaya pim.", en: "A pin for the missing link." })}</h2>
+            <p>
+              {t({
+                tr: `2. turda Kervan ${eur(STORY.round2.ownCash)} nakit getirir. Marmara’nın eksiğini Pim Kasası, onaylı alacaklarının ${ltv}’sine kadar, aynı işlemin içinde ${eur(STORY.round2.pim)} krediyle tamamlar. Bu turda ${eur(STORY.round2.closed)} kapanır.`,
+                en: `In round 2 Kervan brings ${eur(STORY.round2.ownCash)} of cash. The Pim vault lends Marmara the ${eur(STORY.round2.pim)} it is short, up to ${ltv} of its accepted receivables, inside the same transaction. The round closes ${eur(STORY.round2.closed)}.`,
+              })}
+            </p>
+          </section>
+          <section className="step">
+            <div className="k">{t({ tr: "04 — KALAN", en: "04 — WHAT IS LEFT" })}</div>
+            <h2>{t({ tr: "Sadece kalan bekler.", en: "Only the rest waits." })}</h2>
+            <p>
+              {t({
+                tr: `İki turda ${eur(closed)} borç kapandı; yalnızca ${eur(cash)} nakit hareket etti. Kalan ${eur(STORY.remaining)} sonraki tura kalır; Marmara’nın kredisi ilk tahsilatından kasaya döner.`,
+                en: `Two rounds closed ${eur(closed)} of debt while only ${eur(cash)} of cash moved. The remaining ${eur(STORY.remaining)} waits for the next round; Marmara’s credit is repaid from its first payout.`,
+              })}
+            </p>
+          </section>
+
+          <section className="stats" aria-label={t({ tr: "Demo kümenin sonuçları", en: "Demo cluster results" })}>
+            <div className="top">
+              <span>{t({ tr: "DEMO KÜME · SİMÜLASYON", en: "DEMO CLUSTER · SIMULATION" })}</span>
+              <span>{t({ tr: "AVALANCHE FUJI TEST AĞI", en: "AVALANCHE FUJI TESTNET" })}</span>
+            </div>
+            <dl className="grid">
+              <div>
+                <dt>{t({ tr: "Kümedeki onaylı faturalar", en: "Accepted invoices in the cluster" })}</dt>
+                <dd className="num">{eur(STORY.totalDebt)}</dd>
+              </div>
+              <div>
+                <dt>{t({ tr: "İki turda kapandı", en: "Closed in two rounds" })}</dt>
+                <dd className="g num">{eur(closed)}</dd>
+              </div>
+              <div>
+                <dt>
+                  {t({
+                    tr: `Hareket eden nakit (${eur(STORY.round2.ownCash)} nakit, ${eur(STORY.round2.pim)} Pim)`,
+                    en: `Cash that moved (${eur(STORY.round2.ownCash)} cash, ${eur(STORY.round2.pim)} Pim)`,
+                  })}
+                </dt>
+                <dd className="num">{eur(cash)}</dd>
+              </div>
+              <div>
+                <dt>{t({ tr: "Hâlâ açık", en: "Still outstanding" })}</dt>
+                <dd className="num">{eur(STORY.remaining)}</dd>
+              </div>
             </dl>
-            <div className="hero-actions">
-              <Link href="/sandbox" className="button button-primary">
-                {t({ tr: "Zinciri sandbox’ta çöz", en: "Untie the chain in the sandbox" })}
-              </Link>
-              <Link href="/vault" className="text-link">
-                {t({ tr: "Pim Kasası’nı aç", en: "Open the Pim vault" })}
+          </section>
+
+          <section className="built">
+            <h2>
+              {t({ tr: "", en: "Built for " })}
+              <em>Avalanche</em>
+              {t({ tr: " için yapıldı.", en: "." })}
+            </h2>
+            <div className="row">
+              <div className="k">C-CHAIN</div>
+              <div>
+                <h3>{t({ tr: "Tek işlem: ya hepsi ya hiçbiri", en: "One transaction: all or nothing" })}</h3>
+                <p>
+                  {t({
+                    tr: "Gordion kontratı solver’ın planını tek bir C-Chain işleminde uygular. Her fatura ve her firmanın bakiyesi kontrol edilir; biri bile tutmazsa hiçbir token hareket etmez.",
+                    en: "The Gordion contract applies the solver’s plan in one C-Chain transaction. Every invoice and every firm’s balance is checked; if one check fails, no token moves.",
+                  })}
+                </p>
+              </div>
+            </div>
+            <div className="row">
+              <div className="k">PİM · ERC-4626</div>
+              <div>
+                <h3>{t({ tr: "Eksik halkayı kasa tamamlar", en: "The vault lends the missing link" })}</h3>
+                <p>
+                  {t({
+                    tr: `Pim Kasası, nakdi yetmeyen firmaya onaylı alacaklarının ${ltv}’sine kadar aynı işlemin içinde kredi verir. Firmanın sonraki tahsilatı önce kasaya döner; ücretler kasa payının değerini artırır.`,
+                    en: `The Pim vault lends a firm that is short up to ${ltv} of its accepted receivables, inside the same transaction. The firm’s next payout repays the vault first; fees raise the value of a vault share.`,
+                  })}
+                </p>
+              </div>
+            </div>
+            <div className="row">
+              <div className="k">{t({ tr: "DENETİM", en: "AUDIT" })}</div>
+              <div>
+                <h3>{t({ tr: "Her adım kayıtta", en: "Every step on the record" })}</h3>
+                <p>
+                  {t({ tr: "Kontratlar Fuji’de yayında ve Snowtrace’te doğrulanmış: ", en: "The contracts are live on Fuji and verified on Snowtrace: " })}
+                  <a href={addressUrl(ADDRESSES.gordion)}>Gordion</a>, <a href={addressUrl(ADDRESSES.pimVault)}>{t({ tr: "Pim Kasası", en: "Pim vault" })}</a>,{" "}
+                  <a href={addressUrl(ADDRESSES.token)}>tEUR</a>.{" "}
+                  {t({
+                    tr: "Her fatura, tur ve kredi herkesin kontrol edebileceği bir iz bırakır.",
+                    en: "Every invoice, round and loan leaves a trail anyone can check.",
+                  })}
+                </p>
+              </div>
+            </div>
+            <div className="btns" style={{ paddingTop: 16 }}>
+              <Link className="btn" href="/sandbox">
+                {t({ tr: "Sandbox’ı aç", en: "Open the sandbox" })}
               </Link>
             </div>
-          </div>
+          </section>
         </div>
-      </section>
-    </>
+
+        <Network p={p} />
+      </div>
+    </div>
   );
 }

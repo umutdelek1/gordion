@@ -1,13 +1,18 @@
 "use client";
+
 import { useT } from "@/lib/i18n";
-export default function Vault() {
+
+export default function Page() {
   const t = useT();
   return (
-    <section className="section">
-      <div className="wrap">
-      <h2>{t({ tr: "Pim Kasası sayfası hazırlanıyor", en: "The Pim vault page is being built" })}</h2>
-      <p className="lede">{t({ tr: "Kasadaki likidite, borçtaki tutar ve pay değeri burada olacak.", en: "Vault liquidity, amount lent and share value will live here." })}</p>
-      </div>
+    <section className="page wrap">
+      <h2>{t({ tr: "Pim Kasası", en: "Pim vault" })}</h2>
+      <p className="lead">
+        {t({
+          tr: "Kasaya yatırılan tEUR, kümedeki firmalara tur içinde kredi olarak verilir. Kasa sayfası hazırlanıyor.",
+          en: "tEUR deposited in the vault is lent to cluster firms inside a round. The vault page is being built.",
+        })}
+      </p>
     </section>
   );
 }

@@ -1,13 +1,18 @@
 "use client";
+
 import { useT } from "@/lib/i18n";
-export default function Audit() {
+
+export default function Page() {
   const t = useT();
   return (
-    <section className="section">
-      <div className="wrap">
-      <h2>{t({ tr: "Denetim sayfası hazırlanıyor", en: "The audit page is being built" })}</h2>
-      <p className="lede">{t({ tr: "Bir round’u cüzdan olmadan zincirden doğrulama burada olacak.", en: "Checking a round from chain data, without a wallet, will live here." })}</p>
-      </div>
+    <section className="page wrap">
+      <h2>{t({ tr: "Denetim", en: "Audit" })}</h2>
+      <p className="lead">
+        {t({
+          tr: "Her fatura, tur ve kredi işleminin Snowtrace bağlantılarıyla listesi burada olacak.",
+          en: "Every invoice, round and loan transaction, with Snowtrace links, will be listed here.",
+        })}
+      </p>
     </section>
   );
 }

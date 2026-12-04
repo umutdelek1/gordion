@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
+import { THEME_BOOT, ThemeProvider } from "@/lib/theme";
 import { SiteFooter, SiteHeader } from "@/components/Chrome";
 
 export const metadata: Metadata = {
@@ -11,20 +12,25 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f5f1",
+  themeColor: "#0a0908",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="tr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
-        <LangProvider>
-          <SiteHeader />
-          <main id="main" tabIndex={-1}>
-            {children}
-          </main>
-          <SiteFooter />
-        </LangProvider>
+        <ThemeProvider>
+          <LangProvider>
+            <SiteHeader />
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <SiteFooter />
+          </LangProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

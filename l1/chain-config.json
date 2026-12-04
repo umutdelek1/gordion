@@ -1,0 +1,9 @@
+{
+  "eth-apis": [
+    "eth",
+    "eth-filter",
+    "net",
+    "web3"
+  ],
+  "pruning-enabled": true
+}

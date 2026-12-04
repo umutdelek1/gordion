@@ -33,6 +33,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Consortium L1 configuration
+        run: node ../../l1/check.mjs
 
   app:
     runs-on: ubuntu-latest

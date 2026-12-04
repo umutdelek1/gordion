@@ -31,24 +31,24 @@
       "name": "Gordion",
       "role": "Clusters, members, invoices, rounds; atomic settle with Pim draws; claims that repay Pim loans first",
       "chainId": 43113,
-      "address": "0x9CF431B1e27cc779622F524a7De8FaC74614B384",
-      "deployTx": "0x38ba8c0bbf4ad8894f71c82aab17f61fefc47953b64b5e8446fdf446d6cda4ac",
+      "address": "0x16c99061e4447FE0BA3f31ca0DF88C3157728558",
+      "deployTx": "0xe3ec157ca2b2f30e44302dc91e3ef7547f6e4af6d148c5adbdd997a48fe4a4e3",
       "verified": true
     },
     {
       "name": "PimVault",
       "role": "ERC-4626 vault of the settlement token; lends to Gordion inside settle; withdrawals limited to idle assets",
       "chainId": 43113,
-      "address": "0x0DCb682BD5f014673A31bCD7Fe2C3Ad874E3b110",
-      "deployTx": "0xc64169d3807e9a548f55bf04b0d0f008b3e30bce3ff3e0547ba7a9dabced698d",
+      "address": "0x7046420DcF608294CBE932d24a8A95a6f3855f68",
+      "deployTx": "0xa2e38aa59f78a276e9935c2daef4a204adfeea9180cceb69eea172125fe1dff0",
       "verified": true
     },
     {
       "name": "GordionTestToken",
       "role": "tEUR: 6-decimal test settlement token for the Fuji sandbox",
       "chainId": 43113,
-      "address": "0x69B32d4E2599bF655A50A776502F9d6ac16ed83b",
-      "deployTx": "0x0b4f664bf8a722cbf117b22df1d39ef414badf551c3a811fd85618292f38bc08",
+      "address": "0x433a680ee5c638f15801B2e6a60af2F57F9cb729",
+      "deployTx": "0x48218acb09dfb9546533ee331c111403072e66fff209b7d89c969c85c02f1b55",
       "verified": true
     }
   ],
@@ -56,42 +56,42 @@
     {
       "what": "Pim vault wired to Gordion as its only borrower",
       "chainId": 43113,
-      "txHash": "0xb2539b06d2a2bd97fb378ca87c2ed11e8188e33b13d85c8570d9e06e3bcc9d3e"
+      "txHash": "0x6cfa3ef0901df1282d1f42ccb21244635412500704747f02c419f3d9b5d24c23"
     },
     {
       "what": "Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault (ERC-4626 shares minted)",
       "chainId": 43113,
-      "txHash": "0x5716fe9582e1ff035fee09e56e0e9c468894a08fb3e1d41c79cd58c7663adb07"
+      "txHash": "0x3661aefa0d3ff1c971e321eb813637059c623c1e80e2ed1bfd117495aaa9e1cd"
     },
     {
       "what": "Demo cluster created: six fictional textile firms, Pim vault bound to it for good",
       "chainId": 43113,
-      "txHash": "0xa1e7bd7daff1a74ffee88fd5ea3bc82a5d3790455596c0aa035feb996f3787f1"
+      "txHash": "0x57d46d4e5829eb4d0e017c4e61495784f6ba99bdf6366aa9e518a044e5899d09"
     },
     {
       "what": "Round 1: EUR 33,800 of invoices set off in one transaction, no cash moved (simulation on tEUR)",
       "chainId": 43113,
-      "txHash": "0xa2cd92423525df0d764640c48cafeb17b9ac9aa98346b1dda4f718726935509d"
+      "txHash": "0x1a6791014aecc3801ecf4f8dc8d0050720a78745c891ab8c8b6df635e06dc2db"
     },
     {
       "what": "Round 2: EUR 133,900 closed with EUR 30,000 of Arasta's cash and a EUR 22,000 Pim draw inside the same settle",
       "chainId": 43113,
-      "txHash": "0x170501388596097531e77b500ee9e9fc6ea2084b70957241f7f55505f581381f"
+      "txHash": "0xade20307c7eb0d5c37dc82497365f3c9ff20b60f41cadc5bc56e7a8f2d3bfd57"
     },
     {
       "what": "Round 3: the remaining EUR 62,300 closed with EUR 44,000 of cash; every invoice of the demo is now paid",
       "chainId": 43113,
-      "txHash": "0xb4f6664e2dfd0c93fae1ecb0332e3773e664a68f926371fc30f3831fe8acfd2d"
+      "txHash": "0x7ee4faa45569b67c4ca025808516d7ecabcc83e71623fb3dae0b630e64476d16"
     },
     {
       "what": "Teyel's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee); the pimEUR share price rises",
       "chainId": 43113,
-      "txHash": "0xe8061fbb5a5b82dea22237af400cb2a6a356ff715705c4144d77af074317bdd8"
+      "txHash": "0x063d752399ffcc9f9ae59281d226d5042a50392e34c94a5a7f1a3ca45c1ca072"
     },
     {
       "what": "Round 4 opened and left open, so the sandbox can simulate settles against live state",
       "chainId": 43113,
-      "txHash": "0x119bb9486a548f0f1e02cf00dcc8e9d2823784ff3ee0c98a492371f006ffa600"
+      "txHash": "0xcd794b8a48b072a2cfd41dafed2ac40f9ddf7952763cb9526ec6b97a3b6b5316"
     }
   ],
   "mocked": [

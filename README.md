@@ -74,9 +74,9 @@ and the explorer for verified source. If your project deploys nothing, write
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| Avalanche Fuji | `Gordion`: clusters, invoices, rounds, atomic settle with Pim draws, claims | `0x9CF431B1e27cc779622F524a7De8FaC74614B384` | [Snowtrace](https://testnet.snowtrace.io/address/0x9CF431B1e27cc779622F524a7De8FaC74614B384) · [deploy tx](https://testnet.snowtrace.io/tx/0x38ba8c0bbf4ad8894f71c82aab17f61fefc47953b64b5e8446fdf446d6cda4ac) | Yes |
-| Avalanche Fuji | `PimVault`: ERC-4626 liquidity vault, Gordion is its only borrower | `0x0DCb682BD5f014673A31bCD7Fe2C3Ad874E3b110` | [Snowtrace](https://testnet.snowtrace.io/address/0x0DCb682BD5f014673A31bCD7Fe2C3Ad874E3b110) · [deploy tx](https://testnet.snowtrace.io/tx/0xc64169d3807e9a548f55bf04b0d0f008b3e30bce3ff3e0547ba7a9dabced698d) | Yes |
-| Avalanche Fuji | `GordionTestToken` (tEUR): 6-decimal test settlement token | `0x69B32d4E2599bF655A50A776502F9d6ac16ed83b` | [Snowtrace](https://testnet.snowtrace.io/address/0x69B32d4E2599bF655A50A776502F9d6ac16ed83b) · [deploy tx](https://testnet.snowtrace.io/tx/0x0b4f664bf8a722cbf117b22df1d39ef414badf551c3a811fd85618292f38bc08) | Yes |
+| Avalanche Fuji | `Gordion`: clusters, invoices, rounds, atomic settle with Pim draws, claims | `0x16c99061e4447FE0BA3f31ca0DF88C3157728558` | [Snowtrace](https://testnet.snowtrace.io/address/0x16c99061e4447FE0BA3f31ca0DF88C3157728558) · [deploy tx](https://testnet.snowtrace.io/tx/0xe3ec157ca2b2f30e44302dc91e3ef7547f6e4af6d148c5adbdd997a48fe4a4e3) | Yes |
+| Avalanche Fuji | `PimVault`: ERC-4626 liquidity vault, Gordion is its only borrower | `0x7046420DcF608294CBE932d24a8A95a6f3855f68` | [Snowtrace](https://testnet.snowtrace.io/address/0x7046420DcF608294CBE932d24a8A95a6f3855f68) · [deploy tx](https://testnet.snowtrace.io/tx/0xa2e38aa59f78a276e9935c2daef4a204adfeea9180cceb69eea172125fe1dff0) | Yes |
+| Avalanche Fuji | `GordionTestToken` (tEUR): 6-decimal test settlement token | `0x433a680ee5c638f15801B2e6a60af2F57F9cb729` | [Snowtrace](https://testnet.snowtrace.io/address/0x433a680ee5c638f15801B2e6a60af2F57F9cb729) · [deploy tx](https://testnet.snowtrace.io/tx/0x48218acb09dfb9546533ee331c111403072e66fff209b7d89c969c85c02f1b55) | Yes |
 
 ### 3.2 Transactions the demo shows
 
@@ -86,14 +86,14 @@ and on the [audit page](https://gordion-three.vercel.app/audit).
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xb2539b06d2a2bd97fb378ca87c2ed11e8188e33b13d85c8570d9e06e3bcc9d3e) |
-| Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x5716fe9582e1ff035fee09e56e0e9c468894a08fb3e1d41c79cd58c7663adb07) |
-| Demo cluster created (six textile firms); the Pim vault is bound to it for good | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa1e7bd7daff1a74ffee88fd5ea3bc82a5d3790455596c0aa035feb996f3787f1) |
-| Round 1: €33,800 of invoices set off, no cash moved | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa2cd92423525df0d764640c48cafeb17b9ac9aa98346b1dda4f718726935509d) |
-| Round 2: €133,900 closed with €30,000 of a retailer's cash and a €22,000 Pim draw inside the same settle | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x170501388596097531e77b500ee9e9fc6ea2084b70957241f7f55505f581381f) |
-| Round 3: the remaining €62,300 closed with €44,000 of cash; every demo invoice is paid | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xb4f6664e2dfd0c93fae1ecb0332e3773e664a68f926371fc30f3831fe8acfd2d) |
-| The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xe8061fbb5a5b82dea22237af400cb2a6a356ff715705c4144d77af074317bdd8) |
-| Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x119bb9486a548f0f1e02cf00dcc8e9d2823784ff3ee0c98a492371f006ffa600) |
+| Pim vault wired to Gordion as its only borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x6cfa3ef0901df1282d1f42ccb21244635412500704747f02c419f3d9b5d24c23) |
+| Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x3661aefa0d3ff1c971e321eb813637059c623c1e80e2ed1bfd117495aaa9e1cd) |
+| Demo cluster created (six textile firms); the Pim vault is bound to it for good | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x57d46d4e5829eb4d0e017c4e61495784f6ba99bdf6366aa9e518a044e5899d09) |
+| Round 1: €33,800 of invoices set off, no cash moved | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x1a6791014aecc3801ecf4f8dc8d0050720a78745c891ab8c8b6df635e06dc2db) |
+| Round 2: €133,900 closed with €30,000 of a retailer's cash and a €22,000 Pim draw inside the same settle | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xade20307c7eb0d5c37dc82497365f3c9ff20b60f41cadc5bc56e7a8f2d3bfd57) |
+| Round 3: the remaining €62,300 closed with €44,000 of cash; every demo invoice is paid | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x7ee4faa45569b67c4ca025808516d7ecabcc83e71623fb3dae0b630e64476d16) |
+| The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x063d752399ffcc9f9ae59281d226d5042a50392e34c94a5a7f1a3ca45c1ca072) |
+| Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xcd794b8a48b072a2cfd41dafed2ac40f9ddf7952763cb9526ec6b97a3b6b5316) |
 
 ### 3.3 Own Avalanche L1
 

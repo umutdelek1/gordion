@@ -88,6 +88,40 @@
   box-sizing: border-box;
 }
 
+/* Scrollbar in the page's own colours: no grey track, a thin thumb in the rule tone. */
+html {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) var(--bg);
+}
+
+html.theme-ivory {
+  color-scheme: light;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
 html,
 body {
   margin: 0;

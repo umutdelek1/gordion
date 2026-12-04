@@ -81,3 +81,8 @@ active step when one finishes, so the left column no longer grows with every ste
 titles). On chain, rounds 2 and 3 use a 12 s funding window (was 25 s; the contract's minimum is 10 s), reads that ran
 one after another now go out together, receipts are polled every 350 ms and chain-clock waits tick every 500 ms. The
 15 s veto window stays: the contract's minimum, and round 1 can only include invoices past it at the round's cutoff.
+
+**Autoplay (5 Dec):** a bar at the top of `/play`'s steps ("In a hurry?") runs the remaining steps in order with the
+same functions as the buttons (the e-invoice step reads the bundled UBL-TR sample the same way the upload does), stops
+after a step that fails (its error shows under it) or when the visitor asks it to stop after the current step. The
+manual path is unchanged.

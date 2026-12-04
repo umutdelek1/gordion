@@ -114,6 +114,8 @@ export default function PlayPage() {
   const [drip, setDrip] = useState<boolean | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const cancel = useRef({ cancelled: false });
+  const [auto, setAuto] = useState(false);
+  const autoStop = useRef(false);
 
   const save = saveRef.current;
   const stage: Stage = save?.stage ?? "new";
@@ -254,6 +256,84 @@ export default function PlayPage() {
       </p>
     ) : null;
 
+  /** Step 1: gas from the site's server to the operator, then the operator funds the six firms. */
+  const gasStep = async (s: LiveSave) => {
+    let bal = await publicClient.getBalance({ address: who(s).operator.address });
+    if (bal < NEEDED) {
+      if (!drip) throw new Error(t({ tr: "Gas sunucusu kapalı. Aşağıdaki adrese faucet’ten test AVAX gönder, sonra tekrar bas.", en: "The gas server is off. Send test AVAX to the address above from the faucet, then press again." }));
+      const r = await askDrip(who(s).operator.address);
+      if (!r.ok) throw new Error(t({ tr: `Gas sunucusu gönderemedi (${r.error}). Faucet’i kullanabilirsin.`, en: `The gas server could not send (${r.error}). You can use the faucet.` }));
+      if (r.hash) report({ label: "AVAX for gas → operator", state: "sent", hash: r.hash });
+      for (let i = 0; i < 120 && bal < NEEDED; i++) {
+        await new Promise((x) => setTimeout(x, 500));
+        bal = await publicClient.getBalance({ address: who(s).operator.address });
+      }
+      if (bal < NEEDED) throw new Error(t({ tr: "Gas henüz gelmedi.", en: "The gas has not arrived yet." }));
+      report({ label: "AVAX for gas → operator", state: "done", hash: r.hash });
+      if (r.hash) s.steps.push({ label: "AVAX for gas → operator", hash: r.hash, block: "0", ts: "0", ok: true });
+    }
+    await fundFirms(client, s, report);
+  };
+
+  /** Runs the remaining steps one after another with the same functions as the buttons; stops after a failed step. */
+  const autoplay = async () => {
+    autoStop.current = false;
+    setAuto(true);
+    try {
+      for (let guard = 0; guard < 20 && !autoStop.current; guard++) {
+        const s = saveRef.current;
+        if (!s || s.stage === "done") break;
+        const before = s.stage;
+        switch (before) {
+          case "new":
+            await act("gas", gasStep);
+            break;
+          case "funded":
+            await act("cluster", (x) => setUpCluster(client, x, report));
+            break;
+          case "cluster":
+            await act("invoices", (x) => writeInvoices(client, x, report));
+            break;
+          case "invoiced":
+            await act("upload", async (x) => writeUpload(client, x, await sampleUpload(), report));
+            break;
+          case "uploaded":
+            await act("accept", (x) => acceptAll(client, x, report));
+            break;
+          case "accepted":
+          case "r1-done":
+          case "r2-done": {
+            const n = before === "accepted" ? 1 : before === "r1-done" ? 2 : 3;
+            await act(`r${n}`, async (x) => {
+              await openRound(client, x, n, report, cancel.current);
+              await plan(n);
+            });
+            break;
+          }
+          case "r1-open":
+          case "r2-open":
+          case "r3-open": {
+            const n = before === "r1-open" ? 1 : before === "r2-open" ? 2 : 3;
+            await act(`r${n}`, async (x) => settle(client, x, n, await plan(n), report, cancel.current));
+            break;
+          }
+          case "r2-settled":
+          case "r3-settled": {
+            const n = before === "r2-settled" ? 2 : 3;
+            await act(`claim${n}`, (x) => claimAll(client, x, n, report));
+            break;
+          }
+          default:
+            autoStop.current = true;
+        }
+        // A step that did not move the stage failed; its error is shown under it.
+        if (saveRef.current?.stage === before) break;
+      }
+    } finally {
+      setAuto(false);
+    }
+  };
+
   return (
     <section className="page wrap audit play">
       <h2>{t({ tr: "Canlı dene", en: "Try it live" })}</h2>
@@ -266,6 +346,27 @@ export default function PlayPage() {
 
       <div className="play-grid">
         <div className="play-steps">
+          {stage !== "done" && (
+            <div className="autoplay" role="group" aria-label={t({ tr: "Otomatik oynat", en: "Autoplay" })}>
+              <div>
+                <div className="autoplay-k">{t({ tr: "ACELEN VARSA", en: "IN A HURRY?" })}</div>
+                <p>
+                  {auto
+                    ? t({ tr: "Adımlar sırayla çalışıyor; her işlem Fuji’de gerçek. Sayfa ilerleyen adımı takip eder.", en: "The steps are running in order; every transaction is real on Fuji. The page follows the step in progress." })
+                    : t({ tr: "Kalan adımları sırayla kendisi çalıştırır, yaklaşık iki dakika. İstediğin an durdurabilirsin.", en: "Runs the remaining steps in order by itself, about two minutes. Stop it whenever you like." })}
+                </p>
+              </div>
+              {auto ? (
+                <button className="btn ghost" type="button" onClick={() => (autoStop.current = true)}>
+                  {t({ tr: "Bu adımdan sonra dur", en: "Stop after this step" })}
+                </button>
+              ) : (
+                <button className="btn" type="button" disabled={!!busy} onClick={() => void autoplay()}>
+                  {t({ tr: "Otomatik oynat", en: "Autoplay" })}
+                </button>
+              )}
+            </div>
+          )}
           {/* 1 ------------------------------------------------------------------------------------------- gas */}
           <Step
             n={1}
@@ -294,23 +395,7 @@ export default function PlayPage() {
                     type="button"
                     disabled={!!busy}
                     onClick={() =>
-                      act("gas", async (s) => {
-                        let bal = await publicClient.getBalance({ address: who(s).operator.address });
-                        if (bal < NEEDED) {
-                          if (!drip) throw new Error(t({ tr: "Gas sunucusu kapalı. Aşağıdaki adrese faucet’ten test AVAX gönder, sonra tekrar bas.", en: "The gas server is off. Send test AVAX to the address above from the faucet, then press again." }));
-                          const r = await askDrip(who(s).operator.address);
-                          if (!r.ok) throw new Error(t({ tr: `Gas sunucusu gönderemedi (${r.error}). Faucet’i kullanabilirsin.`, en: `The gas server could not send (${r.error}). You can use the faucet.` }));
-                          if (r.hash) report({ label: "AVAX for gas → operator", state: "sent", hash: r.hash });
-                          for (let i = 0; i < 120 && bal < NEEDED; i++) {
-                            await new Promise((x) => setTimeout(x, 500));
-                            bal = await publicClient.getBalance({ address: who(s).operator.address });
-                          }
-                          if (bal < NEEDED) throw new Error(t({ tr: "Gas henüz gelmedi.", en: "The gas has not arrived yet." }));
-                          report({ label: "AVAX for gas → operator", state: "done", hash: r.hash });
-                          if (r.hash) s.steps.push({ label: "AVAX for gas → operator", hash: r.hash, block: "0", ts: "0", ok: true });
-                        }
-                        await fundFirms(client, s, report);
-                      })
+                      act("gas", gasStep)
                     }
                   >
                     {busy === "gas" ? t({ tr: "Gas geliyor…", en: "Getting gas…" }) : t({ tr: "Başla", en: "Start" })}
@@ -631,6 +716,26 @@ export default function PlayPage() {
       </div>
     </section>
   );
+}
+
+/**
+ * The sample e-invoice, read the same way the upload step reads it: dates moved to today (10 days overdue), parsed as
+ * UBL-TR, mapped onto the cluster's firms. Used by autoplay; it throws if the file does not map cleanly.
+ */
+async function sampleUpload(): Promise<Upload> {
+  const xml = await (await fetch("/samples/e-fatura-sezon.xml")).text();
+  const day = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10);
+  const dated = xml
+    .replace(/<cbc:IssueDate>[^<]*<\/cbc:IssueDate>/, `<cbc:IssueDate>${day(19)}</cbc:IssueDate>`)
+    .replace(/<cbc:PaymentDueDate>[^<]*<\/cbc:PaymentDueDate>/, `<cbc:PaymentDueDate>${day(10)}</cbc:PaymentDueDate>`);
+  const inv = parseUblTr(dated);
+  const firmOf = (name: string) => FIRMS.find((f) => f.name.toLocaleLowerCase("tr-TR") === name.trim().toLocaleLowerCase("tr-TR"))?.key;
+  const seller = firmOf(inv.seller.name);
+  const debtor = firmOf(inv.buyer.name);
+  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(inv.amount);
+  if (!seller || !debtor || !m || !inv.dueDate || inv.currency !== "EUR") throw new Error("sample e-invoice does not map onto the cluster");
+  const units = BigInt(m[1]!) * EUR + BigInt((m[2] ?? "").padEnd(2, "0")) * 10_000n;
+  return { number: inv.number.trim().toUpperCase(), seller, debtor, units, dueTs: BigInt(Math.floor(Date.parse(`${inv.dueDate}T00:00:00Z`) / 1000)) };
 }
 
 // ---------------------------------------------------------------------------------------------------- pieces

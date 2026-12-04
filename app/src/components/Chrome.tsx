@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme";
 import { ADDRESSES, addressUrl } from "@/lib/format";
 
 const NAV = [
+  { href: "/play", label: { tr: "Canlı dene", en: "Try it live" } },
   { href: "/sandbox", label: { tr: "Sandbox", en: "Sandbox" } },
   { href: "/vault", label: { tr: "Pim Kasası", en: "Pim vault" } },
   { href: "/audit", label: { tr: "Denetim", en: "Audit" } },

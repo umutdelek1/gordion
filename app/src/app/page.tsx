@@ -81,8 +81,11 @@ export default function Home() {
               })}
             </p>
             <div className="btns fade-in" style={{ animationDelay: ".55s" }}>
-              <Link className="btn" href="/sandbox">
-                {t({ tr: "Sandbox’ı aç", en: "Open the sandbox" })}
+              <Link className="btn" href="/play">
+                {t({ tr: "Canlı dene", en: "Try it live" })}
+              </Link>
+              <Link className="btn ghost" href="/sandbox">
+                {t({ tr: "Sandbox", en: "Sandbox" })}
               </Link>
               <Link className="btn ghost" href="/audit">
                 {t({ tr: "Denetimi oku", en: "Read the audit" })}
@@ -210,8 +213,11 @@ export default function Home() {
               </div>
             </div>
             <div className="btns" style={{ paddingTop: 16 }}>
-              <Link className="btn" href="/sandbox">
-                {t({ tr: "Sandbox’ı aç", en: "Open the sandbox" })}
+              <Link className="btn" href="/play">
+                {t({ tr: "Canlı dene", en: "Try it live" })}
+              </Link>
+              <Link className="btn ghost" href="/sandbox">
+                {t({ tr: "Sandbox", en: "Sandbox" })}
               </Link>
             </div>
           </section>

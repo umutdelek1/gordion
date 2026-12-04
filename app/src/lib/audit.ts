@@ -1,11 +1,11 @@
 // Reads the Fuji demo run back from the chain and checks it: every round's plan is recomputed by the solver from
 // on-chain data alone (invoices, budgets, cluster rules, loans) and compared leg by leg with what was settled.
 // Receipts are read by transaction hash, because the public Fuji RPC limits log queries to 100 blocks.
-import { solveRound } from "@gordion/solver";
 import { parseEventLogs, type Hex, type PublicClient, type TransactionReceipt } from "viem";
 import { gordionAbi } from "./abi";
 import { FIRMS, type FirmKey } from "./demo";
 import { ADDRESSES } from "./format";
+import { planRound } from "./plan";
 import RUN from "./run.json";
 
 export { RUN };
@@ -74,24 +74,37 @@ export interface Audit {
   clusterTx: Hex;
 }
 
-const firmByAdmin = new Map<string, FirmKey>(
-  Object.entries(RUN.firms).map(([k, v]) => [(v as { admin: string }).admin.toLowerCase(), k as FirmKey]),
-);
-export const firmOf = (admin: string): FirmKey => {
-  const f = firmByAdmin.get(admin.toLowerCase());
-  if (!f) throw new Error(`unknown member ${admin}`);
-  return f;
-};
-export const adminOf = (firm: FirmKey) => (RUN.firms as Record<string, { admin: Address }>)[firm]!.admin;
+/** What the audit needs to know about a run: the cluster, who is who, and the transactions by label. */
+export interface RunRecord {
+  clusterId: string;
+  firms: Record<string, { admin: string }>;
+  invoices: { number: string; id: string }[];
+  roundPolicy: Record<string, { credit: boolean }>;
+  steps: { label: string; hash: string }[];
+}
 
-const stepsBy = (pred: (label: string) => boolean) => RUN.steps.filter((s) => pred(s.label));
-const step = (label: string) => RUN.steps.find((s) => s.label === label);
+function indexRun(run: RunRecord) {
+  const byAdmin = new Map<string, FirmKey>(Object.entries(run.firms).map(([k, v]) => [v.admin.toLowerCase(), k as FirmKey]));
+  const firmOf = (admin: string): FirmKey => {
+    const f = byAdmin.get(admin.toLowerCase());
+    if (!f) throw new Error(`unknown member ${admin}`);
+    return f;
+  };
+  const adminOf = (firm: FirmKey) => run.firms[firm]!.admin as Address;
+  const stepsBy = (pred: (label: string) => boolean) => run.steps.filter((s) => pred(s.label));
+  const step = (label: string) => run.steps.find((s) => s.label === label);
+  return { firmOf, adminOf, stepsBy, step };
+}
+
+const demo = indexRun(RUN as unknown as RunRecord);
+export const firmOf = demo.firmOf;
+export const adminOf = demo.adminOf;
 
 const EUR = 1_000_000n;
-const DAY = 86_400n;
 
-export async function loadAudit(client: PublicClient): Promise<Audit> {
-  const clusterId = BigInt(RUN.clusterId);
+export async function loadAudit(client: PublicClient, run: RunRecord = RUN as unknown as RunRecord): Promise<Audit> {
+  const { firmOf, adminOf, stepsBy, step } = indexRun(run);
+  const clusterId = BigInt(run.clusterId);
   const wanted = [
     "createCluster",
     ...stepsBy((l) => l.startsWith("createInvoice ") || l.startsWith("acceptInvoice ")).map((s) => s.label),
@@ -123,7 +136,7 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
   };
 
   // Invoices, as created and accepted.
-  const numberOf = new Map<string, string>(RUN.invoices.map((i) => [i.id.toLowerCase(), i.number]));
+  const numberOf = new Map<string, string>(run.invoices.map((i) => [i.id.toLowerCase(), i.number]));
   const invoices: AuditInvoice[] = [];
   for (const s of stepsBy((l) => l.startsWith("createInvoice "))) {
     const e = events(s.label).find((x) => x.eventName === "InvoiceCreated");
@@ -177,7 +190,7 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
       cashUsed,
       pimUsed,
       openTx: step(`openRound ${r}`)?.hash as Hex | undefined,
-      credit: (RUN.roundPolicy as Record<string, { credit: boolean }>)[String(r)]?.credit ?? true,
+      credit: run.roundPolicy[String(r)]?.credit ?? true,
       budgets,
       legs: [],
       members: [],
@@ -202,45 +215,22 @@ export async function loadAudit(client: PublicClient): Promise<Audit> {
       }
 
       // The independent check: the solver, fed only with what the chain recorded before this settle.
-      const receivable = new Map<FirmKey, bigint>();
-      for (const inv of invoices) {
-        if (inv.acceptedAt === undefined) continue;
-        receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding.get(inv.id.toLowerCase()) ?? 0n));
-      }
-      const limit = (rec: bigint) => {
-        const byLtv = (rec * BigInt(rules.ltvBps)) / 10_000n;
-        return byLtv < rules.creditCap ? byLtv : rules.creditCap;
-      };
-      const line = (firm: FirmKey, sold: bigint) => {
-        const rec = receivable.get(firm) ?? 0n;
-        const l = limit(rec > sold ? rec - sold : 0n);
-        const o = owed.get(firm) ?? 0n;
-        return l > o ? l - o : 0n;
-      };
-      const eligible = invoices.filter(
-        (i) => i.acceptedAt !== undefined && i.acceptedAt + rules.eligibilityDelay <= cutoff && i.dueTs <= cutoff && (outstanding.get(i.id.toLowerCase()) ?? 0n) > 0n,
-      );
-      const plan = solveRound({
+      const plan = planRound({
         members: FIRMS.map((f) => adminOf(f.key)),
-        invoices: eligible.map((i) => ({
+        invoices: invoices.map((i) => ({
           id: i.id,
-          debtor: adminOf(i.debtor),
           seller: adminOf(i.seller),
+          debtor: adminOf(i.debtor),
           outstanding: outstanding.get(i.id.toLowerCase()) ?? 0n,
-          daysOverdue: Number((cutoff - i.dueTs) / DAY),
+          dueTs: i.dueTs,
+          acceptedAt: i.acceptedAt,
         })),
+        cutoff,
+        rules,
         budgets: Object.fromEntries(Object.entries(budgets).map(([k, v]) => [adminOf(k as FirmKey), v as bigint])),
-        ...(round.credit
-          ? {
-              credit: Object.fromEntries(FIRMS.map((f) => [adminOf(f.key), line(f.key, 0n)])),
-              creditAfterSold: (m: string, sold: bigint) => line(firmOf(m), sold),
-              loans: Object.fromEntries(FIRMS.map((f) => [adminOf(f.key), principal.get(f.key) ?? 0n])),
-              limitAfterSold: (m: string, sold: bigint) => {
-                const rec = receivable.get(firmOf(m)) ?? 0n;
-                return limit(rec > sold ? rec - sold : 0n);
-              },
-            }
-          : {}),
+        owed: Object.fromEntries([...owed].map(([k, v]) => [adminOf(k), v])),
+        principal: Object.fromEntries([...principal].map(([k, v]) => [adminOf(k), v])),
+        credit: round.credit,
       });
       const checkLegs = plan.legs.map((l) => {
         const inv = invoiceById.get(l.invoiceId.toLowerCase())!;

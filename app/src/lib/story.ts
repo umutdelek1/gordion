@@ -22,13 +22,14 @@ function plan(
   budgets: Partial<Record<FirmKey, number>>,
   withCredit: boolean,
   owed: Partial<Record<FirmKey, bigint>> = {},
+  ltvBps: number = CLUSTER.ltvBps,
 ): StoryRound {
   const receivable = new Map<FirmKey, bigint>();
   INVOICES.forEach((inv, i) => receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding[i] as bigint)));
   // The contract's rule: a draw is backed by receivables still open after the round (creditLineAfter).
   const cap = BigInt(CLUSTER.creditCapEur) * EUR;
   const limit = (rec: bigint) => {
-    const byLtv = (rec * BigInt(CLUSTER.ltvBps)) / 10_000n;
+    const byLtv = (rec * BigInt(ltvBps)) / 10_000n;
     return byLtv < cap ? byLtv : cap;
   };
   // The line is the limit minus what the firm already owes the vault.
@@ -98,3 +99,10 @@ export const STORY = {
   round3,
   afterR3,
 };
+
+/** The sandbox's what-if: round 2 of the demo with a different cash amount from Kervan and a different LTV. */
+export function whatIfRound2(kervanCashEur: number, ltvBps: number) {
+  const r = plan(afterR1, { kervan: kervanCashEur }, true, {}, ltvBps);
+  const left = afterR1.reduce((a, o, i) => a + o - (r.x[i] as bigint), 0n);
+  return { closed: r.closed, ownCash: r.ownCash, pim: r.pim, left, draws: r.draws };
+}

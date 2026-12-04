@@ -97,7 +97,7 @@ export default function Home() {
             <p>
               {t({
                 tr: `Aynı tedarik zincirindeki altı firma, ${eur(STORY.totalDebt)} tutarında onaylı faturanın üzerinde oturuyor. Her biri önce ötekinin ödemesini bekliyor.`,
-                en: `Six firms in one supply chain sit on ${eur(STORY.totalDebt)} of accepted invoices. Each one waits for someone else to pay first.`,
+                en: `Six firms in one supply chain sit on ${eur(STORY.totalDebt)} of accepted invoices. Each one waits for another to pay.`,
               })}
             </p>
           </section>
@@ -126,8 +126,8 @@ export default function Home() {
             <h2>{t({ tr: "Sadece kalan bekler.", en: "Only the rest waits." })}</h2>
             <p>
               {t({
-                tr: `İki turda ${eur(closed)} borç kapandı; yalnızca ${eur(cash)} nakit hareket etti. Kalan ${eur(STORY.remaining)} sonraki tura kalır; Marmara’nın kredisi ilk tahsilatından kasaya döner.`,
-                en: `Two rounds closed ${eur(closed)} of debt while only ${eur(cash)} of cash moved. The remaining ${eur(STORY.remaining)} waits for the next round; Marmara’s credit is repaid from its first payout.`,
+                tr: `İki turda ${eur(closed)} borç kapandı; yalnızca ${eur(cash)} nakit hareket etti. Kalan ${eur(STORY.remaining)} sonraki tura kalır; Marmara’nın sonraki tahsilatı her şeyden önce krediyi kasaya öder. Fuji’deki demo koşusunda 3. tur bunu yaptı ve bütün faturalar kapandı.`,
+                en: `Two rounds closed ${eur(closed)} of debt while only ${eur(cash)} of cash moved. The remaining ${eur(STORY.remaining)} waits for the next round; Marmara’s next payout repays the vault before anything else. In the Fuji demo run, round 3 did exactly that and every invoice closed.`,
               })}
             </p>
           </section>
@@ -187,7 +187,7 @@ export default function Home() {
                 <p>
                   {t({
                     tr: `Pim Kasası, nakdi yetmeyen firmaya onaylı alacaklarının ${ltv}’sine kadar aynı işlemin içinde kredi verir. Firmanın sonraki tahsilatı önce kasaya döner; ücretler kasa payının değerini artırır.`,
-                    en: `The Pim vault lends a firm that is short up to ${ltv} of its accepted receivables, inside the same transaction. The firm’s next payout repays the vault first; fees raise the value of a vault share.`,
+                    en: `The Pim vault lends a firm that is short up to ${ltv} of its accepted receivables, inside the same transaction. The firm’s next payout repays the vault before anything else; fees raise the value of a vault share.`,
                   })}
                 </p>
               </div>

@@ -1,18 +1,219 @@
 "use client";
 
-import { useT } from "@/lib/i18n";
+import { useCallback, useEffect, useState } from "react";
+import { parseEventLogs, type Hex } from "viem";
+import { gordionAbi, pimVaultAbi, testTokenAbi } from "@/lib/abi";
+import { RUN, firmOf } from "@/lib/audit";
+import { publicClient } from "@/lib/chain";
+import { CLUSTER, FIRMS, type FirmKey } from "@/lib/demo";
+import { ADDRESSES, addressUrl, formatEur, txUrl } from "@/lib/format";
+import { useLang, useT } from "@/lib/i18n";
+import deployment from "../../../../contracts/deployments/43113.json";
 
-export default function Page() {
+const NAME = Object.fromEntries(FIRMS.map((f) => [f.key, f.name])) as Record<FirmKey, string>;
+const ONE_SHARE = 10n ** 12n; // pimEUR has 12 decimals: the asset's 6 plus the vault's offset of 6
+const shortHash = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
+
+interface VaultState {
+  totalAssets: bigint;
+  totalLent: bigint;
+  idle: bigint;
+  totalSupply: bigint;
+  shareValue: bigint;
+  clusterId: bigint;
+  borrower: `0x${string}`;
+  history: { kind: "seed" | "draw" | "repay"; firm?: FirmKey; principal: bigint; fee: bigint; tx: Hex }[];
+}
+
+async function loadVault(): Promise<VaultState> {
+  const v = { address: ADDRESSES.pimVault, abi: pimVaultAbi } as const;
+  const [totalAssets, totalLent, totalSupply, shareValue, clusterId, borrower, idle] = await Promise.all([
+    publicClient.readContract({ ...v, functionName: "totalAssets" }),
+    publicClient.readContract({ ...v, functionName: "totalLent" }),
+    publicClient.readContract({ ...v, functionName: "totalSupply" }),
+    publicClient.readContract({ ...v, functionName: "convertToAssets", args: [ONE_SHARE] }),
+    publicClient.readContract({ ...v, functionName: "clusterId" }),
+    publicClient.readContract({ ...v, functionName: "borrower" }),
+    publicClient.readContract({ address: ADDRESSES.token, abi: testTokenAbi, functionName: "balanceOf", args: [ADDRESSES.pimVault] }),
+  ]);
+
+  const history: VaultState["history"] = [
+    { kind: "seed", principal: BigInt(deployment.pimSeed), fee: 0n, tx: deployment.setupTx["PimVault.deposit"] as Hex },
+  ];
+  const labels = RUN.steps.filter((s) => s.label.startsWith("settle round ") || s.label.startsWith("claim round "));
+  const receipts = await Promise.all(labels.map((s) => publicClient.getTransactionReceipt({ hash: s.hash as Hex })));
+  receipts.forEach((r, i) => {
+    const logs = r.logs.filter((l) => l.address.toLowerCase() === ADDRESSES.gordion.toLowerCase());
+    for (const e of parseEventLogs({ abi: gordionAbi, logs })) {
+      if (e.eventName === "MemberSettled" && e.args.draw > 0n) {
+        history.push({ kind: "draw", firm: firmOf(e.args.member), principal: e.args.draw, fee: e.args.fee, tx: labels[i]!.hash as Hex });
+      }
+      if (e.eventName === "LoanRepaid") {
+        history.push({ kind: "repay", firm: firmOf(e.args.member), principal: e.args.principal, fee: e.args.fee, tx: labels[i]!.hash as Hex });
+      }
+    }
+  });
+  return { totalAssets, totalLent, idle, totalSupply, shareValue, clusterId, borrower, history };
+}
+
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; vault: VaultState };
+
+export default function VaultPage() {
   const t = useT();
+  const { lang } = useLang();
+  const eur = (v: bigint) => formatEur(v, lang);
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const load = useCallback(() => {
+    setState({ kind: "loading" });
+    loadVault()
+      .then((vault) => setState({ kind: "ready", vault }))
+      .catch((e: unknown) => setState({ kind: "error", message: e instanceof Error ? e.message : String(e) }));
+  }, []);
+  useEffect(load, [load]);
+
+  const ltv = lang === "tr" ? `%${CLUSTER.ltvBps / 100}` : `${CLUSTER.ltvBps / 100}%`;
+  const fee = lang === "tr" ? `%${(CLUSTER.feeBps / 100).toLocaleString("tr-TR")}` : `${CLUSTER.feeBps / 100}%`;
+  const shareText = (units: bigint) => {
+    const s = (Number(units) / 1e6).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", { minimumFractionDigits: 5, maximumFractionDigits: 5 });
+    return `${s} tEUR`;
+  };
+
   return (
-    <section className="page wrap">
+    <section className="page wrap audit">
       <h2>{t({ tr: "Pim Kasası", en: "Pim vault" })}</h2>
       <p className="lead">
         {t({
-          tr: "Kasaya yatırılan tEUR, kümedeki firmalara tur içinde kredi olarak verilir. Kasa sayfası hazırlanıyor.",
-          en: "tEUR deposited in the vault is lent to cluster firms inside a round. The vault page is being built.",
+          tr: `Bir ERC-4626 kasası. Likidite sağlayanlar tEUR yatırır, karşılığında pimEUR payı alır. Kasa yalnızca bağlı olduğu kümeye ve yalnızca takas işleminin içinde kredi verir: bir firmaya, onaylı alacaklarının ${ltv}’sine kadar. Krediler firmanın sonraki tahsilatından önce kasaya döner; ${fee} ücret pay değerini artırır.`,
+          en: `An ERC-4626 vault. Liquidity providers deposit tEUR and receive pimEUR shares. The vault lends only to the cluster it is bound to, and only inside the settle transaction: to a firm, up to ${ltv} of its accepted receivables. Loans are repaid from the firm’s next payout before anything else; the ${fee} fee raises the value of a share.`,
         })}
       </p>
+
+      {state.kind === "loading" && (
+        <p className="audit-status" role="status">
+          {t({ tr: "Kasa Fuji’den okunuyor…", en: "Reading the vault from Fuji…" })}
+        </p>
+      )}
+      {state.kind === "error" && (
+        <div className="audit-status bad" role="alert">
+          <p>
+            {t({ tr: "Fuji’ye ulaşılamadı: ", en: "Could not reach Fuji: " })}
+            <span className="mono">{state.message.slice(0, 160)}</span>
+          </p>
+          <button className="btn ghost" type="button" onClick={load}>
+            {t({ tr: "Tekrar oku", en: "Read again" })}
+          </button>
+        </div>
+      )}
+      {state.kind === "ready" && (
+        <>
+          <dl className="audit-sum">
+            <div>
+              <dt>{t({ tr: "Kasadaki toplam varlık", en: "Total assets" })}</dt>
+              <dd className="num">{eur(state.vault.totalAssets)}</dd>
+            </div>
+            <div>
+              <dt>{t({ tr: "Şu an kredide", en: "Lent out now" })}</dt>
+              <dd className="num">{eur(state.vault.totalLent)}</dd>
+            </div>
+            <div>
+              <dt>{t({ tr: "Çekilebilir (boşta)", en: "Withdrawable (idle)" })}</dt>
+              <dd className="num">{eur(state.vault.idle)}</dd>
+            </div>
+            <div>
+              <dt>{t({ tr: "1 pimEUR payının değeri", en: "Value of 1 pimEUR share" })}</dt>
+              <dd className="g num share">{shareText(state.vault.shareValue)}</dd>
+            </div>
+          </dl>
+
+          <article className="round">
+            <header>
+              <h3>{t({ tr: "Kasanın geçmişi", en: "The vault’s history" })}</h3>
+            </header>
+            <table className="legs">
+              <thead>
+                <tr>
+                  <th scope="col">{t({ tr: "Ne oldu", en: "What happened" })}</th>
+                  <th scope="col" className="r">
+                    {t({ tr: "Tutar", en: "Amount" })}
+                  </th>
+                  <th scope="col" className="r">
+                    {t({ tr: "Ücret", en: "Fee" })}
+                  </th>
+                  <th scope="col" className="r">
+                    {t({ tr: "İşlem", en: "Transaction" })}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.vault.history.map((h) => (
+                  <tr key={`${h.tx}-${h.kind}`}>
+                    <td>
+                      {h.kind === "seed" && t({ tr: "Çapa likiditesi yatırıldı (demo LP)", en: "Anchor liquidity deposited (demo LP)" })}
+                      {h.kind === "draw" &&
+                        t({ tr: `${NAME[h.firm!]}, takasın içinde kredi çekti`, en: `${NAME[h.firm!]} drew credit inside the settle` })}
+                      {h.kind === "repay" &&
+                        t({ tr: `${NAME[h.firm!]}, tahsilatından önce kasaya ödedi`, en: `${NAME[h.firm!]} repaid the vault out of its payout, before receiving anything` })}
+                    </td>
+                    <td className="r num">{eur(h.principal)}</td>
+                    <td className="r num">{h.fee > 0n ? eur(h.fee) : "—"}</td>
+                    <td className="r">
+                      <a className="mono" href={txUrl(h.tx)}>
+                        {shortHash(h.tx)}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </article>
+
+          <article className="round">
+            <header>
+              <h3>{t({ tr: "Kurallar, kontratta", en: "Rules, in the contract" })}</h3>
+            </header>
+            <ul className="rules">
+              <li>
+                {t({ tr: "Tek borçlu: ", en: "One borrower: " })}
+                <a href={addressUrl(state.vault.borrower)}>Gordion</a>
+                {t({
+                  tr: `. Kasa yalnızca ${state.vault.clusterId.toString()} numaralı kümeye bağlı; bu kümeyi yalnızca kasayı kuran adres açabilirdi ve bağ değiştirilemez.`,
+                  en: `. The vault is bound to cluster ${state.vault.clusterId.toString()} for good; only the address that deployed the vault could create that cluster.`,
+                })}
+              </li>
+              <li>
+                {t({
+                  tr: "Kredi yalnızca takasın içinde verilir ve Gordion parayı gerçekten aldığını bakiyeden kontrol eder; gelmezse takas tümden geri döner.",
+                  en: "Credit is given only inside a settle, and Gordion checks its own balance that the money really arrived; if not, the whole settle reverts.",
+                })}
+              </li>
+              <li>
+                {t({
+                  tr: "Teminat: borçlunun itiraz süresi geçmiş, aynı takasta tahsil edilmeyen onaylı alacaklar. Kredi alınmışken teminat fatura küçültülemez.",
+                  en: "Collateral: accepted receivables past the debtor’s veto window and not collected in the same settle. A firm with a loan cannot shrink the invoices that back it.",
+                })}
+              </li>
+              <li>
+                {t({
+                  tr: "Likidite sağlayanlar yalnızca boştaki varlığı çekebilir; kredideki para kasaya dönene kadar çekilemez.",
+                  en: "Liquidity providers can withdraw idle assets only; money on loan stays until it comes back.",
+                })}
+              </li>
+              <li>
+                {t({
+                  tr: "Prototip sınırı: batık kredi için zarar yazma mekanizması yok. Gerçek kullanımda sigorta payı ve tahsilat süreci gerekir.",
+                  en: "Prototype limit: there is no write-off path for bad debt. Real use needs a loss reserve and a collection process.",
+                })}
+              </li>
+            </ul>
+            <p className="round-note">
+              {t({ tr: "Kasa adresi: ", en: "Vault address: " })}
+              <a className="mono" href={addressUrl(ADDRESSES.pimVault)}>
+                {ADDRESSES.pimVault}
+              </a>
+            </p>
+          </article>
+        </>
+      )}
     </section>
   );
 }

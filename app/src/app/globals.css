@@ -2265,3 +2265,63 @@ h2 em {
     scroll-behavior: smooth;
   }
 }
+
+/* Step 01 on the landing page: the problem in three sourced figures from today's Türkiye. */
+.why {
+  margin-top: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.why-k {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.why dl {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
+}
+
+.why dl > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+}
+
+.why dt {
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.why dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.why dd a {
+  color: var(--soft);
+  border-bottom: 1px solid var(--hair);
+  white-space: nowrap;
+}
+
+.why dd a:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  .why dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

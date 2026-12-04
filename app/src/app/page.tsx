@@ -92,7 +92,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="hint fade-in" style={{ animationDelay: ".7s" }}>
-              {t({ tr: "Aşağı kaydırın ↓ demo küme çözülsün", en: "Scroll ↓ to untie the demo cluster" })}
+              {t({ tr: "Aşağı kaydır ↓ demo küme çözülsün", en: "Scroll ↓ to untie the demo cluster" })}
             </div>
           </section>
 
@@ -105,14 +105,40 @@ export default function Home() {
                 en: `Six firms in one supply chain sit on ${eur(STORY.totalDebt)} of accepted invoices. Each one waits for another to pay.`,
               })}
             </p>
+            <div className="why">
+              <div className="why-k">{t({ tr: "TÜRKİYE’DE BUGÜN", en: "IN TÜRKİYE TODAY" })}</div>
+              <dl>
+                <div>
+                  <dt>{t({ tr: "60–95 gün", en: "60–95 days" })}</dt>
+                  <dd>
+                    {t({ tr: "hızlı tüketimde ödeme vadesi; 2021’de 45–⁠60 gündü. ", en: "payment terms in consumer goods, up from 45–⁠60 in 2021. " })}
+                    <a href="https://www.capital.com.tr/is-dunyasi/arastirmalar/satis-var-tahsilat-yok">Capital</a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t({ tr: "%40", en: "40%" })}</dt>
+                  <dd>
+                    {t({ tr: "TL ticari kredinin yıllık faizi, beklemeyi krediyle kapatmanın bedeli. ", en: "a year on TL commercial loans: the price of bridging the wait. " })}
+                    <a href="https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Ozetleri/DUY2026-05">TCMB</a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t({ tr: "308 milyar TL", en: "TL 308 billion" })}</dt>
+                  <dd>
+                    {t({ tr: "Ocak–⁠Ekim 2026’da karşılıksız çıkan çek, bir yılda %49 artış. ", en: "of cheques bounced in January–⁠October 2026, up 49% on the year. " })}
+                    <a href="https://www.alomaliye.com/?p=194409">TBB Risk Merkezi</a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </section>
           <section className="step">
             <div className="k">{t({ tr: "02 — MAHSUP", en: "02 — SET-OFF" })}</div>
             <h2>{t({ tr: "Sadece dönen para.", en: "Money that only goes in circles." })}</h2>
             <p>
               {t({
-                tr: `Solver fatura ağındaki halkaları bulur: A B’ye, B C’ye, C A’ya borçlu. Gordion kontratı onları tek işlemde mahsup eder. 1. tur ${eur(STORY.round1.closed)} borcu hiç nakit kullanmadan kapatır.`,
-                en: `The solver finds the loops in the invoice network: A owes B, B owes C, C owes A. The Gordion contract sets them off in one transaction. Round 1 closes ${eur(STORY.round1.closed)} without any cash.`,
+                tr: `Solver, yani turun planını hesaplayan program, fatura ağındaki halkaları bulur: A B’ye, B C’ye, C A’ya borçlu. Gordion kontratı bu borçları tek bir takas işleminde birbirinden düşer; buna mahsup denir. 1. tur ${eur(STORY.round1.closed)} borcu hiç nakit kullanmadan kapatır.`,
+                en: `The solver, the program that plans each round, finds the loops in the invoice network: A owes B, B owes C, C owes A. The Gordion contract cancels those debts against each other in one settle transaction; that is set-off. Round 1 closes ${eur(STORY.round1.closed)} without any cash.`,
               })}
             </p>
           </section>

@@ -63,3 +63,8 @@ the ring turns upright (one firm at the top and one at the bottom) so the middle
 right edge: "on this page" links with the current section marked in gold (the sandbox's pills under the intro step
 aside), and a card with one key fact (audit: rounds matched; vault: credit ratio and fee; sandbox: eth_call) above the
 three verified contracts. Below 1280 px the pages keep their single column.
+
+**The problem on the landing page (5 Dec):** step 01 ("the knot") carries three sourced figures under "In Türkiye today"
+(payment terms, the cost of TL commercial credit, bounced cheques), each linked to its source, in the serif-figure and
+caption style of the stats block. Step 02 now says what the solver is and how set-off and the settle transaction relate.
+The hero hint uses the informal address (sen) like the rest of the site.

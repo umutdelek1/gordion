@@ -1573,94 +1573,187 @@ h2 em {
   color: var(--soft);
 }
 
+/* The live cluster graph (/play): the landing page's pills and gold, with arrows for direction. */
+.lg {
+  margin: 0;
+}
+
+.lg-orbit {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
 .lg-track {
   fill: none;
   stroke: var(--edge);
-  stroke-opacity: 0.1;
+  stroke-opacity: 0.07;
   stroke-linecap: round;
 }
 
 .lg-edge {
   fill: none;
   stroke: var(--edge);
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.42;
   stroke-linecap: round;
-  transition:
-    stroke-width 1.2s ease,
-    opacity 1.2s ease,
-    stroke 0.4s ease;
+  transition: stroke-width 1.2s ease;
 }
 
-.lg-edge.planned {
+.lg-arrow {
+  fill: var(--edge);
+  fill-opacity: 0.7;
+}
+
+.lg-e.planned .lg-edge {
   stroke: var(--net);
   stroke-opacity: 1;
-  stroke-dasharray: 10 6;
+  stroke-dasharray: 9 6;
   animation: lg-flow 1.1s linear infinite;
-  filter: drop-shadow(0 0 6px var(--halo));
+  filter: drop-shadow(0 0 5px var(--halo));
+}
+
+.lg-e.planned .lg-arrow {
+  fill: var(--net);
+  fill-opacity: 1;
 }
 
 @keyframes lg-flow {
   to {
-    stroke-dashoffset: -32;
+    stroke-dashoffset: -30;
   }
 }
 
-.lg-x rect,
-.lg-loan rect {
+.lg-loan {
+  stroke: var(--pim);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 5;
+  stroke-linecap: round;
+}
+
+.lg-loan.planned {
+  stroke-width: 2.4;
+  animation: lg-flow 1.4s linear infinite;
+}
+
+.lg-chip rect {
   fill: var(--pill);
   stroke: var(--pill-line);
 }
 
-.lg-x text,
-.lg-loan text {
+.lg-chip text {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.5px;
   fill: var(--gold);
 }
 
-.lg-loan line {
-  stroke: var(--pim);
-  stroke-width: 1.6;
-  stroke-dasharray: 3 5;
+.lg-chip.pim rect {
+  stroke: var(--gold);
+  stroke-dasharray: 2 3;
 }
 
-.lg-loan.planned line {
-  stroke-width: 2.4;
-}
-
-.lg-vault circle {
+.lg-vault rect {
   fill: var(--pill);
   stroke: var(--gold);
-  stroke-width: 1.4;
+  stroke-width: 1.2;
+}
+
+.lg-vault.lending rect:first-child {
+  filter: drop-shadow(0 0 10px var(--halo));
+}
+
+.lg-vault .lg-vault-mark {
+  fill: var(--gold);
+  stroke: none;
+  filter: none;
 }
 
 .lg-vault text {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 17px;
   fill: var(--gold);
 }
 
 .lg-vault text.lg-done {
-  font-family: var(--sans);
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
   fill: var(--soft);
 }
 
-.lg-firm circle {
-  fill: var(--gold);
-  stroke: var(--bg);
-  stroke-width: 3;
+.lg-firm rect {
+  fill: var(--pill);
+  stroke: var(--pill-line);
+  filter: drop-shadow(0 4px 10px var(--shadow));
 }
 
-.lg-firm text {
+.lg-firm circle {
+  fill: var(--dot);
+}
+
+.lg-firm .lg-name {
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   fill: var(--ink);
+}
+
+.lg-firm.idle {
+  opacity: 0.45;
+}
+
+.lg-net {
+  font-family: var(--mono);
+  font-size: 11px;
   paint-order: stroke;
   stroke: var(--bg);
   stroke-width: 4px;
   stroke-linejoin: round;
+}
+
+.lg-net.pos {
+  fill: var(--gold);
+}
+
+.lg-net.neg {
+  fill: var(--soft);
+}
+
+.lg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.lg-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lg-legend i {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 3px solid var(--edge);
+  opacity: 0.55;
+}
+
+.lg-legend i.k-plan {
+  border-top: 3px dashed var(--net);
+  opacity: 1;
+}
+
+.lg-legend i.k-pim {
+  border-top: 2px dotted var(--pim);
+  opacity: 1;
 }
 
 .play-figs {

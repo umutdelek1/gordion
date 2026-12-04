@@ -51,3 +51,10 @@ attack list and header buttons end at the same edge, and running text keeps a 72
 "On this page" links and the order follows the judge walkthrough: open round, attack desk, what if, e-invoice. The
 audit's "all transactions" disclosure uses a small gold +/− and the section heading size (36 px). Turkish percentages
 use a decimal comma (%0,5).
+
+**Live cluster graph (4 Dec, late):** `/play`'s graph now speaks the landing page's language: firms are pills with a
+gold dot and their net open position under them (gold when owed, soft when owing), the Pim vault is a named pill at the
+centre. Invoices between the same two firms in the same direction merge into one line with an arrow at 62% of its
+length; two firms that owe each other get two lines bowed to opposite sides. Planned lines turn gold and move, with a
+chip of the amount they close; Pim credit is dotted gold with its own chip. A legend sits under the graph. Below 600 px
+the ring turns upright (one firm at the top and one at the bottom) so the middle row holds only the vault.

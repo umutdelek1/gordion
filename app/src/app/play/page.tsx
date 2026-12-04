@@ -23,6 +23,8 @@ import {
   loadSave,
   neededFor,
   openRound,
+  walletApprovals,
+  walletDeposits,
   payoutAttempts,
   planLive,
   readInvoices,
@@ -83,6 +85,7 @@ function txLabel(label: string, t: (s: Tr) => string) {
   let m: RegExpMatchArray | null;
   if (label === "AVAX for gas → operator") return t({ tr: "Gas sunucusu → operatör", en: "Gas server → operator" });
   if ((m = label.match(/^AVAX for gas → (\w+)$/))) return t({ tr: `Gas: ${firm(m[1]!)}`, en: `Gas: ${firm(m[1]!)}` });
+  if ((m = label.match(/^join (\w+)$/))) return t({ tr: `Katılım imzası: ${firm(m[1]!)}`, en: `Join signature: ${firm(m[1]!)}` });
   if (label === "deploy PimVault") return t({ tr: "Pim Kasası zincire kuruldu", en: "Pim vault deployed" });
   if (label === "setBorrower") return t({ tr: "Kasa, Gordion’a bağlandı", en: "Vault wired to Gordion" });
   if (label === "tEUR faucet → vault seed") return t({ tr: "Kasa için €150.000 tEUR", en: "€150,000 tEUR for the vault" });
@@ -373,7 +376,7 @@ export default function PlayPage() {
               </div>
               {auto && (() => {
                 // With a wallet the two cash rounds hold a 60 s funding window instead of 10 s.
-                const walletExtra = (st: Stage) => (!save.wallet ? 0 : !atLeast(st, "r2-open") ? 100 : !atLeast(st, "r3-open") ? 50 : st === "r3-open" ? 50 : 0);
+                const walletExtra = (st: Stage) => (!walletDeposits(save) ? 0 : !atLeast(st, "r2-open") ? 100 : !atLeast(st, "r3-open") ? 50 : st === "r3-open" ? 50 : 0);
                 const total = AUTO_LEFT.new + walletExtra("new");
                 const left = Math.max(2, AUTO_LEFT[stage] + walletExtra(stage) - Math.round((now - stageSince.current) / 1000));
                 const stepNo = Math.min(9, AUTO_STEP[stage]);
@@ -423,9 +426,10 @@ export default function PlayPage() {
               save={save}
               locked={!!save.clusterId}
               busy={!!busy}
-              onChange={(addr) => {
+              onChange={(addr, firm) => {
                 const s = saveRef.current!;
                 s.wallet = addr;
+                s.walletFirm = addr ? firm : undefined;
                 storeSave(s);
                 bump();
               }}
@@ -1500,21 +1504,32 @@ function Ledger({ log, save }: { log: LogLine[]; save: LiveSave }) {
 // ---------------------------------------------------------------------------------------------------- your wallet
 
 /** Optional: the visitor's own wallet plays Arasta, the retailer that pays in cash. Chosen before the cluster exists. */
-function WalletOption({ save, locked, busy, onChange }: { save: LiveSave; locked: boolean; busy: boolean; onChange: (addr: `0x${string}` | undefined) => void }) {
+function WalletOption({
+  save,
+  locked,
+  busy,
+  onChange,
+}: {
+  save: LiveSave;
+  locked: boolean;
+  busy: boolean;
+  onChange: (addr: `0x${string}` | undefined, firm?: FirmKey) => void;
+}) {
   const t = useT();
   const [state, setState] = useState<{ kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string }>({ kind: "idle" });
   const [has, setHas] = useState<boolean | null>(null);
   const [linked, setLinked] = useState<boolean | null>(null);
+  const [pick, setPick] = useState<FirmKey>("teyel");
   useEffect(() => {
     setHas(Boolean(injected()));
     if (save.wallet)
       currentAccount().then((a) => setLinked(Boolean(a && a.toLowerCase() === save.wallet!.toLowerCase())));
   }, [save.wallet]);
-  const connect = async () => {
+  const connect = async (firm: FirmKey) => {
     setState({ kind: "busy" });
     try {
       const a = await connectWallet();
-      onChange(a);
+      onChange(a, firm);
       setLinked(true);
       setState({ kind: "idle" });
     } catch (e) {
@@ -1531,25 +1546,51 @@ function WalletOption({ save, locked, busy, onChange }: { save: LiveSave; locked
       // the visitor said no, or the wallet does not support it
     }
   };
-  if (save.wallet)
+  const what = (k: FirmKey): Tr => {
+    const a = walletApprovals(k);
+    const parts: Tr[] = [{ tr: "kümeye katılım imzası", en: "the signature that joins the cluster" }];
+    if (a.sells) parts.push({ tr: `${a.sells} fatura kesmek`, en: `writing ${a.sells} invoice${a.sells > 1 ? "s" : ""}` });
+    if (a.accepts) parts.push({ tr: `borçlu olduğu ${a.accepts} faturayı onaylamak`, en: `accepting the ${a.accepts} invoice${a.accepts > 1 ? "s" : ""} it owes` });
+    if (a.cash) parts.push({ tr: "test nakdini basıp 2. ve 3. turda yatırmak", en: "minting its test cash and depositing it in rounds 2 and 3" });
+    return { tr: parts.map((p) => p.tr).join(", "), en: parts.map((p) => p.en).join(", ") };
+  };
+  const role: Record<FirmKey, Tr> = {
+    oreke: { tr: "iplikçi, zincirin başı", en: "the spinner, start of the chain" },
+    cozgu: { tr: "dokumacı", en: "the weaver" },
+    kokboya: { tr: "boyahane", en: "the dye house" },
+    teyel: { tr: "konfeksiyon; Pim kredisini alan firma", en: "the garment maker; the firm that borrows from Pim" },
+    bohca: { tr: "ambalajcı", en: "the packaging firm" },
+    arasta: { tr: "perakendeci; nakdi getiren firma", en: "the retailer; the firm that brings cash" },
+  };
+  if (save.wallet) {
+    const firm = save.walletFirm ?? "arasta";
+    const legacy = !save.walletFirm;
+    const firmName = NAME[firm];
     return (
       <div className="wallet-opt on">
         <p className="round-note">
-          {t({
-            tr: "Arasta’yı kendi cüzdanın oynuyor: Arasta’nın test nakdini basmak, borçlu olduğu faturaları onaylamak ve her turdaki nakit yatırımı senin cüzdanından gider, her birini sen onaylarsın. Arasta’nın ödemeleri de cüzdanına gelir. Nakit turlarında fonlama penceresi, onaylaman için 60 saniye.",
-            en: "Your own wallet plays Arasta: minting Arasta’s test cash, accepting the invoices it owes and its cash deposit in each round go from your wallet, each one approved by you. Arasta’s payouts come to your wallet too. In the cash rounds the funding window is 60 seconds, so you have time to approve.",
-          })}
+          {legacy
+            ? t({
+                tr: "Arasta’yı kendi cüzdanın oynuyor: Arasta’nın test nakdini basmak, borçlu olduğu faturayı onaylamak ve her turdaki nakit yatırımı senin cüzdanından gider. Arasta’nın ödemeleri de cüzdanına gelir.",
+                en: "Your own wallet plays Arasta: minting Arasta’s test cash, accepting the invoice it owes and its cash deposit in each round go from your wallet. Arasta’s payouts come to your wallet too.",
+              })
+            : t({
+                tr: `Kendi cüzdanın bu firmayı oynuyor: ${firmName}. Cüzdanın firmanın kümedeki adresi oldu; şunlar senin onayınla gider: ${t(what(firm))} (${walletApprovals(firm).total} onay). Firmanın ödemeleri ${firm === "teyel" ? "ve Pim kredisi " : ""}de cüzdanına gelir.`,
+                en: `Your own wallet plays ${firmName}. It is now the firm’s address in the cluster, and these go out with your approval: ${t(what(firm))} (${walletApprovals(firm).total} approvals). The firm’s payouts ${firm === "teyel" ? "and its Pim loan " : ""}come to your wallet too.`,
+              })}
+          {walletDeposits(save) &&
+            t({ tr: " Nakit turlarında fonlama penceresi, onaylaman için 60 saniye.", en: " In the cash rounds the funding window is 60 seconds, so you have time to approve." })}
         </p>
         <p className="round-note small-note">
-          {t({ tr: "Arasta’nın cüzdanı: ", en: "Arasta’s wallet: " })}
+          {t({ tr: `Cüzdan (${SHORT[firm]}): `, en: `Wallet (${SHORT[firm]}): ` })}
           <a className="mono" href={addressUrl(save.wallet)}>
             {save.wallet}
           </a>
-          {linked === false && <span className="soft">{t({ tr: " (cüzdan şu an bağlı değil: Arasta’nın adımlarından önce yeniden bağla)", en: " (wallet not connected right now: connect it again before Arasta’s steps)" })}</span>}
+          {linked === false && <span className="soft">{t({ tr: " (cüzdan şu an bağlı değil: firmanın adımlarından önce yeniden bağla)", en: " (wallet not connected right now: connect it again before the firm’s steps)" })}</span>}
         </p>
         <div className="btns tight">
           {linked === false && (
-            <button className="btn ghost" type="button" disabled={busy || state.kind === "busy"} onClick={connect}>
+            <button className="btn ghost" type="button" disabled={busy || state.kind === "busy"} onClick={() => connect(firm)}>
               {t({ tr: "Cüzdanı yeniden bağla", en: "Connect the wallet again" })}
             </button>
           )}
@@ -1565,18 +1606,33 @@ function WalletOption({ save, locked, busy, onChange }: { save: LiveSave; locked
         {state.kind === "error" && <p className="check bad">{state.message}</p>}
       </div>
     );
+  }
   if (locked) return null;
   return (
     <div className="wallet-opt">
       <p className="round-note">
         {t({
-          tr: "İsteğe bağlı: Arasta’yı kendi cüzdanınla (Core, MetaMask) oyna. Arasta’nın işlemlerini tarayıcı anahtarı yerine sen onaylarsın; cüzdana Fuji test ağı eklenir, gas’ı operatör verir. Kümeyi kurmadan önce seçilir.",
-          en: "Optional: play Arasta with your own wallet (Core, MetaMask). You approve Arasta’s transactions instead of a browser key; the wallet gets the Fuji test network and the operator gives it gas. Chosen before the cluster is set up.",
+          tr: "İsteğe bağlı: firmalardan birini kendi cüzdanınla (Core, MetaMask) oyna. Cüzdanın o firmanın kümedeki adresi olur; katılım imzası ve firmanın bütün işlemleri senin onayınla gider. Cüzdana Fuji test ağı eklenir, gas’ı operatör verir. Kümeyi kurmadan önce seçilir.",
+          en: "Optional: play one of the firms with your own wallet (Core, MetaMask). The wallet becomes that firm’s address in the cluster; its join signature and every one of its transactions go out with your approval. The wallet gets the Fuji test network and the operator gives it gas. Chosen before the cluster is set up.",
         })}
       </p>
+      <div className="wallet-pick" role="radiogroup" aria-label={t({ tr: "Cüzdanınla oynayacağın firma", en: "The firm your wallet plays" })}>
+        {FIRMS.map((f) => (
+          <label key={f.key} className={pick === f.key ? "on" : ""}>
+            <input type="radio" name="wallet-firm" value={f.key} checked={pick === f.key} onChange={() => setPick(f.key)} />
+            <span className="wp-name">{SHORT[f.key]}</span>
+            <span className="wp-role">
+              {t(role[f.key])} · {t({ tr: `${walletApprovals(f.key).total} onay`, en: `${walletApprovals(f.key).total} approvals` })}
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="round-note small-note">{t({ tr: "Onaylayacakların: ", en: "You approve: " })}{t(what(pick))}.</p>
       <div className="btns tight">
-        <button className="btn ghost" type="button" disabled={busy || state.kind === "busy" || has === false} onClick={connect}>
-          {state.kind === "busy" ? t({ tr: "Cüzdan bekleniyor…", en: "Waiting for the wallet…" }) : t({ tr: "Arasta’yı cüzdanımla oyna", en: "Play Arasta with my wallet" })}
+        <button className="btn ghost" type="button" disabled={busy || state.kind === "busy" || has === false} onClick={() => connect(pick)}>
+          {state.kind === "busy"
+            ? t({ tr: "Cüzdan bekleniyor…", en: "Waiting for the wallet…" })
+            : t({ tr: `Bu firmayı cüzdanımla oyna (${SHORT[pick]})`, en: `Play ${SHORT[pick]} with my wallet` })}
         </button>
       </div>
       {has === false && <p className="round-note small-note">{t({ tr: "Bu tarayıcıda cüzdan bulunamadı; adımlar cüzdansız da çalışır.", en: "No wallet found in this browser; the steps work without one." })}</p>}

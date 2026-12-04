@@ -132,3 +132,17 @@ export async function walletSend(
     prompt(null);
   }
 }
+
+/** Asks the wallet to sign a 32-byte message the EIP-191 way (personal_sign), as the join message needs. */
+export async function walletSignRaw(label: string, from: Addr, hash: Hex): Promise<Hex> {
+  const p = injected();
+  if (!p) throw new WalletError("no wallet in this browser");
+  prompt(label);
+  try {
+    return (await p.request({ method: "personal_sign", params: [hash, from] })) as Hex;
+  } catch (e) {
+    throw wrap(e);
+  } finally {
+    prompt(null);
+  }
+}

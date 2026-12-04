@@ -215,9 +215,9 @@ transactions, so the same hashes and state); the two live-page frames are a run 
    €22,000 Pim loan to Teyel; before you settle, the fraud desk tries eight attacks on your round (ask the contract
    with `eth_call`, or **Put on chain** to leave the reverted transaction on Fuji). Round 3 closes the rest, and
    Teyel's payout repays the loan and its €110 fee. **Audit my cluster** then re-plans your three rounds from chain
-   data (3/3). Every transaction links to Snowtrace. Optional: before setting up the cluster, press **Play Arasta with
-   my wallet** to approve Arasta's five transactions in your own Core or MetaMask on Fuji (the operator sends the
-   wallet its gas). If the gas server is off, the page shows the operator address
+   data (3/3). Every transaction links to Snowtrace. Optional: before setting up the cluster, pick a firm and press **Play
+   … with my wallet** to approve that firm's join signature and transactions in your own Core or MetaMask on Fuji
+   (5 or 6 approvals; the operator sends the wallet its gas). Teyel is the firm that borrows from the Pim vault. If the gas server is off, the page shows the operator address
    to fund from the public Fuji faucet. In a hurry? **Autoplay** (Otomatik oynat) runs the remaining steps by itself
    in about a minute and a half, with a progress bar; finished steps fold to one line and the page follows the step
    in progress.
@@ -383,8 +383,8 @@ from a generated fixture, including the loan repayment (`DemoParity.t.sol`). `np
 solver, including the credit rule. GitHub Actions runs all of them plus the app's typecheck and build on every push.
 `node --import ../scripts/ts-register.mjs scripts/live-check.mts <replica RPC>` in `app/` plays the live page's whole
 flow headless against a local replica of Fuji with the page's own engine: 63 transactions, the landing page's numbers
-in every round, 8/8 attacks refused, and the audit loader matching all three rounds. With `--wallet`, a stand-in
-injected wallet (forwarding to the replica) plays Arasta and the same checks pass with its 5 approvals.
+in every round, 8/8 attacks refused, and the audit loader matching all three rounds. With `--wallet=<firm>`, a stand-in
+injected wallet that holds its own key plays that firm and the same checks pass (Teyel and Arasta: 6 approvals each).
 
 ## 12. Project structure
 
@@ -419,8 +419,8 @@ injected wallet (forwarding to the replica) plays Arasta and the same checks pas
 | Live page: run your own cluster, no wallet | ✅ Working | Browser-held Fuji test keys sign real transactions: own Pim vault, 11 invoices (one from a UBL-TR file), three rounds, fraud desk, payouts, audit of the visitor's cluster |
 | Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
 | E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; three fictional sample invoices included |
-| Wallet flows for real firms | 🟡 Partly | On the live page a visitor can play Arasta, the retailer that pays in cash, with their own wallet (Core, MetaMask): the wallet is Arasta's ops key and payout account, and it mints Arasta's test cash, accepts the invoice Arasta owes and deposits its cash in rounds 2 and 3, each approved in the wallet (5 approvals). The other firms and the operator still use browser-held test keys; joining and invoicing from a firm's own wallet is next |
-| Consortium L1 | 🟡 Designed, not deployed | [`docs/L1.md`](docs/L1.md) and [`l1/`](l1): Subnet-EVM genesis with transaction and deployer allow lists, native minter and Warp, validator-only subnet config, EURC via ICTT, launch steps and cost; checked in CI. Launching needs five always-on validators |
+| Wallet flows for firms | ✅ Working (one firm per run) | On the live page a visitor picks any of the six firms and plays it with their own wallet (Core, MetaMask): the wallet becomes the firm's address in the cluster, signs its join message (`personal_sign`), writes its invoices, accepts the ones it owes, deposits its cash (Arasta) and receives its payouts and its Pim loan (Teyel); 5 or 6 approvals. The other firms and the operator use browser-held test keys. Tested with a stand-in EIP-1193 wallet that holds its own key, headless and in a browser; not yet with a real Core or MetaMask |
+| Consortium L1 | 🟡 Created on Fuji's P-Chain, no node yet | Designed in [`docs/L1.md`](docs/L1.md) and [`l1/`](l1). On 5 Dec the subnet ([`cRK1rQ…zn9e`](https://subnets-test.avax.network/p-chain/tx/cRK1rQbbrLL5WogPzicYzjZDXxu3bxRfbFT2RqHEVVgRQzn9e)) and the `gordion` chain ([`2JU8c8…7ab7`](https://subnets-test.avax.network/p-chain/tx/2JU8c8p5E8Z1kErmCUvTFcbnkVu5mQW4dg2okaA4wUCKxY7ab7); EVM chain id 202612, GRD gas token, transaction and deployer allow lists and native minter on, our operator an admin) were created with Avalanche's Builder Console. Builder Hub's free managed node service returned 502 on every attempt that night, so the chain is not yet converted to an L1 or producing blocks |
 
 **Known limitations:** two member firms that collude can invoice each other and borrow against those invoices, up to
 the credit cap each; the operator admits members, so this rests on knowing the members (a real deployment would only

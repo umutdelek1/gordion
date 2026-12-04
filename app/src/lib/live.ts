@@ -22,7 +22,7 @@ import { pimVaultBytecode } from "./bytecode";
 import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
 import { ADDRESSES, EUR } from "./format";
 import { planRound } from "./plan";
-import { walletSend } from "./wallet";
+import { walletSend, walletSignRaw } from "./wallet";
 import type { RunRecord } from "./audit";
 
 export type Addr = `0x${string}`;
@@ -40,7 +40,9 @@ const FIRM_GAS = 500_000_000_000_000n; // 0.0005 AVAX each
 const FUNDING_WINDOW = 10n;
 /** With the visitor's wallet in the loop, Arasta's deposit waits for a person to approve it. */
 const WALLET_FUNDING_WINDOW = 60n;
-const fundingWindow = (s: LiveSave) => (s.wallet ? WALLET_FUNDING_WINDOW : FUNDING_WINDOW);
+/** Whether the wallet's firm deposits cash in the cash rounds (Arasta, the only firm with a budget). */
+export const walletDeposits = (s: LiveSave) => Boolean(s.wallet) && (s.walletFirm ?? "arasta") === "arasta";
+const fundingWindow = (s: LiveSave) => (walletDeposits(s) ? WALLET_FUNDING_WINDOW : FUNDING_WINDOW);
 const SETTLE_WINDOW = 7n * DAY;
 const STORAGE = "gordion.live.v1";
 
@@ -86,8 +88,14 @@ export interface LiveSave {
   fundingDeadline?: string;
   /** Fraud attempts written to the chain on purpose, each a reverted transaction. */
   attempts: { key: string; hash: Hex; error?: string }[];
-  /** The visitor's own wallet, when it plays Arasta: Arasta's ops key and payout account. */
+  /** The visitor's own wallet, when it plays one of the firms. */
   wallet?: Addr;
+  /**
+   * The firm the wallet plays. Set: the wallet is that firm's admin, ops key and payout account (it signs the join
+   * message and sends every one of the firm's transactions). Unset with a wallet (saves from before this option): the
+   * wallet is Arasta's ops key and payout account and Arasta's admin key stays in the browser.
+   */
+  walletFirm?: FirmKey;
 }
 
 // ------------------------------------------------------------------------------------------------- keys and storage
@@ -134,16 +142,17 @@ const isWallet = (s: Signer): s is WalletSigner => (s as WalletSigner).wallet ==
 export interface Who {
   operator: PrivateKeyAccount;
   /** Each firm's admin key: it joins, owns the firm's place, and is the firm's address in the contract. */
-  firm: Record<FirmKey, PrivateKeyAccount>;
+  firm: Record<FirmKey, Signer>;
   /** The key that acts for the firm (accepts, deposits): the admin key, or the visitor's wallet for Arasta. */
   ops: Record<FirmKey, Signer>;
   /** Where the firm's payouts go. */
   payout: Record<FirmKey, Addr>;
 }
 export const who = (s: LiveSave): Who => {
-  const firm = Object.fromEntries(FIRMS.map((f) => [f.key, privateKeyToAccount(s.firms[f.key])])) as Record<FirmKey, PrivateKeyAccount>;
+  const firm = Object.fromEntries(FIRMS.map((f) => [f.key, privateKeyToAccount(s.firms[f.key])])) as Record<FirmKey, Signer>;
+  if (s.wallet && s.walletFirm) firm[s.walletFirm] = { address: s.wallet, wallet: true };
   const ops = { ...firm } as Record<FirmKey, Signer>;
-  if (s.wallet) ops.arasta = { address: s.wallet, wallet: true };
+  if (s.wallet && !s.walletFirm) ops.arasta = { address: s.wallet, wallet: true };
   const payout = Object.fromEntries(FIRMS.map((f) => [f.key, ops[f.key].address])) as Record<FirmKey, Addr>;
   return { operator: privateKeyToAccount(s.operator), firm, ops, payout };
 };
@@ -324,6 +333,15 @@ const WALLET_GAS = 1_500_000_000_000_000n; // 0.0015 AVAX
 /** NEEDED, for this run: with a wallet, Arasta's admin key sends nothing and the wallet gets its own share. */
 export const neededFor = (s: LiveSave) => (s.wallet ? FIRM_GAS * 5n + WALLET_GAS + 2_000_000_000_000_000n : NEEDED);
 
+/** What the visitor approves in the wallet when it plays this firm: the join signature, then the firm's own steps. */
+export function walletApprovals(k: FirmKey): { total: number; sells: number; accepts: number; cash: number } {
+  const sells = INVOICES.filter((i) => i.seller === k).length;
+  const accepts = INVOICES.filter((i) => i.debtor === k).length;
+  // Arasta also mints its test cash and approves Gordion, then deposits in rounds 2 and 3.
+  const cash = k === "arasta" ? 4 : 0;
+  return { total: 1 + sells + accepts + cash, sells, accepts, cash };
+}
+
 export async function askDrip(address: Addr): Promise<{ ok: boolean; error?: string; hash?: Hex }> {
   try {
     const r = await fetch("/api/drip", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address }) });
@@ -355,7 +373,7 @@ export async function fundFirms(client: PublicClient, save: LiveSave, report: Re
   const bals = await Promise.all(FIRMS.map((f) => client.getBalance({ address: w.ops[f.key].address })));
   for (const [i, f] of FIRMS.entries()) {
     const bal = bals[i]!;
-    const share = f.key === "arasta" && save.wallet ? WALLET_GAS : FIRM_GAS;
+    const share = save.wallet && f.key === (save.walletFirm ?? "arasta") ? WALLET_GAS : FIRM_GAS;
     if (bal < share / 2n) txs.push({ label: `AVAX for gas → ${f.key}`, from: w.operator, to: w.ops[f.key].address, data: "0x", value: share });
   }
   if (txs.length) await sendAll(client, save, txs, report);
@@ -443,7 +461,8 @@ export async function setUpCluster(client: PublicClient, save: LiveSave, report:
       // is Arasta's ops key and payout account, and the browser key stays its admin.
       const ops = w.ops[f.key].address;
       const message = await read<Hex>(client, ADDRESSES.gordion, gordionAbi, "joinMessage", [clusterId, m.address, ops, w.payout[f.key], vatHash(f.key, op.address)]);
-      return { f, m, sig: await m.signMessage({ message: { raw: message } }) };
+      const sig = isWallet(m) ? await walletSignRaw(`join ${f.key}`, m.address, message) : await m.signMessage({ message: { raw: message } });
+      return { f, m, sig };
     }),
   );
   for (const j of joins) {

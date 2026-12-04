@@ -5,7 +5,9 @@
 //   node --import ../scripts/ts-register.mjs scripts/live-check.mts http://127.0.0.1:8545
 //
 // The replica only mines when asked, so this script mines a block every second to let chain time pass.
-import { createPublicClient, http, parseEther, type PublicClient } from "viem";
+import { createPublicClient, http, parseEther, type Hex, type PublicClient } from "viem";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import type { FirmKey } from "../src/lib/demo.ts";
 import { avalancheFuji } from "viem/chains";
 import { loadAudit } from "../src/lib/audit.ts";
 import {
@@ -28,6 +30,7 @@ import {
   tryOnChain,
   trySimulate,
   UPLOADED,
+  walletApprovals,
   who,
   writeInvoices,
   checkUpload,
@@ -54,31 +57,51 @@ function check(what: string, ok: boolean, detail = "") {
 
 const t0 = Date.now();
 const save = freshSave();
-// --wallet: Arasta's ops key is an "injected wallet" (an EIP-1193 stand-in that forwards to the replica, which
-// impersonates the address), so the page's wallet path runs end to end without a browser extension.
-if (process.argv.includes("--wallet")) {
-  const wallet = "0x00000000000000000000000000000000a5a57a00" as const;
-  await raw("anvil_impersonateAccount", [wallet]);
-  let prompts = 0;
+// --wallet[=firm]: that firm (Arasta by default) is played by an "injected wallet": an EIP-1193 stand-in that holds its
+// own key, signs the join message with personal_sign and signs and sends its transactions, as Core or MetaMask would.
+const walletArg = process.argv.find((x) => x.startsWith("--wallet"));
+if (walletArg) {
+  const firm = (walletArg.split("=")[1] ?? "arasta") as FirmKey;
+  const acct = privateKeyToAccount(generatePrivateKey());
+  let approvals = 0;
+  const hexn = (v?: string) => (v === undefined ? undefined : BigInt(v));
   (globalThis as unknown as { window: unknown }).window = {
     ethereum: {
       request: async ({ method, params }: { method: string; params?: unknown[] }) => {
         if (method === "eth_chainId") return "0xa869";
-        if (method === "eth_accounts" || method === "eth_requestAccounts") return [wallet];
+        if (method === "eth_accounts" || method === "eth_requestAccounts") return [acct.address];
+        if (method === "personal_sign") {
+          approvals++;
+          return acct.signMessage({ message: { raw: (params as [Hex])[0] } });
+        }
         if (method === "eth_sendTransaction") {
-          prompts++;
-          return raw("eth_sendTransaction", params as unknown[]);
+          approvals++;
+          const p = (params as Record<string, string>[])[0]!;
+          const nonce = await client.getTransactionCount({ address: acct.address, blockTag: "pending" });
+          const raw = await acct.signTransaction({
+            chainId: 43113,
+            type: "eip1559",
+            nonce,
+            to: p.to as Hex | undefined,
+            data: p.data as Hex,
+            value: hexn(p.value) ?? 0n,
+            gas: hexn(p.gas)!,
+            maxFeePerGas: hexn(p.maxFeePerGas)!,
+            maxPriorityFeePerGas: hexn(p.maxPriorityFeePerGas)!,
+          });
+          return client.sendRawTransaction({ serializedTransaction: raw });
         }
         return raw(method, (params as unknown[]) ?? []);
       },
     },
   };
-  save.wallet = wallet;
-  process.on("exit", () => console.log(`wallet approvals: ${prompts}`));
+  save.wallet = acct.address;
+  save.walletFirm = firm;
+  process.on("exit", () => console.log(`wallet (${firm}) approvals: ${approvals}, expected ${walletApprovals(firm).total}`));
 }
 const w = who(save);
 await raw("anvil_setBalance", [w.operator.address, `0x${parseEther("0.006").toString(16)}`]);
-if (save.wallet) check("the wallet plays Arasta's ops key", w.ops.arasta.address === save.wallet);
+if (save.wallet) check(`the wallet is ${save.walletFirm}'s admin and ops key`, w.firm[save.walletFirm!].address === save.wallet && w.ops[save.walletFirm!].address === save.wallet);
 
 await fundFirms(client, save, report);
 await setUpCluster(client, save, report);

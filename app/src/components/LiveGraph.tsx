@@ -134,6 +134,11 @@ export function LiveGraph({
         <text x={C.x} y={C.y + 5} textAnchor="middle">
           Pim
         </text>
+        {invoices.length > 0 && invoices.every((i) => i.outstanding === 0n) && (
+          <text className="lg-done" x={C.x} y={C.y + 54} textAnchor="middle">
+            {t({ tr: "bütün faturalar kapandı", en: "every invoice closed" })}
+          </text>
+        )}
       </g>
 
       {FIRMS.map((f) => {

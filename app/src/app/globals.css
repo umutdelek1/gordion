@@ -1640,6 +1640,12 @@ h2 em {
   fill: var(--gold);
 }
 
+.lg-vault text.lg-done {
+  font-family: var(--sans);
+  font-size: 13px;
+  fill: var(--soft);
+}
+
 .lg-firm circle {
   fill: var(--gold);
   stroke: var(--bg);

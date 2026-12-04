@@ -30,3 +30,10 @@ history). The values live in `app/src/app/globals.css`; this file says how to us
 soft retro serif, the free stand-in for the Bringbold Nineties reference; swap in a licensed file if the team buys it).
 The planet's disc keeps its dark body with a faint warm tint toward the light; a fixed, seeded star field sits behind every
 page (fainter in ivory, still with reduced motion).
+
+**Live page (4 Dec, evening):** `/play` is a numbered sequence of steps in the left column (gold-filled number for the
+active step, a check for done, locked steps dimmed with only their intro shown) and a sticky panel on the right: the
+visitor's cluster drawn from chain state (one line per invoice, debtor to seller, width = open amount over a faint
+track of the full amount; legs of the current plan glow with a moving dash; Pim loans dashed from the centre), four
+figures, and the visitor's last Fuji transactions. Below 1100 px the panel moves above the steps. The moving dash
+stops under reduced motion.

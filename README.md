@@ -16,14 +16,14 @@
 | **Challenge / track** | Payments & Stablecoins (main); Lending & Yield and Real-World Assets (Pim vault: credit against accepted invoices) |
 | **Short description** | Firms in a supply chain owe each other at the same time, and each invoice waits for its own cash although much of that debt runs in loops and chains. Gordion finds the set-off that closes the most debt with the least cash and settles it atomically on Avalanche: every leg closes or none does. The Pim vault (ERC-4626) supplies the missing link of a chain, backed by the borrower's accepted receivables, and is repaid from the borrower's next payouts. |
 | **Repository** | https://github.com/umutdelek1/gordion |
-| **Live demo** | https://gordion-three.vercel.app (reads Fuji live: [audit](https://gordion-three.vercel.app/audit), [Pim vault](https://gordion-three.vercel.app/vault), [sandbox](https://gordion-three.vercel.app/sandbox)) |
+| **Live demo** | https://gordion-three.vercel.app: [try it live](https://gordion-three.vercel.app/play) (run your own cluster on Fuji, no wallet), [audit](https://gordion-three.vercel.app/audit), [Pim vault](https://gordion-three.vercel.app/vault), [sandbox](https://gordion-three.vercel.app/sandbox) |
 | **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
 | **Pitch deck** | N/A |
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver, Next.js 15 + viem |
 | **Team** | [Umut Delek](#14-team) (solo) |
-| **Status** | Working on Fuji: contracts verified, a 61-transaction demo run settled three rounds, live audit, vault and sandbox pages |
+| **Status** | Working on Fuji: contracts verified, a 61-transaction demo run settled three rounds; on the live page anyone runs a cluster of their own with real Fuji transactions from the browser; live audit, vault and sandbox pages |
 
 ## 2. Event partner technologies
 
@@ -98,6 +98,17 @@ and on the [audit page](https://gordion-three.vercel.app/audit).
 | Round 3: the remaining €62,300 closed with €44,000 of cash; every demo invoice is paid | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x7ee4faa45569b67c4ca025808516d7ecabcc83e71623fb3dae0b630e64476d16) |
 | The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x063d752399ffcc9f9ae59281d226d5042a50392e34c94a5a7f1a3ca45c1ca072) |
 | Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xcd794b8a48b072a2cfd41dafed2ac40f9ddf7952763cb9526ec6b97a3b6b5316) |
+
+A run of the [live page](https://gordion-three.vercel.app/play) on Fuji (4 Dec, 63 transactions from browser-held test
+keys, three minutes): cluster 2 with its own Pim vault
+[`0x5111…2930`](https://testnet.snowtrace.io/address/0x51112e0e71c78f683b6b45906c61d049d0222930), the same
+€230,000 closed with €74,000 of cash, and the page's audit of that cluster at 3/3.
+
+| What happens | Network | Explorer link |
+|---|---|---|
+| Live page, round 2: €133,900 closed with €30,000 of cash and a €22,000 Pim draw | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa67126a10f96439feee44b2476fbd9c502175c92841fdf1ba6cc1c0367d0f143) |
+| Live page, fraud desk: a settle that closes every open invoice at once, sent on purpose, reverted with `BudgetDeficit` | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x752c5d275add3d560b3eb4cba5795adaab57b6e5d318f8e02e6d9036b53666b0) |
+| Live page, round 3: the rest closed; the payout repays the visitor's vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x4ab14c8c3eabaa3b42404bb1b7a25a77cd62efbe0ee4dd5170fd8f2d06218f19) |
 
 ### 3.3 Own Avalanche L1
 
@@ -178,25 +189,37 @@ the EU with EURC.
 
 <!-- Screenshots or GIFs of the real product. Put the files in docs/assets/. -->
 
-| Audit: every round re-planned in the browser and compared | Sandbox: attack desk against live Fuji state |
+| **Try it live: your own cluster, solver plan and fraud desk** | **Try it live: the result, audited** |
 |---|---|
+| ![Live page during round 2](docs/assets/play-round2.png) | ![Live page result](docs/assets/play-result.png) |
+| **Audit: every round re-planned in the browser and compared** | **Sandbox: attack desk against live Fuji state** |
 | ![Audit page](docs/assets/audit.png) | ![Sandbox attack desk](docs/assets/sandbox-attacks.png) |
 | **Sandbox: what if the retailer brought less cash?** | **Pim vault: live totals and history** |
 | ![Sandbox what-if](docs/assets/sandbox-whatif.png) | ![Pim vault page](docs/assets/vault.png) |
 
-**How to try it (no wallet needed, about two minutes):**
+**How to try it (no wallet needed, about three minutes):**
 
-1. Open the [audit page](https://gordion-three.vercel.app/audit). It reads the demo run from Fuji, re-plans each
+1. Open [Try it live](https://gordion-three.vercel.app/play) and press **Start** (Başla). Your browser makes an
+   operator key and six firm keys (kept in this browser, Fuji only) and gets a little test AVAX from the site's gas
+   server. Then press the buttons in order: create your own Pim vault and cluster; write ten invoices; upload the
+   eleventh as a UBL-TR e-invoice (the sample, or your own file); have the debtors accept them; and play the three
+   rounds. Round 1 closes €33,800 with no cash. In round 2 the solver plans €133,900 with €30,000 of cash and a
+   €22,000 Pim loan to Teyel; before you settle, the fraud desk tries eight attacks on your round (ask the contract
+   with `eth_call`, or **Put on chain** to leave the reverted transaction on Fuji). Round 3 closes the rest, and
+   Teyel's payout repays the loan and its €110 fee. **Audit my cluster** then re-plans your three rounds from chain
+   data (3/3). Every transaction links to Snowtrace. If the gas server is off, the page shows the operator address
+   to fund from the public Fuji faucet.
+2. Open the [audit page](https://gordion-three.vercel.app/audit). It reads the demo run from Fuji, re-plans each
    settled round with the solver from on-chain data alone, and shows "3/3 rounds identical to the solver". Every leg
    and transaction links to Snowtrace.
-2. Open the [sandbox](https://gordion-three.vercel.app/sandbox) and press **Try them all** (Hepsini dene). Eleven
+3. Open the [sandbox](https://gordion-three.vercel.app/sandbox) and press **Try them all** (Hepsini dene). Eleven
    attacks (closing without cash, a fake solver, redirecting a payout, claiming twice, capturing the vault, …) are
    simulated with `eth_call` against live state; each is refused with the contract's error.
-3. On the same page, move the sliders under **What if?**: the solver re-plans round 2 in your browser.
+4. On the same page, move the sliders under **What if?**: the solver re-plans round 2 in your browser.
    Under **From e-invoice to Gordion invoice**, pick a sample UBL-TR e-invoice (or upload your own XML): the browser
    parses it, maps it onto the cluster and asks live Fuji whether the contract would register it (a new invoice is
    accepted; a number already on chain is refused with `DuplicateInvoice`; a lira invoice is rejected before the chain).
-4. Open the [Pim vault](https://gordion-three.vercel.app/vault): 1,000,110 tEUR, nothing lent, and the €110 fee in
+5. Open the [Pim vault](https://gordion-three.vercel.app/vault): 1,000,110 tEUR, nothing lent, and the €110 fee in
    the share value.
 
 The language switch (TR | EN) is in the header.
@@ -223,6 +246,8 @@ flowchart LR
     LPs([Liquidity providers]) -- "deposit / withdraw idle" --> V
     App[Web app - Next.js + viem] -- "reads receipts by hash, eth_call simulations" --> Fuji
     App -- "re-runs the solver in the browser" --> Solver
+    Live[Live page - browser-held Fuji test keys] -- "the visitor's own vault, cluster, invoices, rounds" --> Fuji
+    Drip[Gas server - /api/drip] -- "a little test AVAX for a new key" --> Live
 ```
 
 **Components**
@@ -233,7 +258,9 @@ flowchart LR
 | `contracts/src/PimVault.sol` | ERC-4626 vault bound to one cluster; lends only to Gordion inside `settle`; LPs withdraw idle assets only | OpenZeppelin ERC-4626 |
 | `contracts/src/GordionTestToken.sol` | 6-decimal tEUR with a capped public faucet, for the testnet only | OpenZeppelin ERC-20 |
 | `packages/solver` | Plans a round: which invoices to close and by how much, with budgets, credit lines and vault liquidity | TypeScript, no dependencies, runs in Node and the browser |
-| `app/` | Landing, audit, Pim vault and sandbox pages, reading Fuji directly | Next.js 15, React 19, viem |
+| `app/` | Landing, live, audit, Pim vault and sandbox pages, reading Fuji directly | Next.js 15, React 19, viem |
+| `app/src/lib/live.ts`, `app/src/app/play/` | The live page: browser-held Fuji test keys run a cluster of the visitor's own (own Pim vault, invoices, three rounds, fraud desk); same planner as the audit page (`app/src/lib/plan.ts`) | viem |
+| `app/src/app/api/drip/` | Gas server: sends a little test AVAX to a visitor's new key; Fuji only (checks the chain id), rate-limited, off without `RELAYER_KEY` | Next.js route |
 | `app/scripts/demo-run.mts` | Plays the demo on a local replica of Fuji, checks it, writes the signed transactions for relaying | viem, anvil |
 
 **Key flows:** in round 2 of the demo, Arasta (the retailer) deposits €30,000. After the funding deadline the solver
@@ -332,11 +359,16 @@ The deploying key becomes the vault's deployer, the only key that can create the
 | `PIM_SEED` | No | Test liquidity the deploy script puts in the vault (default 1,000,000 tEUR) |
 | `NEXT_PUBLIC_FUJI_RPC_URL` | No | RPC the web app reads through (default: public Fuji endpoint) |
 | `DEMO_KEYS` | Only for the demo run | Path to a JSON file outside the repo with the demo's Fuji-only keys |
+| `RELAYER_KEY` | No (server only) | Key of a Fuji-only account with test AVAX that the live page's gas server sends from; without it the page asks visitors to use the public faucet |
+| `DRIP_AVAX` | No | Test AVAX per visitor (default 0.015) |
 
 **Tests:** `forge test` in `contracts/` runs 49 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
 (`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), two fuzz tests: money is conserved through any settle, and with Pim credit on every loan stays covered (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), and a parity test that settles the landing page's story
 from a generated fixture, including the loan repayment (`DemoParity.t.sol`). `npm test` in `packages/solver` covers the
 solver, including the credit rule. GitHub Actions runs all of them plus the app's typecheck and build on every push.
+`node --import ../scripts/ts-register.mjs scripts/live-check.mts <replica RPC>` in `app/` plays the live page's whole
+flow headless against a local replica of Fuji with the page's own engine: 63 transactions, the landing page's numbers
+in every round, 8/8 attacks refused, and the audit loader matching all three rounds.
 
 ## 12. Project structure
 
@@ -368,9 +400,10 @@ solver, including the credit rule. GitHub Actions runs all of them plus the app'
 | Solver | ✅ Working | Same plans in Node, in the browser and on chain (audit page: 3/3) |
 | Audit page | ✅ Working | Reads Fuji, re-plans every round in the browser |
 | Sandbox: what-if and attack desk | ✅ Working | `eth_call` simulations against live Fuji state; nothing is signed |
+| Live page: run your own cluster, no wallet | ✅ Working | Browser-held Fuji test keys sign real transactions: own Pim vault, 11 invoices (one from a UBL-TR file), three rounds, fraud desk, payouts, audit of the visitor's cluster |
 | Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
 | E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; three fictional sample invoices included |
-| Wallet flows for firms in the web app | ❌ Not started (next) | In the demo, the firms' transactions were signed by `app/scripts/demo-run.mts`; the web app reads, checks and simulates |
+| Wallet flows for real firms | ❌ Not started (next) | On the live page the browser holds throwaway test keys for all seven roles; a real firm would join, invoice, accept and deposit from its own wallet (e.g. Core) |
 | Consortium L1 | ❌ Not started (roadmap) | A permissioned Avalanche L1 where only members see the debt graph |
 
 **Known limitations:** two member firms that collude can invoice each other and borrow against those invoices, up to
@@ -384,7 +417,7 @@ make a planned settle revert (no loss, the round is re-run); round windows have 
 the square of the firms in a round; the solver and the operator are trusted for liveness and for how much closes, not
 for safety; the demo's veto window is 15 seconds so the demo fits in minutes.
 
-**Next steps:** a wallet flow for firms (join, invoice, accept, deposit, claim) and the operator; connecting the e-invoice
+**Next steps:** a wallet flow for real firms (join, invoice, accept, deposit, claim) and the operator, on top of the live page's flow; connecting the e-invoice
 import to an e-invoice integrator so a firm's accepted invoices flow in without uploads; a pilot in netting-only mode
 with one supplier network; a EURC pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audit
 before real funds; a consortium L1.

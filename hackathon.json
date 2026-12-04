@@ -20,7 +20,7 @@
   "links": {
     "repository": "https://github.com/umutdelek1/gordion",
     "demoVideo": "TODO: public link, 2.5 minutes at most",
-    "liveDemo": "https://gordion-three.vercel.app",
+    "liveDemo": "https://gordion-three.vercel.app/play",
     "pitchDeck": ""
   },
   "network": "fuji",
@@ -97,7 +97,8 @@
   "mocked": [
     "Demo firms, invoices and amounts: six fictional textile companies (simulation); the transactions on Fuji are real",
     "Settlement token: GordionTestToken (tEUR), a 6-decimal test token with no value; a pilot would use Circle EURC",
-    "Firms act through a script in the demo (app/scripts/demo-run.mts); the web app is read-only and has no wallet flow yet",
+    "Firms act through a script in the scripted demo run (app/scripts/demo-run.mts); on the live page (/play) the visitor's browser holds throwaway Fuji test keys for the operator and the six firms, instead of each firm signing from its own wallet",
+    "Live page gas: a server route sends a little test AVAX to the visitor's new key (Fuji only); the token minting and every Gordion transaction are real Fuji transactions",
     "E-invoice import samples: three fictional UBL-TR invoices (tax id 0000000000); the import itself parses real UBL-TR XML"
   ],
   "aiTools": "Claude (Anthropic): research, product decisions, contracts and tests, solver, docs; the team reviews and decides."

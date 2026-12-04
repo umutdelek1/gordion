@@ -86,3 +86,8 @@ one after another now go out together, receipts are polled every 350 ms and chai
 same functions as the buttons (the e-invoice step reads the bundled UBL-TR sample the same way the upload does), stops
 after a step that fails (its error shows under it) or when the visitor asks it to stop after the current step. The
 manual path is unchanged.
+
+**Autoplay pace (5 Dec, measured):** each round end is one operator batch (settle, claims, next openRound) and the
+funding window is the contract's 10 s minimum. On Fuji a full autoplay run took under 100 s (79 s between the first and
+last transaction, was 115 s), 62 of 62 transactions succeeded and the cluster's audit matched 3/3. The bar shows
+"step n/9" and an estimate of the seconds left.

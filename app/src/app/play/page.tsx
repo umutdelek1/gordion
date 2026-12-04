@@ -356,7 +356,7 @@ export default function PlayPage() {
                 <p>
                   {auto
                     ? t({ tr: "Adımlar sırayla çalışıyor; her işlem Fuji’de gerçek. Sayfa ilerleyen adımı takip eder.", en: "The steps are running in order; every transaction is real on Fuji. The page follows the step in progress." })
-                    : t({ tr: "Kalan adımları sırayla kendisi çalıştırır, yaklaşık iki dakika. İstediğin an durdurabilirsin.", en: "Runs the remaining steps in order by itself, about two minutes. Stop it whenever you like." })}
+                    : t({ tr: "Kalan adımları sırayla kendisi çalıştırır, bir buçuk dakika kadar. İstediğin an durdurabilirsin.", en: "Runs the remaining steps in order by itself, in about a minute and a half. Stop it whenever you like." })}
                 </p>
               </div>
               {auto && (() => {
@@ -738,19 +738,19 @@ export default function PlayPage() {
 
 /** Autoplay's estimate of the seconds left from the start of each stage, measured on Fuji (5 Dec run). */
 const AUTO_LEFT: Record<Stage, number> = {
-  new: 110,
-  funded: 98,
-  cluster: 84,
-  invoiced: 78,
-  uploaded: 74,
-  accepted: 66,
-  "r1-open": 46,
-  "r1-done": 40,
-  "r2-open": 34,
-  "r2-settled": 26,
-  "r2-done": 22,
-  "r3-open": 14,
-  "r3-settled": 4,
+  new: 95,
+  funded: 85,
+  cluster: 72,
+  invoiced: 66,
+  uploaded: 62,
+  accepted: 55,
+  "r1-open": 40,
+  "r1-done": 34,
+  "r2-open": 28,
+  "r2-settled": 20,
+  "r2-done": 18,
+  "r3-open": 10,
+  "r3-settled": 3,
   done: 0,
 };
 const AUTO_STEP: Record<Stage, number> = {

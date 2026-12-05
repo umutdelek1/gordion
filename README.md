@@ -59,7 +59,9 @@ created on Fuji's P-Chain, but no node runs it yet (section 13).
 | Avalanche | Snowtrace / Routescan verification, Builder Console faucet | Verified sources; test AVAX for the demo accounts | Minor |
 | Avalanche | Avalanche L1 (Subnet-EVM allow lists, native minter, Warp; ICTT for EURC) | Consortium chain: only enabled member keys transact, only validators sync it, gas minted by the operator | Designed; subnet and chain created on Fuji's P-Chain, no node yet ([`docs/L1.md`](docs/L1.md)) |
 
-**Bonus tasks attempted:** None.
+**Bonus tasks attempted:** Own Avalanche L1, started and not completed: the subnet and the `gordion` chain were created on
+Fuji's P-Chain on 5 Dec, but the managed node service failed, so the chain was not converted to an L1 (section 3.3);
+we do not claim the bonus.
 
 ## 3. Onchain deployments
 
@@ -168,7 +170,8 @@ Gordion is a set-off network for one supply-chain cluster, with a liquidity vaul
 
 1. **Join.** An operator (for example a large buyer or an industrial-zone association) creates a cluster. Each firm's
    admin key signs the cluster's framework agreement (EIP-191); its hash is stored on chain with the membership. The
-   firm names an ops key for daily work and a fixed payout address.
+   firm names an ops key for daily work and a payout address, which changes only with the operator and a fresh,
+   expiring signature of the firm's admin.
 2. **Invoice.** The seller registers an invoice; the debtor's ops key accepts it. The debtor's admin can veto an
    acceptance during a short window, which defends against a stolen ops key.
 3. **Fund.** The operator opens a round. Firms that want to pay deposit a budget in the settlement token.
@@ -178,7 +181,7 @@ Gordion is a set-off network for one supply-chain cluster, with a liquidity vaul
 5. **Settle.** One `settle` transaction applies every leg or none. The contract checks each invoice (cluster,
    acceptance, veto window, due date, outstanding, whole cents), each firm's net position against its budget plus
    credit line, borrows exactly the shortfall from the Pim vault, and books each loan with its fee.
-6. **Claim.** Each firm's result goes only to its fixed payout address. If it owes the vault, its settled payout
+6. **Claim.** Each firm's result goes only to its payout address. If it owes the vault, its settled payout
    repays the loan and fee before anything reaches the firm; four fifths of the fee raise the value of a vault share and
    one fifth goes to the vault's loss reserve.
 
@@ -317,7 +320,7 @@ valid answer; an empty row is not.
 | Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed, LTV at most 90%; receivables collected in the same settle or still vetoable do not count. A borrower that sells receivables or draws in any later settle must keep its loan covered by the receivables left plus its payout, and cannot shrink the invoices behind it; repayment comes from settled payouts before the member receives anything. Only invoices owed by debtors the operator rated at joining (and that had not defaulted at acceptance) are collateral, so two members invoicing each other open no credit. A loan open 90 days can be written off by the operator: a fifth of every fee builds a loss reserve that takes the loss before the LPs do; the debt stays owed and every later payout of the member goes to the vault before the member; a written-off member gets no credit, cannot net what it collects against new payables and cannot issue credit notes | `test_09`, `test_19`, `test_F2`–`test_F4`, `test_F6`, `test_N1_*`, `test_N2_*`, `testFuzz_pim_loop_keeps_every_loan_covered`, `DemoParity`, `V5.t.sol` (18 tests) |
 | Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds, write-offs after 90 days), solver (settle only), member ops/admin keys, payout addresses that change only with the operator and a fresh, expiring signature of the member's admin; claims only from the member's keys or the operator. A vault is bound to one cluster that only its deployer can create, takes no deposits before its borrower is set, and only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks`, `test_payout_change_needs_operator_and_admin_signature`, `test_strangers_cannot_trigger_claims` |
 | Decimals and rounding | Yes | 6-decimal tokens only; invoice amounts and legs must be whole cents; budgets are floored to cents for the deficit check; draw fee rounds down; budgets count the actual balance increase | `test_16_token_checks`, `test_17_sub_cent_amounts_rejected`, fuzz test |
-| Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the fixed payout. Deposits are locked for 7 days (no withdraw, redeem or share transfer) and only for the depositor. Known: an LP that deposited over 7 days earlier can still time a withdrawal; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
+| Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the member's payout address, triggered only by its own keys or the operator. Deposits are locked for 7 days (no withdraw, redeem or share transfer) and only for the depositor. Known: an LP that deposited over 7 days earlier can still time a withdrawal; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
 | Share inflation by a donation to an empty vault (vaults) | Yes | OpenZeppelin ERC-4626 with a decimals offset of 6 (virtual shares), plus an anchor deposit at deployment | `test_20_lp_cannot_withdraw_lent_liquidity`, Pim tests, `test_lp_lock_blocks_quick_exit_and_share_transfer` |
 
 Before v5, two independent reviews (a separate agent with no part in writing the code) ran on the contracts. The initial one found
@@ -455,7 +458,7 @@ idle liquidity or a debtor's veto can make a planned settle revert (no loss, the
 with the square of the firms in a round; the solver and the operator are trusted for liveness and for how much
 closes, not for safety; the demo's veto window is 15 seconds so the demo fits in minutes.
 
-**Next steps:** a wallet flow for real firms (join, invoice, accept, deposit, claim) and the operator, on top of the live page's flow; connecting the e-invoice
+**Next steps:** wallets for every firm and the operator at once (the live page lets a visitor play one firm with a wallet today); connecting the e-invoice
 import to an e-invoice integrator so a firm's accepted invoices flow in without uploads; a pilot in netting-only mode
 with one supplier network; a EURC pilot with cash and Pim legs in the EU; an external audit before real funds; launching the consortium L1 designed in [`docs/L1.md`](docs/L1.md).
 
@@ -491,7 +494,7 @@ central bank treats as a digital form of the lira and is testing with selected p
 | Why a blockchain? | No central clearing house: nobody, the operator included, can move a firm's money; a round closes all or nothing; every round can be checked by anyone (the audit page does it). |
 | Do loops exist in practice? | Slovenia's mandatory set-off helps more than half of the participating debtors each round; where pure set-off falls short, Pim lends the missing link. |
 | What if a Pim loan is not repaid? | Credit is capped by accepted receivables from rated debtors that stay open, one cluster per vault, repaid from the next payouts before anything else. After 90 days the operator can write it off: the loss reserve (a fifth of every fee) pays before the LPs, who carry the rest, and the member's later payouts go to the vault until the debt is recovered. |
-| What if the operator is malicious? | It cannot move money or change invoices; fake firms need the debtor's acceptance, a veto window and a signed agreement on chain. |
+| What if the operator is malicious? | It cannot move a firm's money or change invoices; fake firms need the debtor's acceptance, a veto window and a signed agreement on chain. Its one lever over a firm is a write-off, and only of a Pim loan still open 90 days after it was drawn; a payout address changes only with the firm admin's signature. |
 | Is the solver optimal? | It is deterministic and closes the most debt it can with the least cash under the rules; the chain checks validity, and anyone can re-run it against the chain. |
 | How is this different from Cycles? | Debtor acceptance of each invoice, credit tied to the set-off, a consortium-chain path, and the Turkish cheque and payment-term market. Cycles raised $6.4M in 2026 ([IBS Intelligence](https://ibsintelligence.com/ibsi-news/cycles-raises-6-4m-to-expand-clearing-network-for-digital-asset-markets/)), which shows the demand. |
 

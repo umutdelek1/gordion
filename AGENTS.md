@@ -47,7 +47,7 @@ receivables, and the borrower's later payouts repay it first. One `settle` call 
 - Layout: `contracts/` (Foundry), `packages/solver/` (TypeScript solver, written at the event), `app/` (frontend).
 - Hard rules: `settle` legs strictly ascending by invoice id, debtor/seller read from storage; per member
   payIn = max(−net, 0) ≤ budget + creditLine, draw = max(0, −net − budget), payout = budget + net + draw; claims pay
-  only the fixed payout address; one directed Foundry test per attack row; error names as in `docs/SPEC.md`.
+  only the member's payout address (changed only by the operator with the admin's signature); one directed Foundry test per attack row; error names as in `docs/SPEC.md`.
 - Settlement token is a parameter (6-decimal ERC-20). Turkey today = netting-only mode; never claim crypto payments
   are legal in Turkey. Synthetic figures are labelled "simulation"; market figures carry a source link.
 - Avoid in UI/README (EN and TR): first/ilk, private/gizli, anonymous/anonim, provably optimal, legally final,

@@ -99,18 +99,23 @@ and on the [audit page](https://gordion-three.vercel.app/audit).
 | The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee: €88 to the vault's providers, €22 to its loss reserve) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x59e1034e4ab1a6edb40ec78613de5548b7ae98bc4f0e0f258e42dce9db22138e) |
 | Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x5a5c376035d24677fb8849a78f0f895517cc8b3e4a3d808196c2349dd0c68db9) |
 
-Earlier runs of the [live page](https://gordion-three.vercel.app/play) on Fuji, on the v4 contracts (same flow and
-amounts). A run on 4 Dec (63 transactions from browser-held test keys, three minutes): cluster 2 with its own Pim vault
-[`0x5111…2930`](https://testnet.snowtrace.io/address/0x51112e0e71c78f683b6b45906c61d049d0222930), the same
-€230,000 closed with €74,000 of cash, and the page's audit of that cluster at 3/3. An **Autoplay** run on Fuji
-(5 Dec, a fresh cluster from the preview deployment of the same app): 62 of 62 transactions in under 100 seconds
-(79 s between the first and the last), the same €230,000 closed with €74,000 of cash, audit 3/3.
+A run of the [live page](https://gordion-three.vercel.app/play) on Fuji against these v5 contracts (5 Dec, Autoplay,
+browser-held test keys, no wallet): cluster 2 with its own Pim vault
+[`0x2df9…66dd`](https://testnet.snowtrace.io/address/0x2df964ac7aebbdd5c2cf8300dfc23e61fa9b66dd), 63 of 63
+transactions succeeded, the same €230,000 closed with €74,000 of cash and a €22,000 Pim draw, the visitor's vault
+ended at €150,088 (the €110 fee: €88 to its providers, €22 to its reserve), and the page's audit of that cluster
+matched 3/3. Autoplay stopped once before the round-1 settle, when the public RPC answered the estimate from a node
+behind the chain clock (`FundingOpen`, nothing was sent); pressing it again finished the run.
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| Live page, round 2: €133,900 closed with €30,000 of cash and a €22,000 Pim draw | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa67126a10f96439feee44b2476fbd9c502175c92841fdf1ba6cc1c0367d0f143) |
-| Live page, fraud desk: a settle that closes every open invoice at once, sent on purpose, reverted with `BudgetDeficit` | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x752c5d275add3d560b3eb4cba5795adaab57b6e5d318f8e02e6d9036b53666b0) |
-| Live page, round 3: the rest closed; the payout repays the visitor's vault | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x4ab14c8c3eabaa3b42404bb1b7a25a77cd62efbe0ee4dd5170fd8f2d06218f19) |
+| Live page: the visitor's own Pim vault deployed from the browser | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xc0821f6661740b30898e15d879fd853e1e95d468a3bf593d35a8d41d00a0d1d8) |
+| Live page: the visitor's cluster created (cluster 2) | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xce01f6dc0041c4b8fb30e1a132695e74c37833b47f665865a730cbf302175b8b) |
+| Live page: the eleventh invoice written from the UBL-TR e-invoice (TYL-2026-4410, €74,000) | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x5edc14a81c6df2a63fbd2c521f55b398b85f3bb380617d6df19b94aa37298fb6) |
+| Live page, round 1: €33,800 set off, no cash | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xa378a98f35bf781ba45a0d434385937166e14666adc7ee855da35a4f6143ba4a) |
+| Live page, round 2: €133,900 closed with €30,000 of cash and a €22,000 Pim draw, in one batch with the claims and the next round | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xee2d7097770b835a4a9619bd2f55fc221c3c185ea4e2ba1ac14255f353b0af33) |
+| Live page, round 3: the rest closed with €44,000 of cash | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x921bc28e96e989f11510d84a2e05220b7dcd3e509e11d16d8bb0ac2b61df0401) |
+| Live page: the borrower's round-3 payout repays the visitor's vault before anything reaches the borrower | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0xc58db5b8ddadc81f4ad08b1ff182f6b263e1ba031a23269a4f2372e0f1a13455) |
 
 ### 3.3 Own Avalanche L1
 

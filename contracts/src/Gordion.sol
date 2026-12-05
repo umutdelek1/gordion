@@ -135,6 +135,8 @@ contract Gordion is ReentrancyGuard {
         address member;
         int256 net;
         uint256 sold;
+        /// @dev Everything this member collected in the settle, collateral or not.
+        uint256 received;
     }
 
     // ------------------------------------------------------------------ storage
@@ -502,10 +504,10 @@ contract Gordion is ReentrancyGuard {
         if (amount == 0) revert InvalidParam();
         if (amount % CENT != 0) revert NotCentMultiple();
         if (amount > inv.outstanding) revert ExceedsOutstanding();
+        // A written-off member's receivables are the vault's recovery: no credit notes on them.
+        if (loans[inv.clusterId][inv.seller].writtenOff > 0) revert CreditExceeded(inv.seller);
         inv.outstanding -= amount;
         if (inv.status == InvoiceStatus.Accepted && inv.collateral) {
-            // A written-off member's collateral is the vault's recovery: no credit notes on it.
-            if (loans[inv.clusterId][inv.seller].writtenOff > 0) revert CreditExceeded(inv.seller);
             receivables[inv.clusterId][inv.seller] -= amount;
             // Still inside the veto window: the amount is also part of the young bucket.
             if (block.timestamp < uint256(inv.acceptedAt) + clusters[inv.clusterId].eligibilityDelay) {
@@ -644,6 +646,7 @@ contract Gordion is ReentrancyGuard {
             uint256 si;
             (si, n) = _slot(pos, n, inv.seller);
             pos[si].net += int256(uint256(leg.x));
+            pos[si].received += leg.x;
             // Only receivables from rated debtors are collateral, so only they leave the collateral when collected.
             if (inv.collateral) pos[si].sold += leg.x;
             uint256 di;
@@ -713,16 +716,16 @@ contract Gordion is ReentrancyGuard {
         internal
         view
     {
-        if (p.sold == 0 && draw == 0) return;
         Loan storage l = loans[clusterId][p.member];
         // settle guarantees budget + net + draw >= 0
         uint256 payoutAmount = (int256(uint256(mr.budget)) + p.net + draw.toInt256()).toUint256();
-        // A written-off member that sells collateral must take it as payout (recovered by claim) up to what it still
-        // owes: it cannot net its receivables against new payables and leave the vault nothing.
-        if (l.writtenOff > 0 && p.sold > 0) {
-            uint256 need = p.sold < l.writtenOff ? p.sold : l.writtenOff;
+        // A written-off member must take what it collects as payout (recovered by claim) up to what it still owes: it
+        // cannot net its receivables against new payables and leave the vault nothing.
+        if (l.writtenOff > 0 && p.received > 0) {
+            uint256 need = p.received < l.writtenOff ? p.received : l.writtenOff;
             if (payoutAmount < need) revert CreditExceeded(p.member);
         }
+        if (p.sold == 0 && draw == 0) return;
         uint256 principal = l.principal;
         if (principal == 0) return;
         if (principal > creditLimit(clusterId, p.member, p.sold) + payoutAmount) revert CreditExceeded(p.member);

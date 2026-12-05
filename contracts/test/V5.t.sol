@@ -406,6 +406,29 @@ contract V5Test is Base {
         g.reduceInvoice(dOwesA, uint128(300 * EUR));
     }
 
+    /// The same holds for a receivable from an unrated debtor: whatever A collects goes to the vault first.
+    function test_defaulted_member_cannot_net_unrated_receivable_away() public {
+        (address a,) = _borrowerWithLoan();
+        vm.warp(block.timestamp + g.LOAN_TERM());
+        vm.prank(operator);
+        g.writeOff(c, a);
+        member(c, "U", false);
+        member(c, "C", false);
+        bytes32 uOwesA = invoice(c, "A", "U", "A-7", 300 * EUR, 0);
+        bytes32 aOwesC = invoice(c, "C", "A", "C-9", 300 * EUR, 0);
+        accept(uOwesA, "U");
+        accept(aOwesC, "A");
+        vm.prank(ops("A"));
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, a));
+        g.reduceInvoice(uOwesA, uint128(300 * EUR));
+        uint64 r = openAfterDelay(c);
+        deposit(c, "U", 300 * EUR);
+        closeFunding();
+        vm.prank(solver);
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, a));
+        g.settle(c, r, two(uOwesA, 300 * EUR, aOwesC, 300 * EUR));
+    }
+
     function _dPaysA() internal {
         uint64 r = _dPaysAUnclaimed();
         claim(c, r, "A");

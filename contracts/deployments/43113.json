@@ -7,7 +7,7 @@
   "deployTx": {
     "GordionTestToken": "0x1921c041d0e5c5168df905d8713a9a547824aeb1502810023bf0673d804fdbfb",
     "PimVault": "0xe0a119e0af3f9df6d098bc493c1bab933e179061724a3cd1de1cd6e619beffcd",
-    "Gordion": "0x4037ea2fc2e6a03954e73c55f38dc5a11c71af5adeac58d1549c3471a187f82a"
+    "Gordion": "0x4ed9012823ed63443ef75fd10128e97cb8c6283c3b20fcf33a956d74e4a11b69"
   },
   "setupTx": {
     "PimVault.setBorrower": "0x56d0354a0a3a99bd4823263252874388eeee4eb5b2b8e64cb72a42106456da7d",

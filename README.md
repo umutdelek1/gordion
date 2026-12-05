@@ -16,14 +16,14 @@
 | **Challenge / track** | Payments & Stablecoins (main); Lending & Yield and Real-World Assets (Pim vault: credit against accepted invoices) |
 | **Short description** | Firms in a supply chain owe each other at the same time, and each invoice waits for its own cash although much of that debt runs in loops and chains. Gordion finds the set-off that closes the most debt with the least cash and settles it atomically on Avalanche: every leg closes or none does. The Pim vault (ERC-4626) supplies the missing link of a chain, backed by the borrower's accepted receivables, and is repaid from the borrower's next payouts. |
 | **Repository** | https://github.com/umutdelek1/gordion |
-| **Live demo** | https://gordion-three.vercel.app: [try it live](https://gordion-three.vercel.app/play) (run your own cluster on Fuji, no wallet), [audit](https://gordion-three.vercel.app/audit), [Pim vault](https://gordion-three.vercel.app/vault), [sandbox](https://gordion-three.vercel.app/sandbox) |
+| **Live demo** | https://gordion-avalanche.vercel.app: [try it live](https://gordion-avalanche.vercel.app/play) (run your own cluster on Fuji, no wallet), [audit](https://gordion-avalanche.vercel.app/audit), [Pim vault](https://gordion-avalanche.vercel.app/vault), [sandbox](https://gordion-avalanche.vercel.app/sandbox) |
 | **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
-| **Pitch deck** | N/A |
+| **Pitch deck** | https://claude.ai/artifact/CWHwmvZy3mbi5Lpe9dLLWW |
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver, Next.js 15 + viem |
 | **Team** | [Umut Delek](#14-team) (solo) |
-| **Status** | Working on Fuji (contracts v5, 5 Dec): three contracts deployed and source-verified; a scripted demo run (54 transactions) and a live-page run (63 transactions) each settled three rounds; anyone can run a cluster of their own from the [live page](https://gordion-three.vercel.app/play). 67 contract tests and 16 solver tests run in CI; three rounds of independent security review. Mocked, and declared in section 13: the fictional firms, the tEUR test token and the browser-held test keys |
+| **Status** | Working on Fuji (contracts v5, 5 Dec): three contracts deployed and source-verified; a scripted demo run (54 transactions) and a live-page run (63 transactions) each settled three rounds; anyone can run a cluster of their own from the [live page](https://gordion-avalanche.vercel.app/play). 67 contract tests and 16 solver tests run in CI; three rounds of independent security review. Mocked, and declared in section 13: the fictional firms, the tEUR test token and the browser-held test keys |
 
 ## 2. Event partner technologies
 
@@ -89,7 +89,7 @@ the distaff), Çözgü Dokuma (weaving; çözgü is the warp), Kökboya Boyahane
 (garments; the basting stitch), Bohça Ambalaj (packaging; the wrapping cloth) and Arasta Mağazaları (retail; a row of
 bazaar shops). Each name was checked against Turkish company listings to avoid real firms in the same trade.
 All 54 transactions of the v5 demo run (5 Dec), with blocks, are in [`contracts/demo/fuji-run.json`](contracts/demo/fuji-run.json)
-and on the [audit page](https://gordion-three.vercel.app/audit).
+and on the [audit page](https://gordion-avalanche.vercel.app/audit).
 
 | What happens | Network | Explorer link |
 |---|---|---|
@@ -102,7 +102,7 @@ and on the [audit page](https://gordion-three.vercel.app/audit).
 | The borrower's round-3 payout repays the Pim loan (€22,000 + €110 fee: €88 to the vault's providers, €22 to its loss reserve) before it receives anything | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x59e1034e4ab1a6edb40ec78613de5548b7ae98bc4f0e0f258e42dce9db22138e) |
 | Round 4 opened and left open, so the sandbox can simulate settles against live state | Avalanche Fuji | [tx](https://testnet.snowtrace.io/tx/0x5a5c376035d24677fb8849a78f0f895517cc8b3e4a3d808196c2349dd0c68db9) |
 
-A run of the [live page](https://gordion-three.vercel.app/play) on Fuji against these v5 contracts (5 Dec, Autoplay,
+A run of the [live page](https://gordion-avalanche.vercel.app/play) on Fuji against these v5 contracts (5 Dec, Autoplay,
 browser-held test keys, no wallet): cluster 2 with its own Pim vault
 [`0x2df9…66dd`](https://testnet.snowtrace.io/address/0x2df964ac7aebbdd5c2cf8300dfc23e61fa9b66dd), 63 of 63
 transactions succeeded, the same €230,000 closed with €74,000 of cash and a €22,000 Pim draw, the visitor's vault
@@ -217,15 +217,15 @@ transactions, so the same hashes and state); the two live-page frames are a run 
 
 **Check it in two minutes (no wallet, nothing to install):**
 
-1. Open the [audit page](https://gordion-three.vercel.app/audit): see **"3/3"**: the browser re-plans each of the
+1. Open the [audit page](https://gordion-avalanche.vercel.app/audit): see **"3/3"**: the browser re-plans each of the
    demo's three settled rounds with the solver, from Fuji data alone, and finds the same legs that were settled. Every
    leg and transaction links to Snowtrace. (10 seconds)
-2. Open the [sandbox](https://gordion-three.vercel.app/sandbox) and press **Try them all** (Hepsini dene): see eleven
+2. Open the [sandbox](https://gordion-avalanche.vercel.app/sandbox) and press **Try them all** (Hepsini dene): see eleven
    attacks (closing without cash, a fake solver, redirecting a payout, claiming twice, capturing the vault, …), each
    simulated with `eth_call` against live Fuji state and refused with the contract's own error. (20 seconds)
-3. Open the [Pim vault](https://gordion-three.vercel.app/vault): see 1,000,088 tEUR, nothing lent, €22 in the loss
+3. Open the [Pim vault](https://gordion-avalanche.vercel.app/vault): see 1,000,088 tEUR, nothing lent, €22 in the loss
    reserve, and the providers' €88 of the fee in the share value. (5 seconds)
-4. Open [Try it live](https://gordion-three.vercel.app/play), press **Start** (Başla), then **Autoplay** (Otomatik
+4. Open [Try it live](https://gordion-avalanche.vercel.app/play), press **Start** (Başla), then **Autoplay** (Otomatik
    oynat): see your own vault and cluster set up and three rounds settled with real Fuji transactions in about a minute
    and a half, ending at €230,000 closed with €74,000 of cash; the transaction list on the right links each step to
    Snowtrace. (90 seconds)
@@ -490,7 +490,7 @@ whatever format you like, or delete the section.
 | Market Need & Problem | Section 5 (payment terms, late-payment rate, bounced cheques, Slovenia's mandatory set-off, with sources); more in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | Avalanche Integration | Section 2; verified contracts and real transactions: section 3; L1 design and the subnet and chain created on Fuji: section 3.3 and [`docs/L1.md`](docs/L1.md) |
 | Business Plan | Section 6, *Business model*; regulation below |
-| UI/UX | Section 7 (screenshots and a two-minute check); the [live site](https://gordion-three.vercel.app) in Turkish and English, ivory (default) and night themes |
+| UI/UX | Section 7 (screenshots and a two-minute check); the [live site](https://gordion-avalanche.vercel.app) in Turkish and English, ivory (default) and night themes |
 | Innovation | Section 6, *What makes it different*: credit tied to the set-off itself, lent and repaid inside the settle |
 
 **Regulation.** Türkiye's central bank regulation bans the direct or indirect use of crypto assets in payments

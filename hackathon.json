@@ -20,8 +20,8 @@
   "links": {
     "repository": "https://github.com/umutdelek1/gordion",
     "demoVideo": "TODO: public link, 2.5 minutes at most",
-    "liveDemo": "https://gordion-three.vercel.app/play",
-    "pitchDeck": ""
+    "liveDemo": "https://gordion-avalanche.vercel.app/play",
+    "pitchDeck": "https://claude.ai/artifact/CWHwmvZy3mbi5Lpe9dLLWW"
   },
   "network": "fuji",
   "l1Bonus": false,

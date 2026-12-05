@@ -8,7 +8,7 @@ import { SiteFooter, SiteHeader } from "@/components/Chrome";
 export const metadata: Metadata = {
   title: "Gordion: borç düğümünü tek işlemde çöz",
   description:
-    "Tedarik zincirindeki onaylı faturaları en az nakitle mahsup eden, eksik halkayı Pim Kasası ile tamamlayan Avalanche protokolü.",
+    "Tedarik zincirindeki onaylı faturaları tek işlemde mahsup eden, döngüleri nakitsiz kapatıp eksik halkayı Pim Kasası ile tamamlayan Avalanche protokolü.",
 };
 
 export const viewport: Viewport = {

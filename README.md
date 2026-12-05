@@ -1,6 +1,6 @@
 # Gordion
 
-**Gordion lets supply-chain firms settle the invoices they owe each other with the least cash, in one Avalanche transaction; where a debt chain cannot close without money, the Pim vault lends just enough against the borrower's accepted receivables.**
+**Gordion lets supply-chain firms settle the invoices they owe each other in one Avalanche transaction, netting the debt that runs in loops and paying only the rest in cash; where a debt chain cannot close without money, the Pim vault lends just enough against the borrower's accepted receivables.**
 
 ![Gordion landing page](docs/assets/landing.png)
 
@@ -14,7 +14,7 @@
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Payments & Stablecoins (main); Lending & Yield and Real-World Assets (Pim vault: credit against accepted invoices) |
-| **Short description** | Firms in a supply chain owe each other at the same time, and each invoice waits for its own cash although much of that debt runs in loops and chains. Gordion finds the set-off that closes the most debt with the least cash and settles it atomically on Avalanche: every leg closes or none does. The Pim vault (ERC-4626) supplies the missing link of a chain, backed by the borrower's accepted receivables, and is repaid from the borrower's next payouts. |
+| **Short description** | Firms in a supply chain owe each other at the same time, and each invoice waits for its own cash although much of that debt runs in loops and chains. Gordion finds the set-off that closes the most debt, using cash only where loops do not close, and settles it atomically on Avalanche: every leg closes or none does. The Pim vault (ERC-4626) supplies the missing link of a chain, backed by the borrower's accepted receivables, and is repaid from the borrower's next payouts. |
 | **Repository** | https://github.com/umutdelek1/gordion |
 | **Live demo** | https://gordion-avalanche.vercel.app: [try it live](https://gordion-avalanche.vercel.app/play) (run your own cluster on Fuji, no wallet), [audit](https://gordion-avalanche.vercel.app/audit), [Pim vault](https://gordion-avalanche.vercel.app/vault), [sandbox](https://gordion-avalanche.vercel.app/sandbox) |
 | **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
@@ -176,7 +176,7 @@ Gordion is a set-off network for one supply-chain cluster, with a liquidity vaul
    acceptance during a short window, which defends against a stolen ops key.
 3. **Fund.** The operator opens a round. Firms that want to pay deposit a budget in the settlement token.
 4. **Solve.** The solver (TypeScript, deterministic) finds the set of partial payments that closes the most invoice
-   debt with the least cash, using each firm's budget and its Pim credit line: a min-cost circulation where invoice
+   debt, using each firm's budget and its Pim credit line: a min-cost circulation where invoice
    edges are saturated before anything else and cash or credit only fills what loops cannot.
 5. **Settle.** One `settle` transaction applies every leg or none. The contract checks each invoice (cluster,
    acceptance, veto window, due date, outstanding, whole cents), each firm's net position against its budget plus
@@ -185,8 +185,8 @@ Gordion is a set-off network for one supply-chain cluster, with a liquidity vaul
    repays the loan and fee before anything reaches the firm; four fifths of the fee raise the value of a vault share and
    one fifth goes to the vault's loss reserve.
 
-In the demo, €230,000 of invoices among six firms close in three rounds with €74,000 of cash, of which €22,000 came
-briefly from the vault and went back with a €110 fee (€88 to the vault's liquidity providers, €22 to its loss reserve).
+In the demo, €230,000 of invoices among six firms close in three rounds with €74,000 of the firms' cash and a €22,000 Pim
+loan that came briefly from the vault and went back with a €110 fee (€88 to the vault's liquidity providers, €22 to its loss reserve).
 
 **What makes it different:** the credit is tied to the set-off itself. Pim lends only inside `settle`, only to a firm
 in the same round, only against accepted receivables that stay open after the round, and is repaid from the borrower's
@@ -324,7 +324,7 @@ valid answer; an empty row is not.
 | Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds, write-offs after 90 days), solver (settle only), member ops/admin keys, payout addresses that change only with the operator and a fresh, expiring signature of the member's admin; claims only from the member's keys or the operator. A vault is bound to one cluster that only its deployer can create, takes no deposits before its borrower is set, and only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks`, `test_payout_change_needs_operator_and_admin_signature`, `test_strangers_cannot_trigger_claims` |
 | Decimals and rounding | Yes | 6-decimal tokens only; invoice amounts and legs must be whole cents; budgets are floored to cents for the deficit check; draw fee rounds down; budgets count the actual balance increase | `test_16_token_checks`, `test_17_sub_cent_amounts_rejected`, fuzz test |
 | Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the member's payout address, triggered only by its own keys or the operator. Deposits are locked for 7 days (no withdraw, redeem or share transfer) and only for the depositor. Known: an LP that deposited over 7 days earlier can still time a withdrawal; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
-| First-depositor attack: share inflation by a donation to an empty vault | Yes | OpenZeppelin ERC-4626 with a decimals offset of 6 (virtual shares), plus an anchor deposit at deployment | `test_20_lp_cannot_withdraw_lent_liquidity`, Pim tests, `test_lp_lock_blocks_quick_exit_and_share_transfer` |
+| Share inflation by a donation to an empty vault (vault's opening deposit) | Yes | OpenZeppelin ERC-4626 with a decimals offset of 6 (virtual shares), plus an anchor deposit at deployment | `test_20_lp_cannot_withdraw_lent_liquidity`, Pim tests, `test_lp_lock_blocks_quick_exit_and_share_transfer` |
 
 Before v5, two independent reviews (a separate agent with no part in writing the code) ran on the contracts. The initial one found
 five money-moving issues, including a critical one: anyone could open a cluster on the shared vault, or on a fake vault,
@@ -509,7 +509,7 @@ central bank treats as a digital form of the lira and is testing with selected p
 | Do loops exist in practice? | Slovenia's mandatory set-off helps more than half of the participating debtors each round; where pure set-off falls short, Pim lends the missing link. |
 | What if a Pim loan is not repaid? | Credit is capped by accepted receivables from rated debtors that stay open, one cluster per vault, repaid from the next payouts before anything else. After 90 days the operator can write it off: the loss reserve (a fifth of every fee) pays before the LPs, who carry the rest, and the member's later payouts go to the vault until the debt is recovered. |
 | What if the operator is malicious? | It cannot move a firm's money or change invoices; fake firms need the debtor's acceptance, a veto window and a signed agreement on chain. Its one lever over a firm is a write-off, and only of a Pim loan still open 90 days after it was drawn; a payout address changes only with the firm admin's signature. |
-| Is the solver optimal? | It is deterministic and closes the most debt it can with the least cash under the rules; the chain checks validity, and anyone can re-run it against the chain. |
+| Is the solver optimal? | It is deterministic and closes the most debt it can under the rules (older invoices before newer, a firm's own cash before Pim credit); it does not separately minimise cash; the chain checks validity, and anyone can re-run it against the chain. |
 | Which parts of the demo are real, which mocked? | Real and verified on Fuji: the contracts, every transaction, the Pim loan and its repayment. Mocked, and labelled in section 13 and in the site's footer: the six fictional firms and their amounts, the tEUR test token, and the live page's browser-held test keys. |
 | What is the biggest security risk, and how is it handled? | Unsecured credit. Pim lends only against accepted receivables owed by rated debtors, at most 50%, repaid from the next payout before the firm gets anything; a loan unpaid after 90 days is written off, the loss reserve pays before the LPs, and the debt is recovered from later payouts. Every finding of three review rounds is fixed with a regression test (67 tests). |
 | Who would use it, and how do they cope today? | A large buyer's supplier network or a sector cluster in an organized industrial zone. Today they live on payment terms, post-dated cheques, factoring and 40% credit; nobody nets the debt that runs in loops. |

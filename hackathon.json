@@ -3,7 +3,7 @@
   "event": "defi-hackathon-2026-12",
   "project": {
     "name": "Gordion",
-    "oneLiner": "Multilateral invoice netting for supply-chain firms on Avalanche: closes the most debt with the least cash in one transaction, with cycle-locked Pim credit.",
+    "oneLiner": "Multilateral invoice netting for supply-chain firms on Avalanche: closes the most debt in one transaction, using cash only where loops do not close, with cycle-locked Pim credit.",
     "tracks": [
       "payments",
       "lending",

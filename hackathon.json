@@ -29,7 +29,7 @@
   "deployments": [
     {
       "name": "Gordion",
-      "role": "Clusters, members, invoices, rounds; atomic settle with Pim draws against rated debtors' invoices; claims that repay Pim loans first; write-off with recovery",
+      "role": "Clusters, members, invoices, rounds; atomic settle with Pim draws against rated debtors' invoices; claims that repay Pim loans before the member is paid; write-off with recovery",
       "chainId": 43113,
       "address": "0xd28D069730a12A253312e9b6C347328A657c7216",
       "deployTx": "0x4ed9012823ed63443ef75fd10128e97cb8c6283c3b20fcf33a956d74e4a11b69",
@@ -84,7 +84,7 @@
       "txHash": "0x087336a18ad6080f67b13247a6575972b46ed49447a5c4adc54f98cfbd7f875e"
     },
     {
-      "what": "Teyel's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee, of which EUR 22 goes to the vault's loss reserve); the pimEUR share price rises",
+      "what": "Teyel's round-3 payout repays its Pim loan before anything reaches Teyel (EUR 22,000 + EUR 110 fee, of which EUR 22 goes to the vault's loss reserve); the pimEUR share price rises",
       "chainId": 43113,
       "txHash": "0x59e1034e4ab1a6edb40ec78613de5548b7ae98bc4f0e0f258e42dce9db22138e"
     },

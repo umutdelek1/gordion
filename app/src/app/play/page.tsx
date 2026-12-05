@@ -1345,7 +1345,7 @@ function Payouts({
       <p className="round-note small-note">
         {t({
           tr: "Her firmanın payı kontratta bekler ve yalnızca firmanın kayıtlı ödeme hesabına gider. Bir firmanın Pim borcu varsa ödemesi önce kasayı öder.",
-          en: "Each firm’s share waits in the contract and can only go to the firm’s registered payout account. A firm that owes Pim repays the vault from its payout first.",
+          en: "Each firm’s share waits in the contract and can only go to the firm’s registered payout account. A firm that owes Pim repays the vault from its payout before the rest reaches it.",
         })}
       </p>
       {!claimed && (

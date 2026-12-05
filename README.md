@@ -49,14 +49,15 @@ fraction of a cent of test AVAX), so a round per day for small firms is affordab
 Avalanche for three reasons. Circle issues EURC (MiCA-regulated) and USDC natively on Avalanche C-Chain, the settlement
 tokens a European pilot would use. Finality is fast and fees are low, which matters when many firms wait on one settle.
 And Avalanche L1s give a path to a permissioned consortium chain that only members can use and only its validators
-can sync: designed in [`docs/L1.md`](docs/L1.md) with a checked genesis in [`l1/`](l1), not deployed.
+can sync: designed in [`docs/L1.md`](docs/L1.md) with a checked genesis in [`l1/`](l1); the subnet and chain are
+created on Fuji's P-Chain, but no node runs it yet (section 13).
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
 | Avalanche | C-Chain (Fuji testnet) | Hosts `Gordion` and `PimVault`; every round is one atomic `settle` transaction | Core |
 | Avalanche | Circle EURC / USDC on C-Chain | The settlement token is a contract parameter (any plain 6-decimal ERC-20); the demo uses the tEUR test token, a pilot would use EURC | Supporting |
 | Avalanche | Snowtrace / Routescan verification, Builder Console faucet | Verified sources; test AVAX for the demo accounts | Minor |
-| Avalanche | Avalanche L1 (Subnet-EVM allow lists, native minter, Warp; ICTT for EURC) | Consortium chain: only enabled member keys transact, only validators sync it, gas minted by the operator | Designed, not deployed ([`docs/L1.md`](docs/L1.md)) |
+| Avalanche | Avalanche L1 (Subnet-EVM allow lists, native minter, Warp; ICTT for EURC) | Consortium chain: only enabled member keys transact, only validators sync it, gas minted by the operator | Designed; subnet and chain created on Fuji's P-Chain, no node yet ([`docs/L1.md`](docs/L1.md)) |
 
 **Bonus tasks attempted:** None.
 
@@ -123,8 +124,8 @@ behind the chain clock (`FundingOpen`, nothing was sent); pressing it again fini
 
 N/A: we run on C-Chain. A consortium L1 is designed ([`docs/L1.md`](docs/L1.md): genesis with the transaction and
 deployer allow lists, native minter and Warp; validator-only subnet config; EURC bridged in with ICTT; launch steps and
-cost) and its configuration is checked in CI (`node l1/check.mjs`), but it is not deployed, so we do not claim the L1
-bonus.
+cost) and its configuration is checked in CI (`node l1/check.mjs`). On 5 Dec we created its subnet and chain on Fuji's
+P-Chain (section 13), but no node runs it and it produces no blocks, so we do not claim the L1 bonus.
 
 ## 4. Built at the event
 
@@ -313,7 +314,7 @@ valid answer; an empty row is not.
 |---|---|---|---|
 | Reentrancy | Yes (token transfers, vault calls) | `nonReentrant` on `deposit`, `settle`, `claim`, `repayLoan`; state is written before transfers; claims are marked before paying | `test_02_double_claim_rejected`, `test_05_settle_twice_rejected`, fuzz test |
 | Oracle manipulation / stale prices | No | No prices: invoices, budgets and loans are all in the one settlement token | N/A |
-| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed, LTV at most 90%; receivables collected in the same settle or still vetoable do not count. A borrower that sells receivables or draws in any later settle must keep its loan covered by the receivables left plus its payout, and cannot shrink the invoices behind it; repayment comes from settled payouts before the member receives anything. Only invoices owed by debtors the operator rated at joining (and that had not defaulted at acceptance) are collateral, so two members invoicing each other open no credit. A loan open 90 days can be written off by the operator: a fifth of every fee builds a loss reserve that takes the loss first; the debt stays owed and every later payout of the member goes to the vault first; a written-off member gets no credit, cannot net what it collects against new payables and cannot issue credit notes | `test_09`, `test_19`, `test_F2`–`test_F6`, `test_N1_*`, `test_N2_*`, `testFuzz_pim_loop_keeps_every_loan_covered`, `DemoParity`, `V5.t.sol` (16 tests) |
+| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed, LTV at most 90%; receivables collected in the same settle or still vetoable do not count. A borrower that sells receivables or draws in any later settle must keep its loan covered by the receivables left plus its payout, and cannot shrink the invoices behind it; repayment comes from settled payouts before the member receives anything. Only invoices owed by debtors the operator rated at joining (and that had not defaulted at acceptance) are collateral, so two members invoicing each other open no credit. A loan open 90 days can be written off by the operator: a fifth of every fee builds a loss reserve that takes the loss before the LPs do; the debt stays owed and every later payout of the member goes to the vault before the member; a written-off member gets no credit, cannot net what it collects against new payables and cannot issue credit notes | `test_09`, `test_19`, `test_F2`–`test_F6`, `test_N1_*`, `test_N2_*`, `testFuzz_pim_loop_keeps_every_loan_covered`, `DemoParity`, `V5.t.sol` (18 tests) |
 | Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds, write-offs after 90 days), solver (settle only), member ops/admin keys, payout addresses that change only with the operator and a fresh, expiring signature of the member's admin; claims only from the member's keys or the operator. A vault is bound to one cluster that only its deployer can create, takes no deposits before its borrower is set, and only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks`, `test_payout_change_needs_operator_and_admin_signature`, `test_strangers_cannot_trigger_claims` |
 | Decimals and rounding | Yes | 6-decimal tokens only; invoice amounts and legs must be whole cents; budgets are floored to cents for the deficit check; draw fee rounds down; budgets count the actual balance increase | `test_16_token_checks`, `test_17_sub_cent_amounts_rejected`, fuzz test |
 | Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the fixed payout. Deposits are locked for 7 days (no withdraw, redeem or share transfer) and only for the depositor. Known: an LP that deposited over 7 days earlier can still time a withdrawal; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
@@ -334,11 +335,12 @@ v5 found that a write-off cancelled the debt for good, that a defaulted member c
 and that the new payout change could be raced by a claim; each is fixed with a regression test, and the final pass
 found nothing high or medium apart from the LP timing noted below.
 
-**Static analysis:** `forge lint`: notes only (style and gas). Slither 0.11.6 (5 Dec, informational and optimization
-detectors off): 13 results, none a vulnerability we could reproduce: reentrancy notes around the Pim loan in `settle`
-(guarded by `nonReentrant` and the balance check), two intended zero-initialized locals, a missing zero check on the
-deployer-only `setBorrower`, and timestamp comparisons for the windows. Triage per result: [`docs/SLITHER.md`](docs/SLITHER.md).
-The same run re-ran `forge test`: 49/49 (v4). On v5: 67/67.
+**Static analysis:** `forge lint`: notes only (style and gas). Slither 0.11.6 on the v5 contracts (5 Dec,
+informational and optimization detectors off): 19 results, none a vulnerability we could reproduce: reentrancy notes
+around the Pim loan in `settle` and the vault's bookkeeping call in `_repay` (both callers guarded by `nonReentrant`;
+the vault makes no call back), event order in `createCluster`, two intended zero-initialized locals, a missing zero
+check on the deployer-only `setBorrower`, and timestamp comparisons for the windows, the loan term and the LP lock.
+Triage per result: [`docs/SLITHER.md`](docs/SLITHER.md). The same run re-ran `forge test`: 67/67.
 
 ## 9. Tech stack
 
@@ -371,7 +373,7 @@ a fresh key with Fuji test AVAX from https://build.avax.network/console/primary-
 git clone --recurse-submodules https://github.com/umutdelek1/gordion
 cd gordion
 cp .env.example .env              # then add your own Fuji-only key, only if you deploy
-(cd contracts && forge test)      # 49 tests: unit, attack, security regressions, fuzz, demo parity
+(cd contracts && forge test)      # 67 tests: unit, attack, security regressions, fuzz, demo parity
 (cd packages/solver && npm test)  # solver tests
 cd app && npm ci && npm run dev   # http://localhost:3000, reads the Fuji deployment
 ```
@@ -388,11 +390,12 @@ The deploying key becomes the vault's deployer, the only key that can create the
 | `PIM_SEED` | No | Test liquidity the deploy script puts in the vault (default 1,000,000 tEUR) |
 | `NEXT_PUBLIC_FUJI_RPC_URL` | No | RPC the web app reads through (default: public Fuji endpoint) |
 | `DEMO_KEYS` | Only for the demo run | Path to a JSON file outside the repo with the demo's Fuji-only keys |
+| `DEMO_FUND_AVAX` | No | Test AVAX the demo run sends each demo account for gas (default 0.01; 0 skips it) |
 | `RELAYER_KEY` | No (server only) | Key of a Fuji-only account with test AVAX that the live page's gas server sends from; without it the page asks visitors to use the public faucet |
 | `DRIP_AVAX` | No | Test AVAX per visitor (default 0.006; a whole run uses far less, the rest stays for the next cluster) |
 
-**Tests:** `forge test` in `contracts/` runs 49 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
-(`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), two fuzz tests: money is conserved through any settle, and with Pim credit on every loan stays covered (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), and a parity test that settles the landing page's story
+**Tests:** `forge test` in `contracts/` runs 67 tests: one directed test per attack row in [`docs/SPEC.md`](docs/SPEC.md)
+(`Attacks.t.sol`), one regression test per review finding (`Security.t.sol`), two fuzz tests: money is conserved through any settle, and with Pim credit on every loan stays covered (`Fuzz.t.sol`), the Pim flow (`Pim.t.sol`), the v5 protections: rated debtors, write-off and recovery, the LP lock, payout changes and bounds (`V5.t.sol`), and a parity test that settles the landing page's story
 from a generated fixture, including the loan repayment (`DemoParity.t.sol`). `npm test` in `packages/solver` covers the
 solver, including the credit rule. GitHub Actions runs all of them plus the app's typecheck and build on every push.
 `node --import ../scripts/ts-register.mjs scripts/live-check.mts <replica RPC>` in `app/` plays the live page's whole
@@ -427,7 +430,7 @@ injected wallet that holds its own key plays that firm and the same checks pass 
 | Clusters, signed membership, invoices with acceptance and veto | ✅ Working | On Fuji; demo cluster 1 |
 | Atomic round settle with budgets | ✅ Working | Three rounds settled on Fuji |
 | Pim vault credit inside settle, repayment from payouts | ✅ Working | €22,000 lent and repaid with a €110 fee on Fuji (€22 of it to the loss reserve) |
-| Write-off, loss reserve, LP lock, rated debtors | ✅ Working (tested, not shown on Fuji) | In the v5 contracts on Fuji and in 16 tests; the demo has no bad debt, so no write-off ran on chain |
+| Write-off, loss reserve, LP lock, rated debtors | ✅ Working (tested, not shown on Fuji) | In the v5 contracts on Fuji and in 18 tests (`V5.t.sol`); the demo has no bad debt, so no write-off ran on chain |
 | Solver | ✅ Working | Same plans in Node, in the browser and on chain (audit page: 3/3) |
 | Audit page | ✅ Working | Reads Fuji, re-plans every round in the browser |
 | Sandbox: what-if and attack desk | ✅ Working | `eth_call` simulations against live Fuji state; nothing is signed |
@@ -443,7 +446,7 @@ way to unrate a debtor that stops paying without borrowing (a real deployment wo
 are carried at full value until written off, so an LP whose lock has ended can withdraw ahead of a write-off that is
 already due and leave the loss to the others; collection after a write-off happens off-chain, and recoveries go to the
 LPs, not back to the reserve; the reserve has no cap and cannot be released, so after every LP leaves it stays in the
-vault; a loan's 90-day term starts at its first draw and later draws do not restart it. A seller that accepts invoices
+vault; a loan's 90-day term starts at its earliest draw and later draws do not restart it. A seller that accepts invoices
 continuously keeps its newest receivables "young" as a block, which can hold back credit longer than the veto window. A
 borrower's unused budget in a settled round repays its loan like any other payout. Plain ERC-20 settlement tokens only
 (no fee-on-transfer; a blacklisting token can block a payout until the payout account is changed); an LP withdrawing
@@ -453,8 +456,7 @@ closes, not for safety; the demo's veto window is 15 seconds so the demo fits in
 
 **Next steps:** a wallet flow for real firms (join, invoice, accept, deposit, claim) and the operator, on top of the live page's flow; connecting the e-invoice
 import to an e-invoice integrator so a firm's accepted invoices flow in without uploads; a pilot in netting-only mode
-with one supplier network; a EURC pilot with cash and Pim legs in the EU; a loss reserve for the vault and an audit
-before real funds; launching the consortium L1 designed in [`docs/L1.md`](docs/L1.md).
+with one supplier network; a EURC pilot with cash and Pim legs in the EU; an external audit before real funds; launching the consortium L1 designed in [`docs/L1.md`](docs/L1.md).
 
 ## 14. Team
 
@@ -487,7 +489,7 @@ central bank treats as a digital form of the lira and is testing with selected p
 |---|---|
 | Why a blockchain? | No central clearing house: nobody, the operator included, can move a firm's money; a round closes all or nothing; every round can be checked by anyone (the audit page does it). |
 | Do loops exist in practice? | Slovenia's mandatory set-off helps more than half of the participating debtors each round; where pure set-off falls short, Pim lends the missing link. |
-| What if a Pim loan is not repaid? | Credit is capped by accepted receivables from rated debtors that stay open, one cluster per vault, repaid from the next payouts before anything else. After 90 days the operator can write it off: the loss reserve (a fifth of every fee) pays first, the LPs the rest, and the member's later payouts go to the vault until the debt is recovered. |
+| What if a Pim loan is not repaid? | Credit is capped by accepted receivables from rated debtors that stay open, one cluster per vault, repaid from the next payouts before anything else. After 90 days the operator can write it off: the loss reserve (a fifth of every fee) pays before the LPs, who carry the rest, and the member's later payouts go to the vault until the debt is recovered. |
 | What if the operator is malicious? | It cannot move money or change invoices; fake firms need the debtor's acceptance, a veto window and a signed agreement on chain. |
 | Is the solver optimal? | It is deterministic and closes the most debt it can with the least cash under the rules; the chain checks validity, and anyone can re-run it against the chain. |
 | How is this different from Cycles? | Debtor acceptance of each invoice, credit tied to the set-off, a consortium-chain path, and the Turkish cheque and payment-term market. Cycles raised $6.4M in 2026 ([IBS Intelligence](https://ibsintelligence.com/ibsi-news/cycles-raises-6-4m-to-expand-clearing-network-for-digital-asset-markets/)), which shows the demand. |

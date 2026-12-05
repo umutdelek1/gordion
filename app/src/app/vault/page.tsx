@@ -198,8 +198,8 @@ export default function VaultPage() {
               </li>
               <li>
                 {t({
-                  tr: "Batık kredi: 90 gün içinde ödenmeyen krediyi operatör zarar yazabilir. Zarar önce rezervden, kalanı likidite sağlayanlardan karşılanır; firma kümede bir daha kredi alamaz. Tahsilat süreci zincir dışındadır.",
-                  en: "Bad debt: the operator can write off a loan unpaid after 90 days. The reserve absorbs the loss first, liquidity providers the rest, and the firm gets no more credit in the cluster. Collection happens off-chain.",
+                  tr: "Batık kredi: 90 gün içinde ödenmeyen krediyi operatör zarar yazabilir. Zarar önce rezervden, kalanı likidite sağlayanlardan karşılanır; firma kümede bir daha kredi alamaz ve sonraki ödemeleri borç kapanana kadar kasaya gider. Bunun dışındaki tahsilat zincir dışındadır.",
+                  en: "Bad debt: the operator can write off a loan unpaid after 90 days. The reserve absorbs the loss before liquidity providers, who carry the rest; the firm gets no more credit in the cluster, and its later payouts go to the vault until the debt is recovered. Any other collection happens off-chain.",
                 })}
               </li>
             </ul>

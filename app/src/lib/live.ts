@@ -44,6 +44,9 @@ const WALLET_FUNDING_WINDOW = 60n;
 export const walletDeposits = (s: LiveSave) => Boolean(s.wallet) && (s.walletFirm ?? "arasta") === "arasta";
 const fundingWindow = (s: LiveSave) => (walletDeposits(s) ? WALLET_FUNDING_WINDOW : FUNDING_WINDOW);
 const SETTLE_WINDOW = 7n * DAY;
+// Settle waits this long past the funding deadline: the public RPC is load-balanced, and a node a block behind the
+// chain clock would otherwise estimate the settle before the deadline and refuse it (FundingOpen).
+const DEADLINE_MARGIN = 2n;
 const STORAGE = "gordion.live.v1";
 
 export const STAGES = [
@@ -773,7 +776,7 @@ export async function settle(client: PublicClient, save: LiveSave, n: 2 | 1 | 3,
     save.stage = n === 1 ? "r1-done" : n === 2 ? "r2-settled" : "r3-settled";
     return;
   }
-  await waitForChain(client, round.fundingDeadline, signal);
+  await waitForChain(client, round.fundingDeadline + DEADLINE_MARGIN, signal);
   await sendAll(
     client,
     save,
@@ -805,7 +808,7 @@ export async function settleAndContinue(
     save.stage = n === 1 ? "r1-done" : n === 2 ? "r2-settled" : "r3-settled";
     return;
   }
-  await waitForChain(client, round.fundingDeadline, signal);
+  await waitForChain(client, round.fundingDeadline + DEADLINE_MARGIN, signal);
   const txs: Tx[] = [{ label: `settle round ${n}`, from: w.operator, to: ADDRESSES.gordion, data: call(gordionAbi, "settle", [clusterId, BigInt(n), plan.legs]) }];
   if (n !== 1)
     for (const f of FIRMS)
@@ -921,8 +924,8 @@ export async function fraudAttempts(client: PublicClient, save: LiveSave, plan: 
       key: "unsorted",
       title: { tr: "Aynı faturayı iki kez sayma", en: "Counting one invoice twice" },
       what: {
-        tr: "Solver, dürüst planın ilk bacağını listeye bir kez daha ekler; aynı fatura iki kez kapanmış gibi görünsün diye.",
-        en: "The solver repeats the first leg of the honest plan, so one invoice would count as closed twice.",
+        tr: "Solver, dürüst planın bir bacağını listeye bir kez daha ekler; aynı fatura iki kez kapanmış gibi görünsün diye.",
+        en: "The solver repeats one leg of the honest plan, so one invoice would count as closed twice.",
       },
       expect: "LegsNotSorted",
       from: op,

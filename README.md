@@ -23,7 +23,7 @@
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver, Next.js 15 + viem |
 | **Team** | [Umut Delek](#14-team) (solo) |
-| **Status** | Working on Fuji (contracts v5, 5 Dec): three contracts deployed and source-verified; a scripted demo run (54 transactions) and a live-page run (63 transactions) each settled three rounds; anyone can run a cluster of their own from the [live page](https://gordion-avalanche.vercel.app/play). 67 contract tests and 16 solver tests run in CI; three rounds of independent security review. Mocked, and declared in section 13: the fictional firms, the tEUR test token and the browser-held test keys |
+| **Status** | Working on Fuji (contracts v5, 5 Dec): three contracts deployed and source-verified; a scripted demo run (54 transactions) and a live-page run (63 transactions) each settled three rounds; anyone can run a cluster of their own from the [live page](https://gordion-avalanche.vercel.app/play). 67 contract tests and 16 solver tests run in CI; three rounds of security review by independent AI agents (no external audit yet). Mocked, and declared in section 13: the fictional firms, the tEUR test token, the browser-held test keys and the gas server, and the scripted demo run's firms |
 
 ## 2. Event partner technologies
 
@@ -41,7 +41,7 @@ list them if you used them.
 
 **What Avalanche does in this product:** the whole set-off of a round is one C-Chain transaction. `settle` checks every
 invoice, every member's budget and credit line, takes the Pim loan from the vault and books it, or reverts as a whole;
-nobody, the operator included, can move a member's money any other way. Fast finality means firms see their round
+nobody, the operator included, can move a member's money any other way (the operator's one lever is writing off a Pim loan still open 90 days after it was drawn). Fast finality means firms see their round
 closed seconds after the solver submits it, and fees are negligible (the 54 transactions of the demo run cost a
 fraction of a cent of test AVAX), so a round per day for small firms is affordable.
 
@@ -192,7 +192,7 @@ loan that came briefly from the vault and went back with a €110 fee (€88 to 
 in the same round, only against accepted receivables that stay open after the round, and is repaid from the borrower's
 next payouts before anything else. Factoring finances one invoice at a time; Gordion lends the one missing link that
 lets a whole chain close. And everything a firm needs to trust is on chain: the operator and the solver cannot move a
-firm's money, and anyone can re-run the solver against the chain (the audit page does it in the browser).
+firm's money beyond its accepted invoices and its own budget, and anyone can re-run the solver against the chain (the audit page does it in the browser).
 
 **Business model:** a small fee on debt closed (for example 0.1%, against a 40% cost of commercial credit), the Pim
 vault's lending margin, and later set-up and licence fees for consortium deployments. The natural customer is a large
@@ -442,9 +442,10 @@ injected wallet that holds its own key plays that firm and the same checks pass 
 | Sandbox: what-if and attack desk | ✅ Working | `eth_call` simulations against live Fuji state; nothing is signed |
 | Live page: run your own cluster, no wallet | ✅ Working | Browser-held Fuji test keys sign real transactions: own Pim vault, 11 invoices (one from a UBL-TR file), three rounds, fraud desk, payouts, audit of the visitor's cluster |
 | Live page keys and gas | 🧪 Mocked | The operator and every firm not played with a wallet sign with throwaway test keys held in the browser instead of their own wallets; a server route sends each new key a little test AVAX (Fuji only) |
+| Scripted demo run | 🧪 Mocked | In the scripted run (54 transactions) the firms act through a script (`app/scripts/demo-run.mts`) with Fuji-only keys, not through their own wallets |
 | Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
 | E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; four fictional sample invoices included (three in the sandbox, one on the live page) |
-| Wallet flows for firms | ✅ Working (one firm per run) | On the live page a visitor picks any of the six firms and plays it with their own wallet (Core, MetaMask): the wallet becomes the firm's address in the cluster, signs its join message (`personal_sign`), writes its invoices, accepts the ones it owes, deposits its cash (Arasta) and receives its payouts and its Pim loan (Teyel); 5 or 6 approvals. The other firms and the operator use browser-held test keys. Tested with a stand-in EIP-1193 wallet that holds its own key, headless and in a browser; not yet with a real Core or MetaMask |
+| Wallet flows for firms | 🟡 Partial (one firm per run; stand-in wallet only) | On the live page a visitor picks any of the six firms and plays it with their own wallet (Core, MetaMask): the wallet becomes the firm's address in the cluster, signs its join message (`personal_sign`), writes its invoices, accepts the ones it owes, deposits its cash (Arasta) and receives its payouts and its Pim loan (Teyel); 5 or 6 approvals. The other firms and the operator use browser-held test keys. Tested with a stand-in EIP-1193 wallet that holds its own key, headless and in a browser; not yet with a real Core or MetaMask |
 | Consortium L1 | 🟡 Created on Fuji's P-Chain, no node yet | Designed in [`docs/L1.md`](docs/L1.md) and [`l1/`](l1). On 5 Dec the subnet ([`cRK1rQ…zn9e`](https://subnets-test.avax.network/p-chain/tx/cRK1rQbbrLL5WogPzicYzjZDXxu3bxRfbFT2RqHEVVgRQzn9e)) and the `gordion` chain ([`2JU8c8…7ab7`](https://subnets-test.avax.network/p-chain/tx/2JU8c8p5E8Z1kErmCUvTFcbnkVu5mQW4dg2okaA4wUCKxY7ab7); EVM chain id 202612, GRD gas token, transaction and deployer allow lists and native minter on, our operator an admin) were created with Avalanche's Builder Console. Builder Hub's free managed node service returned 502 on every attempt that night. On 5 Dec at noon we created a second subnet ([`5qeAr8…h6fP`](https://subnets-test.avax.network/p-chain/tx/5qeAr8u17YfWAGnRftNdrpm6m1A61qhPy94Evmk94Ef4Bh6fP)) and chain ([`B8nr9R…oqV`](https://subnets-test.avax.network/p-chain/tx/B8nr9RQVkXZACNP3CtMAFpWXEw64BS5WBK2g86zKAcNQUvoqV); the demo's solver and firm keys on the transaction allow list) and tried again: the service still returned 502, so neither chain is converted to an L1 or producing blocks |
 
 **Known limitations:** credit rests on the operator's rating of debtors: a rated debtor can still accept a fake
@@ -505,13 +506,13 @@ central bank treats as a digital form of the lira and is testing with selected p
 
 | Question | Answer |
 |---|---|
-| Why a blockchain? | No central clearing house: nobody, the operator included, can move a firm's money; a round closes all or nothing; every round can be checked by anyone (the audit page does it). |
+| Why a blockchain? | No central clearing house: nobody, the operator included, can move a firm's money beyond its accepted invoices and its own budget; a round closes all or nothing; every round can be checked by anyone (the audit page does it). |
 | Do loops exist in practice? | Slovenia's mandatory set-off helps more than half of the participating debtors each round; where pure set-off falls short, Pim lends the missing link. |
 | What if a Pim loan is not repaid? | Credit is capped by accepted receivables from rated debtors that stay open, one cluster per vault, repaid from the next payouts before anything else. After 90 days the operator can write it off: the loss reserve (a fifth of every fee) pays before the LPs, who carry the rest, and the member's later payouts go to the vault until the debt is recovered. |
 | What if the operator is malicious? | It cannot move a firm's money or change invoices; fake firms need the debtor's acceptance, a veto window and a signed agreement on chain. Its one lever over a firm is a write-off, and only of a Pim loan still open 90 days after it was drawn; a payout address changes only with the firm admin's signature. |
 | Is the solver optimal? | It is deterministic and closes the most debt it can under the rules (older invoices before newer, a firm's own cash before Pim credit); it does not separately minimise cash; the chain checks validity, and anyone can re-run it against the chain. |
-| Which parts of the demo are real, which mocked? | Real and verified on Fuji: the contracts, every transaction, the Pim loan and its repayment. Mocked, and labelled in section 13 and in the site's footer: the six fictional firms and their amounts, the tEUR test token, and the live page's browser-held test keys. |
-| What is the biggest security risk, and how is it handled? | Unsecured credit. Pim lends only against accepted receivables owed by rated debtors, at most 50%, repaid from the next payout before the firm gets anything; a loan unpaid after 90 days is written off, the loss reserve pays before the LPs, and the debt is recovered from later payouts. Every finding of three review rounds is fixed with a regression test (67 tests). |
+| Which parts of the demo are real, which mocked? | Real and verified on Fuji: the contracts, every transaction, the Pim loan and its repayment. Mocked, and labelled in section 13: the six fictional firms and their amounts, the tEUR test token, and the live page's browser-held test keys and gas server (the site's footer names the fictional firms and tEUR). |
+| What is the biggest security risk, and how is it handled? | Unsecured credit. Pim lends only against accepted receivables owed by rated debtors, at most the cluster's loan-to-value (50% in the demo, 90% cap), repaid from the next payout before the firm gets anything; a loan unpaid after 90 days is written off, the loss reserve pays before the LPs, and the debt is recovered from later payouts. Every finding of three review rounds is fixed with a regression test (67 tests). |
 | Who would use it, and how do they cope today? | A large buyer's supplier network or a sector cluster in an organized industrial zone. Today they live on payment terms, post-dated cheques, factoring and 40% credit; nobody nets the debt that runs in loops. |
 | Why not your own L1? | C-Chain is enough for this version. For production we designed a permissioned L1 where only members' keys transact and only validators see the blocks ([`docs/L1.md`](docs/L1.md)); its subnet and chain were created on Fuji's P-Chain on 5 Dec, but the managed node service failed, so it produces no blocks and we do not claim the bonus. |
 | What existed before kickoff? | No code: the oldest commit and every deployment are after kickoff (section 4). The idea and the market research came earlier. |

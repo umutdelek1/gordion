@@ -6,7 +6,7 @@
 
 /*
   Gordion: "Night and gold" (docs/DESIGN.md), the direction the owner chose.
-  Night is the default; ivory is the light theme. Every colour below is a token, so the two themes share one stylesheet.
+  Ivory is the default; night is the dark theme. Every colour below is a token, so the two themes share one stylesheet.
 */
 :root {
   --bg: #0a0908;

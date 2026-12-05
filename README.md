@@ -490,7 +490,7 @@ whatever format you like, or delete the section.
 | Market Need & Problem | Section 5 (payment terms, late-payment rate, bounced cheques, Slovenia's mandatory set-off, with sources); more in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | Avalanche Integration | Section 2; verified contracts and real transactions: section 3; L1 design and the subnet and chain created on Fuji: section 3.3 and [`docs/L1.md`](docs/L1.md) |
 | Business Plan | Section 6, *Business model*; regulation below |
-| UI/UX | Section 7 (screenshots and a two-minute check); the [live site](https://gordion-three.vercel.app) in Turkish and English, day and night themes |
+| UI/UX | Section 7 (screenshots and a two-minute check); the [live site](https://gordion-three.vercel.app) in Turkish and English, ivory (default) and night themes |
 | Innovation | Section 6, *What makes it different*: credit tied to the set-off itself, lent and repaid inside the settle |
 
 **Regulation.** Türkiye's central bank regulation bans the direct or indirect use of crypto assets in payments

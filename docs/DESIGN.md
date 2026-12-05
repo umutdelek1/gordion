@@ -5,8 +5,9 @@ history). The values live in `app/src/app/globals.css`; this file says how to us
 
 ## The page
 
-- **Night** is the default theme, **ivory** the light one (header button, saved per browser). Both come from the same
-  tokens, so every screen supports both.
+- **Ivory** is the default theme (the owner's choice on 5 Dec), **night** the dark one (header button, saved per
+  browser). Both come from the same tokens, so every screen supports both. The README screenshots, the pitch deck and
+  the demo video use ivory.
 - **Type:** Instrument Serif for headlines and large figures, Inter for text, JetBrains Mono for labels, phases and
   addresses.
 - **Colour:** near-black ground, warm off-white ink, one gold accent. Gold marks what matters: the open-debt figure's

@@ -17,7 +17,7 @@
 | **Short description** | Firms in a supply chain owe each other at the same time, and each invoice waits for its own cash although much of that debt runs in loops and chains. Gordion finds the set-off that closes the most debt, using cash only where loops do not close, and settles it atomically on Avalanche: every leg closes or none does. The Pim vault (ERC-4626) supplies the missing link of a chain, backed by the borrower's accepted receivables, and is repaid from the borrower's next payouts. |
 | **Repository** | https://github.com/umutdelek1/gordion |
 | **Live demo** | https://gordion-avalanche.vercel.app: [try it live](https://gordion-avalanche.vercel.app/play) (run your own cluster on Fuji, no wallet), [audit](https://gordion-avalanche.vercel.app/audit), [Pim vault](https://gordion-avalanche.vercel.app/vault), [sandbox](https://gordion-avalanche.vercel.app/sandbox) |
-| **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
+| **Demo video** | https://youtu.be/QlvJTwQhIQI (2:26) |
 | **Pitch deck** | https://claude.ai/artifact/CWHwmvZy3mbi5Lpe9dLLWW |
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | No |

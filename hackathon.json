@@ -94,22 +94,47 @@
       "txHash": "0x5a5c376035d24677fb8849a78f0f895517cc8b3e4a3d808196c2349dd0c68db9"
     },
     {
+      "what": "Live page (v5): a visitor's own Pim vault deployed from the browser",
+      "chainId": 43113,
+      "txHash": "0xc0821f6661740b30898e15d879fd853e1e95d468a3bf593d35a8d41d00a0d1d8"
+    },
+    {
+      "what": "Live page (v5): the visitor's cluster created (cluster 2), vault bound to it",
+      "chainId": 43113,
+      "txHash": "0xce01f6dc0041c4b8fb30e1a132695e74c37833b47f665865a730cbf302175b8b"
+    },
+    {
+      "what": "Live page (v5): the eleventh invoice written from a UBL-TR e-invoice (TYL-2026-4410, EUR 74,000; fictional)",
+      "chainId": 43113,
+      "txHash": "0x5edc14a81c6df2a63fbd2c521f55b398b85f3bb380617d6df19b94aa37298fb6"
+    },
+    {
+      "what": "Live page (v5), round 1: EUR 33,800 set off, no cash moved (simulation on tEUR)",
+      "chainId": 43113,
+      "txHash": "0xa378a98f35bf781ba45a0d434385937166e14666adc7ee855da35a4f6143ba4a"
+    },
+    {
       "what": "Live page (v5), round 2: EUR 133,900 closed with EUR 30,000 of cash and a EUR 22,000 Pim draw, in a visitor's own cluster and vault",
       "chainId": 43113,
       "txHash": "0xee2d7097770b835a4a9619bd2f55fc221c3c185ea4e2ba1ac14255f353b0af33"
     },
     {
-      "what": "Live page (v5), round 3: the rest closed; the borrower's payout repays the visitor's vault before anything reaches the borrower",
+      "what": "Live page (v5), round 3: the rest closed with EUR 44,000 of cash",
       "chainId": 43113,
       "txHash": "0x921bc28e96e989f11510d84a2e05220b7dcd3e509e11d16d8bb0ac2b61df0401"
+    },
+    {
+      "what": "Live page (v5): the borrower's round-3 payout repays the visitor's vault before anything reaches the borrower",
+      "chainId": 43113,
+      "txHash": "0xc58db5b8ddadc81f4ad08b1ff182f6b263e1ba031a23269a4f2372e0f1a13455"
     }
   ],
   "mocked": [
     "Demo firms, invoices and amounts: six fictional textile companies (simulation); the transactions on Fuji are real",
     "Settlement token: GordionTestToken (tEUR), a 6-decimal test token with no value; a pilot would use Circle EURC",
-    "Firms act through a script in the scripted demo run (app/scripts/demo-run.mts); on the live page (/play) the visitor's browser holds throwaway Fuji test keys for the operator and the six firms, instead of each firm signing from its own wallet",
+    "Firms act through a script in the scripted demo run (app/scripts/demo-run.mts); on the live page (/play) the visitor's browser holds throwaway Fuji test keys for the operator and the firms, instead of each firm signing from its own wallet (one firm per run can be played with the visitor's own wallet)",
     "Live page gas: a server route sends a little test AVAX to the visitor's new key (Fuji only); the token minting and every Gordion transaction are real Fuji transactions",
-    "E-invoice import samples: three fictional UBL-TR invoices (tax id 0000000000); the import itself parses real UBL-TR XML"
+    "E-invoice import samples: four fictional UBL-TR invoices (tax id 0000000000); the import itself parses real UBL-TR XML"
   ],
   "aiTools": "Claude (Anthropic): research, product decisions, contracts and tests, solver, docs; the team reviews and decides."
 }

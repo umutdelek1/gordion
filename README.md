@@ -23,7 +23,7 @@
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin Contracts 5.4 (ERC-4626), TypeScript solver, Next.js 15 + viem |
 | **Team** | [Umut Delek](#14-team) (solo) |
-| **Status** | Working on Fuji: contracts verified, a 61-transaction demo run settled three rounds; on the live page anyone runs a cluster of their own with real Fuji transactions from the browser; live audit, vault and sandbox pages |
+| **Status** | Working on Fuji: contracts verified, a 54-transaction demo run settled three rounds; on the live page anyone runs a cluster of their own with real Fuji transactions from the browser; live audit, vault and sandbox pages |
 
 ## 2. Event partner technologies
 
@@ -219,9 +219,9 @@ transactions, so the same hashes and state); the two live-page frames are a run 
    server. Then press the buttons in order: create your own Pim vault and cluster; write ten invoices; upload the
    eleventh as a UBL-TR e-invoice (the sample, or your own file); have the debtors accept them; and play the three
    rounds. Round 1 closes €33,800 with no cash. In round 2 the solver plans €133,900 with €30,000 of cash and a
-   €22,000 Pim loan to Teyel; before you settle, the fraud desk tries eight attacks on your round (ask the contract
-   with `eth_call`, or **Put on chain** to leave the reverted transaction on Fuji). Round 3 closes the rest, and
-   Teyel's payout repays the loan and its €110 fee. **Audit my cluster** then re-plans your three rounds from chain
+   €22,000 Pim loan to Teyel; before you settle, the fraud desk tries six attacks on your round (ask the contract
+   with `eth_call`, or **Put on chain** to leave the reverted transaction on Fuji), and two more on the payouts after
+   the claims. Round 3 closes the rest, and Teyel's payout repays the loan and its €110 fee. **Audit my cluster** then re-plans your three rounds from chain
    data (3/3). Every transaction links to Snowtrace. Optional: before setting up the cluster, pick a firm and press **Play
    … with my wallet** to approve that firm's join signature and transactions in your own Core or MetaMask on Fuji
    (5 or 6 approvals; the operator sends the wallet its gas). Teyel is the firm that borrows from the Pim vault. If the gas server is off, the page shows the operator address
@@ -312,15 +312,15 @@ valid answer; an empty row is not.
 
 | Risk | Applies? | How it is handled | Test |
 |---|---|---|---|
-| Reentrancy | Yes (token transfers, vault calls) | `nonReentrant` on `deposit`, `settle`, `claim`, `repayLoan`; state is written before transfers; claims are marked before paying | `test_02_double_claim_rejected`, `test_05_settle_twice_rejected`, fuzz test |
+| Reentrancy | Yes (token transfers, vault calls) | `nonReentrant` on `deposit`, `settle`, `claim`, `repayLoan`, `writeOff`; claims are marked before paying; the only external calls in `settle` and `_repay` go to the token and the cluster's own vault, which makes no call back (Slither notes triaged in [`docs/SLITHER.md`](docs/SLITHER.md)) | `test_02_double_claim_rejected`, `test_05_settle_twice_rejected`, fuzz test |
 | Oracle manipulation / stale prices | No | No prices: invoices, budgets and loans are all in the one settlement token | N/A |
-| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed, LTV at most 90%; receivables collected in the same settle or still vetoable do not count. A borrower that sells receivables or draws in any later settle must keep its loan covered by the receivables left plus its payout, and cannot shrink the invoices behind it; repayment comes from settled payouts before the member receives anything. Only invoices owed by debtors the operator rated at joining (and that had not defaulted at acceptance) are collateral, so two members invoicing each other open no credit. A loan open 90 days can be written off by the operator: a fifth of every fee builds a loss reserve that takes the loss before the LPs do; the debt stays owed and every later payout of the member goes to the vault before the member; a written-off member gets no credit, cannot net what it collects against new payables and cannot issue credit notes | `test_09`, `test_19`, `test_F2`–`test_F6`, `test_N1_*`, `test_N2_*`, `testFuzz_pim_loop_keeps_every_loan_covered`, `DemoParity`, `V5.t.sol` (18 tests) |
+| Liquidation / insolvency / bad debt | Yes | Credit ≤ min(LTV × eligible receivables, cap) − owed, LTV at most 90%; receivables collected in the same settle or still vetoable do not count. A borrower that sells receivables or draws in any later settle must keep its loan covered by the receivables left plus its payout, and cannot shrink the invoices behind it; repayment comes from settled payouts before the member receives anything. Only invoices owed by debtors the operator rated at joining (and that had not defaulted at acceptance) are collateral, so two members invoicing each other open no credit. A loan open 90 days can be written off by the operator: a fifth of every fee builds a loss reserve that takes the loss before the LPs do; the debt stays owed and every later payout of the member goes to the vault before the member; a written-off member gets no credit, cannot net what it collects against new payables and cannot issue credit notes | `test_09`, `test_19`, `test_F2`–`test_F4`, `test_F6`, `test_N1_*`, `test_N2_*`, `testFuzz_pim_loop_keeps_every_loan_covered`, `DemoParity`, `V5.t.sol` (18 tests) |
 | Access control (admin, upgrade, pause) | Yes | No upgrade, no pause, no admin over funds. Roles: operator (clusters, members, rounds, write-offs after 90 days), solver (settle only), member ops/admin keys, payout addresses that change only with the operator and a fresh, expiring signature of the member's admin; claims only from the member's keys or the operator. A vault is bound to one cluster that only its deployer can create, takes no deposits before its borrower is set, and only Gordion can call `lend`/`onRepay`. Joining needs the admin's signature | `test_13`, `test_15`, `test_F1_*`, `test_vault_lends_and_books_only_for_gordion`, `test_membership_checks`, `test_payout_change_needs_operator_and_admin_signature`, `test_strangers_cannot_trigger_claims` |
 | Decimals and rounding | Yes | 6-decimal tokens only; invoice amounts and legs must be whole cents; budgets are floored to cents for the deficit check; draw fee rounds down; budgets count the actual balance increase | `test_16_token_checks`, `test_17_sub_cent_amounts_rejected`, fuzz test |
 | Front-running / MEV | Partly | Only the solver can settle and only after the funding deadline; deposits only by the member's ops key; claims only to the fixed payout. Deposits are locked for 7 days (no withdraw, redeem or share transfer) and only for the depositor. Known: an LP that deposited over 7 days earlier can still time a withdrawal; an LP withdrawing idle liquidity can make a settle with a draw revert (no loss, round re-run) | `test_settle_timing_windows`, `test_vault_without_liquidity_blocks_settle` |
 | Share inflation by a donation to an empty vault (vaults) | Yes | OpenZeppelin ERC-4626 with a decimals offset of 6 (virtual shares), plus an anchor deposit at deployment | `test_20_lp_cannot_withdraw_lent_liquidity`, Pim tests, `test_lp_lock_blocks_quick_exit_and_share_transfer` |
 
-Two independent reviews (a separate agent with no part in writing the code) ran on the contracts. The initial one found
+Before v5, two independent reviews (a separate agent with no part in writing the code) ran on the contracts. The initial one found
 five money-moving issues, including a critical one: anyone could open a cluster on the shared vault, or on a fake vault,
 and pay themselves from other clusters' deposits. The re-review of those fixes found that a later settle could still net
 a borrower's collateral away and leave its loan unsecured, plus smaller issues (the fee pushing a loan over its
@@ -348,7 +348,7 @@ Triage per result: [`docs/SLITHER.md`](docs/SLITHER.md). The same run re-ran `fo
 |---|---|---|
 | Contracts | Solidity 0.8.28, Foundry (forge, anvil), OpenZeppelin 5.4 | Audited building blocks (ERC-4626, SafeERC20, ECDSA); fast tests, fuzzing and a local chain for rehearsals |
 | Frontend | Next.js 15, React 19, TypeScript, viem | Static pages that read the chain directly; the same solver code runs in the browser |
-| Backend / indexing | None | Pages read receipts by transaction hash and call view functions; no server to trust |
+| Backend / indexing | No indexer; one Next.js route (`/api/drip`) | Pages read receipts by transaction hash and call view functions, so nothing to trust for the data; the route only sends visitors a little test AVAX for gas, Fuji only |
 | Oracles / data | None | Single-token accounting needs no prices |
 | AI / ML | N/A in the product | The product has no AI component (development tools in section 4) |
 | Blockchain | Avalanche C-Chain (Fuji), Routescan verification | See section 2 |
@@ -409,10 +409,10 @@ injected wallet that holds its own key plays that firm and the same checks pass 
 .
 ├── contracts/
 │   ├── src/                Gordion.sol, PimVault.sol, GordionTestToken.sol
-│   ├── test/               Attacks, Security, Fuzz, Pim, DemoParity (+ fixtures/demo-story.json)
+│   ├── test/               Attacks, Security, V5, Fuzz, Pim, DemoParity (+ fixtures/demo-story.json)
 │   ├── script/Deploy.s.sol deploy, wire and seed
 │   ├── deployments/        43113.json: addresses and transactions on Fuji
-│   └── demo/               fuji-deploy.json and fuji-run.json: the signed deployment and the 61 demo
+│   └── demo/               fuji-deploy.json and fuji-run.json: the signed deployment (7) and the 54 demo
 │                           transactions, with their Fuji blocks
 ├── packages/solver/        the round solver (TypeScript)
 ├── app/                    web app (Next.js); scripts/demo-run.mts plays the demo on a replica
@@ -435,8 +435,9 @@ injected wallet that holds its own key plays that firm and the same checks pass 
 | Audit page | ✅ Working | Reads Fuji, re-plans every round in the browser |
 | Sandbox: what-if and attack desk | ✅ Working | `eth_call` simulations against live Fuji state; nothing is signed |
 | Live page: run your own cluster, no wallet | ✅ Working | Browser-held Fuji test keys sign real transactions: own Pim vault, 11 invoices (one from a UBL-TR file), three rounds, fraud desk, payouts, audit of the visitor's cluster |
+| Live page keys and gas | 🧪 Mocked | The operator and every firm not played with a wallet sign with throwaway test keys held in the browser instead of their own wallets; a server route sends each new key a little test AVAX (Fuji only) |
 | Firms' and companies' data | 🧪 Mocked | Six fictional firms, invoices and amounts; tEUR test token with no value |
-| E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; three fictional sample invoices included |
+| E-invoice (UBL-TR 1.2) import | ✅ Working | Sandbox: parses a UBL-TR XML in the browser, maps it to `createInvoice` and simulates it against live Fuji; four fictional sample invoices included (three in the sandbox, one on the live page) |
 | Wallet flows for firms | ✅ Working (one firm per run) | On the live page a visitor picks any of the six firms and plays it with their own wallet (Core, MetaMask): the wallet becomes the firm's address in the cluster, signs its join message (`personal_sign`), writes its invoices, accepts the ones it owes, deposits its cash (Arasta) and receives its payouts and its Pim loan (Teyel); 5 or 6 approvals. The other firms and the operator use browser-held test keys. Tested with a stand-in EIP-1193 wallet that holds its own key, headless and in a browser; not yet with a real Core or MetaMask |
 | Consortium L1 | 🟡 Created on Fuji's P-Chain, no node yet | Designed in [`docs/L1.md`](docs/L1.md) and [`l1/`](l1). On 5 Dec the subnet ([`cRK1rQ…zn9e`](https://subnets-test.avax.network/p-chain/tx/cRK1rQbbrLL5WogPzicYzjZDXxu3bxRfbFT2RqHEVVgRQzn9e)) and the `gordion` chain ([`2JU8c8…7ab7`](https://subnets-test.avax.network/p-chain/tx/2JU8c8p5E8Z1kErmCUvTFcbnkVu5mQW4dg2okaA4wUCKxY7ab7); EVM chain id 202612, GRD gas token, transaction and deployer allow lists and native minter on, our operator an admin) were created with Avalanche's Builder Console. Builder Hub's free managed node service returned 502 on every attempt that night, so the chain is not yet converted to an L1 or producing blocks |
 

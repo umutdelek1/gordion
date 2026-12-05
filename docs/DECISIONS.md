@@ -145,7 +145,6 @@ Video **cuma** çekilir (feature freeze öncesi); yedek kayıt da hazırlanır.
 ## 9. Açık işler
 
 - [x] Paket kurulum izni (Foundry/npm).
-- [ ] Eski `umutdelek1/gordion` reposunun durumu (silinsin mi?).
 - [ ] `hackathon.json` → `team` (1–3 kişi: ad, GitHub, rol).
 - [ ] Ekip rolleri (kim Solidity, kim frontend, kim pitch).
 - [ ] 3–5 kullanıcı görüşmesi (üretici/tedarikçi + mali müşavir); bir alıntı veya niyet mektubu.

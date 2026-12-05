@@ -41,7 +41,7 @@ const MAX_FEE = 1_000_000_000n; // 1 gwei: far above Fuji's base fee, so the bun
 const TIP = 1_000n;
 const FUNDING_WINDOW = 90n; // seconds the relay has to land the deposits of a round
 const SETTLE_WINDOW = 3_600n;
-const LONG_SETTLE_WINDOW = 60n * 86_400n; // the last round stays open for eth_call simulations
+const LONG_SETTLE_WINDOW = 30n * 86_400n; // the last round stays open for eth_call simulations (the contract caps windows at 30 days)
 
 const deployment = JSON.parse(readFileSync(new URL("../../contracts/deployments/43113.json", import.meta.url), "utf8"));
 const GORDION = deployment.Gordion as Address;
@@ -136,9 +136,12 @@ const nowSec = BigInt(Math.floor(Date.now() / 1000));
 const numberHash = (n: string) => keccak256(toBytes(n));
 const vatHash = (k: FirmKey) => keccak256(toBytes(`GORDION-DEMO-VKN-${k}`)); // fictional tax ids
 
+// DEMO_FUND_AVAX=0 skips this when the accounts already hold gas from an earlier run (same keys, new contracts).
 phase = "fund";
+const FUND = process.env.DEMO_FUND_AVAX ?? "0.01";
 for (const acct of [solver, ...FIRMS.map((f) => firm[f.key].ops)]) {
-  await send(`AVAX for gas → ${acct.address}`, operator, acct.address, "0x", { value: parseEther("0.01") });
+  if (FUND === "0") break;
+  await send(`AVAX for gas → ${acct.address}`, operator, acct.address, "0x", { value: parseEther(FUND) });
 }
 
 phase = "cluster";

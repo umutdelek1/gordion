@@ -4,7 +4,7 @@ import { PageRail } from "@/components/PageRail";
 import { RpcError } from "@/components/RpcError";
 import { useCallback, useEffect, useState } from "react";
 import { parseEventLogs, type Hex } from "viem";
-import { gordionAbi, pimVaultAbi, testTokenAbi } from "@/lib/abi";
+import { gordionAbi, pimVaultAbi } from "@/lib/abi";
 import { RUN, firmOf } from "@/lib/audit";
 import { publicClient } from "@/lib/chain";
 import { CLUSTER, FIRMS, type FirmKey } from "@/lib/demo";
@@ -20,6 +20,7 @@ interface VaultState {
   totalAssets: bigint;
   totalLent: bigint;
   idle: bigint;
+  reserve: bigint;
   totalSupply: bigint;
   shareValue: bigint;
   clusterId: bigint;
@@ -29,14 +30,15 @@ interface VaultState {
 
 async function loadVault(): Promise<VaultState> {
   const v = { address: ADDRESSES.pimVault, abi: pimVaultAbi } as const;
-  const [totalAssets, totalLent, totalSupply, shareValue, clusterId, borrower, idle] = await Promise.all([
+  const [totalAssets, totalLent, totalSupply, shareValue, clusterId, borrower, idle, reserve] = await Promise.all([
     publicClient.readContract({ ...v, functionName: "totalAssets" }),
     publicClient.readContract({ ...v, functionName: "totalLent" }),
     publicClient.readContract({ ...v, functionName: "totalSupply" }),
     publicClient.readContract({ ...v, functionName: "convertToAssets", args: [ONE_SHARE] }),
     publicClient.readContract({ ...v, functionName: "clusterId" }),
     publicClient.readContract({ ...v, functionName: "borrower" }),
-    publicClient.readContract({ address: ADDRESSES.token, abi: testTokenAbi, functionName: "balanceOf", args: [ADDRESSES.pimVault] }),
+    publicClient.readContract({ ...v, functionName: "idle" }),
+    publicClient.readContract({ ...v, functionName: "lossReserve" }),
   ]);
 
   const history: VaultState["history"] = [
@@ -55,7 +57,7 @@ async function loadVault(): Promise<VaultState> {
       }
     }
   });
-  return { totalAssets, totalLent, idle, totalSupply, shareValue, clusterId, borrower, history };
+  return { totalAssets, totalLent, idle, reserve, totalSupply, shareValue, clusterId, borrower, history };
 }
 
 type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; vault: VaultState };
@@ -85,8 +87,8 @@ export default function VaultPage() {
       <h2>{t({ tr: "Pim Kasası", en: "Pim vault" })}</h2>
       <p className="lead">
         {t({
-          tr: `Bir ERC-4626 kasası. Likidite sağlayanlar tEUR yatırır, karşılığında pimEUR payı alır. Kasa yalnızca bağlı olduğu kümeye ve yalnızca takas işleminin içinde kredi verir: bir firmaya, onaylı alacaklarının ${ltv}’sine kadar. Krediler firmanın sonraki tahsilatından önce kasaya döner; ${fee} ücret pay değerini artırır.`,
-          en: `An ERC-4626 vault. Liquidity providers deposit tEUR and receive pimEUR shares. The vault lends only to the cluster it is bound to, and only inside the settle transaction: to a firm, up to ${ltv} of its accepted receivables. Loans are repaid from the firm’s next payout before anything else; the ${fee} fee raises the value of a share.`,
+          tr: `Bir ERC-4626 kasası. Likidite sağlayanlar tEUR yatırır, karşılığında pimEUR payı alır. Kasa yalnızca bağlı olduğu kümeye ve yalnızca takas işleminin içinde kredi verir: bir firmaya, onaylı alacaklarının ${ltv}’sine kadar. Krediler firmanın sonraki tahsilatından önce kasaya döner. ${fee} ücretin beşte dördü pay değerini artırır, beşte biri zarar rezervine gider.`,
+          en: `An ERC-4626 vault. Liquidity providers deposit tEUR and receive pimEUR shares. The vault lends only to the cluster it is bound to, and only inside the settle transaction: to a firm, up to ${ltv} of its accepted receivables. Loans are repaid from the firm’s next payout before anything else. Four fifths of the ${fee} fee raise the value of a share; one fifth goes to the loss reserve.`,
         })}
       </p>
 
@@ -108,8 +110,12 @@ export default function VaultPage() {
               <dd className="num">{eur(state.vault.totalLent)}</dd>
             </div>
             <div>
-              <dt>{t({ tr: "Çekilebilir (boşta)", en: "Withdrawable (idle)" })}</dt>
+              <dt>{t({ tr: "Boşta (kredide değil)", en: "Idle (not lent)" })}</dt>
               <dd className="num">{eur(state.vault.idle)}</dd>
+            </div>
+            <div>
+              <dt>{t({ tr: "Zarar rezervi", en: "Loss reserve" })}</dt>
+              <dd className="num">{eur(state.vault.reserve)}</dd>
             </div>
             <div>
               <dt>{t({ tr: "1 pimEUR payının değeri", en: "Value of 1 pimEUR share" })}</dt>
@@ -180,20 +186,20 @@ export default function VaultPage() {
               </li>
               <li>
                 {t({
-                  tr: "Teminat: borçlunun itiraz süresi geçmiş, aynı takasta tahsil edilmeyen onaylı alacaklar. Kredi alınmışken teminat fatura küçültülemez.",
-                  en: "Collateral: accepted receivables past the debtor’s veto window and not collected in the same settle. A firm with a loan cannot shrink the invoices that back it.",
+                  tr: "Teminat: yalnızca operatörün kümeye girişte derecelendirdiği borçlulardan olan, itiraz süresi geçmiş ve aynı takasta tahsil edilmeyen onaylı alacaklar. İki üyenin birbirine kestiği faturalar kredi açmaz. Kredi alınmışken teminat fatura küçültülemez.",
+                  en: "Collateral: accepted receivables owed by debtors the operator rated at joining, past the debtor’s veto window and not collected in the same settle. Invoices two members write to each other open no credit. A firm with a loan cannot shrink the invoices that back it.",
                 })}
               </li>
               <li>
                 {t({
-                  tr: "Likidite sağlayanlar yalnızca boştaki varlığı çekebilir; kredideki para kasaya dönene kadar çekilemez.",
-                  en: "Liquidity providers can withdraw idle assets only; money on loan stays until it comes back.",
+                  tr: "Likidite sağlayanlar yalnızca boştaki varlığı ve yatırdıktan 7 gün sonra çekebilir; kredideki para kasaya dönene kadar çekilemez, kilitli pay devredilemez.",
+                  en: "Liquidity providers can withdraw idle assets only, and only 7 days after depositing; money on loan stays until it comes back, and locked shares cannot be transferred.",
                 })}
               </li>
               <li>
                 {t({
-                  tr: "Bilinen sınır: batık kredi için zarar yazma mekanizması yok. Gerçek kullanımda sigorta payı ve tahsilat süreci gerekir.",
-                  en: "Known limit: there is no write-off path for bad debt. Real use needs a loss reserve and a collection process.",
+                  tr: "Batık kredi: 90 gün içinde ödenmeyen krediyi operatör zarar yazabilir. Zarar önce rezervden, kalanı likidite sağlayanlardan karşılanır; firma kümede bir daha kredi alamaz. Tahsilat süreci zincir dışındadır.",
+                  en: "Bad debt: the operator can write off a loan unpaid after 90 days. The reserve absorbs the loss first, liquidity providers the rest, and the firm gets no more credit in the cluster. Collection happens off-chain.",
                 })}
               </li>
             </ul>

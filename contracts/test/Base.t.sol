@@ -78,6 +78,12 @@ abstract contract Base is Test {
         return w.admin;
     }
 
+    function signPayout(string memory name, uint256 clusterId, address newPayout) internal view returns (bytes memory) {
+        bytes32 digest = MessageHashUtils.toEthSignedMessageHash(g.payoutMessage(clusterId, admin(name), newPayout));
+        (uint8 v, bytes32 r, bytes32 s_) = vm.sign(who[name].adminPk, digest);
+        return abi.encodePacked(r, s_, v);
+    }
+
     function signJoin(
         uint256 pk,
         uint256 clusterId,
@@ -181,7 +187,7 @@ abstract contract Base is Test {
     }
 
     function outstanding(bytes32 id) internal view returns (uint128 o) {
-        (,,,, o,,,) = g.invoices(id);
+        (,,,, o,,,,) = g.invoices(id);
     }
 
     function phase(uint256 clusterId, uint64 roundId) internal view returns (Gordion.Phase p) {
@@ -189,10 +195,12 @@ abstract contract Base is Test {
     }
 
     function loan(uint256 clusterId, string memory name) internal view returns (uint128 principal, uint128 fee) {
-        (principal, fee,) = g.loans(clusterId, admin(name));
+        (principal, fee,,) = g.loans(clusterId, admin(name));
     }
 
+    /// Claims as the operator, like the demo and the live page do.
     function claim(uint256 clusterId, uint64 roundId, string memory name) internal {
+        vm.prank(operator);
         g.claim(clusterId, roundId, admin(name), payout(name));
     }
 }

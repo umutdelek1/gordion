@@ -88,6 +88,15 @@ contract PimVault is ERC4626 {
         return idle() + totalLent;
     }
 
+    /// @dev Nothing can be deposited before the borrower is wired (see `_deposit`); deposits are for the caller only.
+    function maxDeposit(address receiver) public view override returns (uint256) {
+        return borrower == address(0) ? 0 : super.maxDeposit(receiver);
+    }
+
+    function maxMint(address receiver) public view override returns (uint256) {
+        return borrower == address(0) ? 0 : super.maxMint(receiver);
+    }
+
     function maxWithdraw(address owner) public view override returns (uint256) {
         if (block.timestamp < lockedUntil[owner]) return 0;
         return Math.min(super.maxWithdraw(owner), idle());

@@ -2,6 +2,7 @@
 pragma solidity 0.8.28;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import {Base} from "./Base.t.sol";
 import {Gordion} from "../src/Gordion.sol";
@@ -341,9 +342,12 @@ contract SecurityTest is Base {
         token.mint(lp, 10 * EUR);
         vm.startPrank(lp);
         token.approve(address(v), type(uint256).max);
-        vm.expectRevert(PimVault.BorrowerNotSet.selector);
+        // maxDeposit/maxMint report 0 before the borrower is set, so ERC-4626 refuses first.
+        assertEq(v.maxDeposit(lp), 0);
+        assertEq(v.maxMint(lp), 0);
+        vm.expectRevert(abi.encodeWithSelector(ERC4626.ERC4626ExceededMaxDeposit.selector, lp, 10 * EUR, 0));
         v.deposit(10 * EUR, lp);
-        vm.expectRevert(PimVault.BorrowerNotSet.selector);
+        vm.expectRevert(abi.encodeWithSelector(ERC4626.ERC4626ExceededMaxMint.selector, lp, 1, 0));
         v.mint(1, lp);
         vm.stopPrank();
         vm.prank(operator);

@@ -97,7 +97,7 @@ contract V5Test is Base {
     /// writes it off, the reserve absorbs what it holds, LPs the rest, and A gets no more credit.
     function test_write_off_after_term_uses_reserve_then_lps() public {
         (address a, bytes32 aOwesB) = _borrowerWithLoan();
-        (uint128 principal,,) = g.loans(c, a);
+        (uint128 principal,,,) = g.loans(c, a);
         assertEq(principal, 100 * EUR);
 
         vm.prank(operator);
@@ -115,9 +115,10 @@ contract V5Test is Base {
         vm.prank(operator);
         g.writeOff(c, a);
 
-        (uint128 p, uint128 f,) = g.loans(c, a);
+        (uint128 p, uint128 f,, uint128 owedStill) = g.loans(c, a);
         assertEq(p, 0);
         assertEq(f, 0);
+        assertEq(owedStill, 100 * EUR + 100 * EUR * 50 / 10_000, "the debt stays, for recovery");
         assertEq(pim.totalLent(), lentBefore - 100 * EUR);
         uint256 fromReserve = reserveBefore < 100 * EUR ? reserveBefore : 100 * EUR;
         assertEq(pim.lossReserve(), reserveBefore - fromReserve);
@@ -246,7 +247,7 @@ contract V5Test is Base {
 
     // ------------------------------------------------------------------ the member's own payout account
 
-    function test_admin_moves_its_payout_and_nobody_else_can() public {
+    function test_payout_change_needs_operator_and_admin_signature() public {
         member(c, "A", true);
         member(c, "B", true);
         bytes32 aOwesB = invoice(c, "B", "A", "B-1", 100 * EUR, 1);
@@ -257,18 +258,117 @@ contract V5Test is Base {
         settleAs(solver, c, r, one(aOwesB, 100 * EUR));
 
         address fresh = makeAddr("B.newPayout");
-        vm.prank(ops("B"));
-        vm.expectRevert(abi.encodeWithSelector(Gordion.NotMember.selector, ops("B")));
-        g.setPayout(c, fresh);
+        bytes memory sig = signPayout("B", c, fresh);
+        // The admin key alone cannot redirect payouts.
         vm.prank(admin("B"));
-        vm.expectRevert(Gordion.InvalidParam.selector);
-        g.setPayout(c, address(0));
-        vm.prank(admin("B"));
-        g.setPayout(c, fresh);
+        vm.expectRevert(Gordion.Unauthorized.selector);
+        g.setPayout(c, admin("B"), fresh, sig);
+        // The operator cannot without the admin's signature (here: signed for another account).
+        bytes memory wrong = signPayout("B", c, eve);
+        vm.prank(operator);
+        vm.expectRevert(Gordion.BadSignature.selector);
+        g.setPayout(c, admin("B"), fresh, wrong);
+        vm.prank(operator);
+        g.setPayout(c, admin("B"), fresh, sig);
+        // Each signature is good once.
+        vm.prank(operator);
+        vm.expectRevert(Gordion.BadSignature.selector);
+        g.setPayout(c, admin("B"), fresh, sig);
 
+        vm.prank(operator);
         vm.expectRevert(Gordion.WrongPayoutAccount.selector);
         g.claim(c, r, admin("B"), payout("B"));
-        g.claim(c, r, admin("B"), fresh);
+        claimAs(operator, r, "B", fresh);
         assertEq(token.balanceOf(fresh), 100 * EUR);
+    }
+
+    /// Only the member's keys or the operator claim, so nobody can push a claim to the old account ahead of a change.
+    function test_strangers_cannot_trigger_claims() public {
+        member(c, "A", true);
+        member(c, "B", true);
+        bytes32 aOwesB = invoice(c, "B", "A", "B-1", 100 * EUR, 1);
+        accept(aOwesB, "A");
+        uint64 r = openAfterDelay(c);
+        deposit(c, "A", 100 * EUR);
+        closeFunding();
+        settleAs(solver, c, r, one(aOwesB, 100 * EUR));
+        address oldPayout = payout("B");
+        vm.prank(oldPayout);
+        vm.expectRevert(Gordion.Unauthorized.selector);
+        g.claim(c, r, admin("B"), oldPayout);
+        vm.prank(eve);
+        vm.expectRevert(Gordion.Unauthorized.selector);
+        g.claim(c, r, admin("B"), oldPayout);
+        claimAs(ops("B"), r, "B", oldPayout);
+        assertEq(token.balanceOf(oldPayout), 100 * EUR);
+    }
+
+    function claimAs(address caller, uint64 r, string memory name, address to) internal {
+        vm.prank(caller);
+        g.claim(c, r, admin(name), to);
+    }
+
+    // ------------------------------------------------------------------ after a write-off
+
+    /// The collateral arrives after the write-off: A's payout goes to the vault first, until principal and fee are back.
+    function test_written_off_debt_is_recovered_from_later_payouts() public {
+        (address a,) = _borrowerWithLoan();
+        // D owes A €300, due in a year; make it due and let D pay it after the write-off.
+        vm.warp(block.timestamp + g.LOAN_TERM());
+        vm.prank(operator);
+        g.writeOff(c, a);
+        uint256 assetsAfterLoss = pim.totalAssets();
+        _dPaysA();
+        uint256 owed = 100 * EUR + 100 * EUR * 50 / 10_000;
+        assertEq(token.balanceOf(payout("A")), 300 * EUR - owed, "A gets only what is left after the recovery");
+        (,,, uint128 still) = g.loans(c, a);
+        assertEq(still, 0);
+        assertEq(pim.totalAssets(), assetsAfterLoss + owed, "the vault gets principal and fee back");
+        assertEq(g.creditLine(c, a), 0, "still no credit after a default");
+    }
+
+    /// A payout settled before the write-off but claimed after it still goes to the vault first.
+    function test_unclaimed_payout_cannot_dodge_recovery() public {
+        (address a,) = _borrowerWithLoan();
+        uint64 r = _dPaysAUnclaimed();
+        vm.warp(block.timestamp + g.LOAN_TERM());
+        (uint128 p,,,) = g.loans(c, a);
+        assertGt(p, 0, "the loan looks open: A has not claimed");
+        vm.prank(operator);
+        g.writeOff(c, a);
+        claim(c, r, "A");
+        uint256 owed = 100 * EUR + 100 * EUR * 50 / 10_000;
+        assertEq(token.balanceOf(payout("A")), 300 * EUR - owed);
+    }
+
+    /// A defaulted member's new acceptances back nobody's credit, so it cannot lend its rating to a sock puppet.
+    function test_defaulted_debtor_backs_no_new_credit() public {
+        (address a,) = _borrowerWithLoan();
+        vm.warp(block.timestamp + g.LOAN_TERM());
+        vm.prank(operator);
+        g.writeOff(c, a);
+        member(c, "E", false);
+        bytes32 aOwesE = invoice(c, "E", "A", "E-1", 400 * EUR, 0);
+        accept(aOwesE, "A");
+        vm.warp(block.timestamp + DELAY);
+        assertEq(g.receivables(c, admin("E")), 0);
+        assertEq(g.creditLine(c, admin("E")), 0);
+        (,,,,,,,, bool collateral) = g.invoices(aOwesE);
+        assertFalse(collateral);
+    }
+
+    function _dPaysA() internal {
+        uint64 r = _dPaysAUnclaimed();
+        claim(c, r, "A");
+    }
+
+    function _dPaysAUnclaimed() internal returns (uint64 r) {
+        bytes32 dOwesA = g.invoiceId(c, admin("A"), keccak256("A-1"));
+        (,,,,, uint64 due,,,) = g.invoices(dOwesA);
+        if (block.timestamp < due) vm.warp(due);
+        r = openAfterDelay(c);
+        deposit(c, "D", 300 * EUR);
+        closeFunding();
+        settleAs(solver, c, r, one(dOwesA, 300 * EUR));
     }
 }

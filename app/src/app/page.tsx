@@ -217,8 +217,8 @@ export default function Home() {
                 <h3>{t({ tr: "Eksik halkayı kasa tamamlar", en: "The vault lends the missing link" })}</h3>
                 <p>
                   {t({
-                    tr: `Pim Kasası, nakdi yetmeyen firmaya onaylı alacaklarının ${ltv}’sine kadar aynı işlemin içinde kredi verir. Firmanın sonraki tahsilatı önce kasaya döner; ücretler kasa payının değerini artırır.`,
-                    en: `The Pim vault lends a firm that is short up to ${ltv} of its accepted receivables, inside the same transaction. The firm’s next payout repays the vault before anything else; fees raise the value of a vault share.`,
+                    tr: `Pim Kasası, nakdi yetmeyen firmaya, kasanın kabul ettiği alıcılardan olan onaylı alacaklarının ${ltv}’sine kadar aynı işlemin içinde kredi verir. Firmanın sonraki tahsilatı önce kasaya döner; ücretler kasa payının değerini artırır ve zarar rezervini besler.`,
+                    en: `The Pim vault lends a firm that is short up to ${ltv} of its accepted receivables from buyers the vault rates, inside the same transaction. The firm’s next payout repays the vault before anything else; fees raise the value of a vault share and fill a loss reserve.`,
                   })}
                 </p>
               </div>

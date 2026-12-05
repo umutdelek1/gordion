@@ -84,7 +84,8 @@ export const SCENARIOS: Scenario[] = [
       en: "Teyel’s round 3 payout is claimed again, to the right account.",
     },
     expect: "AlreadyClaimed",
-    call: { from: STRANGER, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "claim", args: [CLUSTER_ID, 3n, firms.teyel.admin, firms.teyel.payout] },
+    // Sent as the operator, who may trigger claims: a stranger would be refused before the double-claim check.
+    call: { from: RUN.operator as Addr, address: ADDRESSES.gordion, abi: gordionAbi, functionName: "claim", args: [CLUSTER_ID, 3n, firms.teyel.admin, firms.teyel.payout] },
   },
   {
     key: "replay",

@@ -7,18 +7,26 @@ and leg is a whole cent (10,000 units).
 
 - **Cluster:** one settlement token (plain ERC-20, fixed at creation), an operator, a solver address, an eligibility
   delay (≥ 15 s), and the hash of the framework agreement members sign when they join.
-- **Member:** admin key (rotates the ops key), ops key (creates/accepts invoices, deposits), fixed payout address.
+- **Member:** admin key (rotates the ops key, signs payout changes), ops key (creates/accepts invoices, deposits),
+  payout address (changed only by the operator with the admin's signature: one-time nonce, deadline, cancellable).
+  `rated` (set by the operator at joining, fixed): invoices this member owes can back credit. At most 50 members.
 - **Invoice:** id = keccak256(seller, normalized invoice number), so a seller cannot squat another seller's id.
   States: Created → Accepted (→ Vetoed inside the eligibility delay). Outstanding decreases with each settled leg.
 - **Round:** Funding → Settled or Aborted. Budgets are deposited during Funding; `settle` runs after the funding
   deadline and before the settle deadline; `claim` pays each member once.
 - **Pim vault:** ERC-4626 over the cluster token, bound to exactly one cluster (`bindCluster`), which only the vault's
   deployer can create. Credit limit per member = min(LTV × collateral, cap), where collateral = accepted receivables
+  owed by debtors that were rated and not defaulted at acceptance (`Invoice.collateral`, fixed per invoice)
   outstanding, minus those still inside the debtor's veto window, minus what this settle collects from them (`sold`);
   credit line = limit − owed (`creditLineAfter`); LTV ≤ 90%. A member with a loan that sells receivables or draws in
   a settle must keep principal ≤ creditLimit(sold) + payout. Draws happen inside `settle`, and Gordion checks its own balance
   that the loan arrived. Repayment is taken from the member's later *settled* payouts before anything else; refunds
-  of aborted rounds are the member's own cash. There is no write-off path for bad debt (known limit).
+  of aborted rounds are the member's own cash. A fifth of each fee goes to the vault's loss reserve (outside
+  `totalAssets`). After `LOAN_TERM` (90 days from the first draw) the operator can `writeOff`: the reserve absorbs
+  the principal first, the LPs the rest; the member is `defaulted` (no credit, its new acceptances back nothing) and
+  owes `writtenOff`, recovered from every later payout before the member gets anything; while it owes, it must take
+  what it collects in a settle as payout (up to the debt) and cannot reduce its invoices. LP deposits are locked for
+  7 days (no withdraw, redeem or share transfer) and only for the caller. Round windows ≤ 30 days.
 
 ## Settle invariants
 
@@ -77,8 +85,15 @@ From the independent review after the first deployment; `contracts/test/Security
 | N1 | A later settle nets away a borrower's collateral (with cash, or in a cash-free cycle) | `CreditExceeded` unless receivables left + payout cover the principal |
 | N2 | LTV high enough that the fee pushes a loan over its collateral | LTV above 90% → `InvalidParam` |
 | N4 | Reducing a young invoice understates collateral | young bucket reduced too |
-| N5 | LPs deposit before the vault's borrower is set | `BorrowerNotSet` |
+| N5 | LPs deposit before the vault's borrower is set | `maxDeposit` 0 → `ERC4626ExceededMaxDeposit` (and `BorrowerNotSet`) |
 | N7 | Eligibility delay so large that accepts overflow | above 30 days → `InvalidParam` |
+| V1 | Two unrated members invoice each other to borrow | no collateral: `receivables` 0, credit 0 |
+| V2 | Defaulted member lends its rating to a new member | its acceptances carry `collateral = false` |
+| V3 | Write-off, then the collateral is paid (claimed before or after) | payout repays `writtenOff` first |
+| V4 | Written-off member nets its receivables against new payables, or credit-notes them | `CreditExceeded` |
+| V5 | Stolen admin key, or a claim raced ahead of a payout change | `setPayout` needs the operator + admin signature; `claim` only from admin, ops or operator → `Unauthorized` |
+| V6 | LP exits within 7 days, or moves locked shares | `maxWithdraw` 0, `SharesLocked` |
+| V7 | Round window over 30 days; 51st member | `InvalidParam`; `ClusterFull` |
 
 Also: `test/Fuzz.t.sol` (any three-firm loop and budgets: a settle either reverts and changes nothing, or pays out
 every euro deposited and leaves Gordion empty) and `test/DemoParity.t.sol` (the landing page's story, from

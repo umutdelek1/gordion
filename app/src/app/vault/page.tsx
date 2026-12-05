@@ -87,8 +87,8 @@ export default function VaultPage() {
       <h2>{t({ tr: "Pim Kasası", en: "Pim vault" })}</h2>
       <p className="lead">
         {t({
-          tr: `Bir ERC-4626 kasası. Likidite sağlayanlar tEUR yatırır, karşılığında pimEUR payı alır. Kasa yalnızca bağlı olduğu kümeye ve yalnızca takas işleminin içinde kredi verir: bir firmaya, onaylı alacaklarının ${ltv}’sine kadar. Krediler firmanın sonraki tahsilatından önce kasaya döner. ${fee} ücretin beşte dördü pay değerini artırır, beşte biri zarar rezervine gider.`,
-          en: `An ERC-4626 vault. Liquidity providers deposit tEUR and receive pimEUR shares. The vault lends only to the cluster it is bound to, and only inside the settle transaction: to a firm, up to ${ltv} of its accepted receivables. Loans are repaid from the firm’s next payout before anything else. Four fifths of the ${fee} fee raise the value of a share; one fifth goes to the loss reserve.`,
+          tr: `Bir ERC-4626 kasası. Likidite sağlayanlar tEUR yatırır, karşılığında pimEUR payı alır. Kasa yalnızca bağlı olduğu kümeye ve yalnızca takas işleminin içinde kredi verir: bir firmaya, kasanın kabul ettiği alıcılardan olan onaylı alacaklarının ${ltv}’sine kadar. Krediler firmanın sonraki tahsilatından önce kasaya döner. ${fee} ücretin beşte dördü pay değerini artırır, beşte biri zarar rezervine gider.`,
+          en: `An ERC-4626 vault. Liquidity providers deposit tEUR and receive pimEUR shares. The vault lends only to the cluster it is bound to, and only inside the settle transaction: to a firm, up to ${ltv} of its accepted receivables from buyers the vault rates. Loans are repaid from the firm’s next payout before anything else. Four fifths of the ${fee} fee raise the value of a share; one fifth goes to the loss reserve.`,
         })}
       </p>
 

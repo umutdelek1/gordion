@@ -29,26 +29,26 @@
   "deployments": [
     {
       "name": "Gordion",
-      "role": "Clusters, members, invoices, rounds; atomic settle with Pim draws; claims that repay Pim loans first",
+      "role": "Clusters, members, invoices, rounds; atomic settle with Pim draws against rated debtors' invoices; claims that repay Pim loans first; write-off with recovery",
       "chainId": 43113,
-      "address": "0x16c99061e4447FE0BA3f31ca0DF88C3157728558",
-      "deployTx": "0xe3ec157ca2b2f30e44302dc91e3ef7547f6e4af6d148c5adbdd997a48fe4a4e3",
+      "address": "0xd28D069730a12A253312e9b6C347328A657c7216",
+      "deployTx": "0x4ed9012823ed63443ef75fd10128e97cb8c6283c3b20fcf33a956d74e4a11b69",
       "verified": true
     },
     {
       "name": "PimVault",
-      "role": "ERC-4626 vault of the settlement token; lends to Gordion inside settle; withdrawals limited to idle assets",
+      "role": "ERC-4626 vault of the settlement token; lends to Gordion inside settle; loss reserve from fees; 7-day LP lock; withdrawals limited to idle assets",
       "chainId": 43113,
-      "address": "0x7046420DcF608294CBE932d24a8A95a6f3855f68",
-      "deployTx": "0xa2e38aa59f78a276e9935c2daef4a204adfeea9180cceb69eea172125fe1dff0",
+      "address": "0x80bcC824A2557D9895ea4766b79e6FD6B778CB58",
+      "deployTx": "0xe0a119e0af3f9df6d098bc493c1bab933e179061724a3cd1de1cd6e619beffcd",
       "verified": true
     },
     {
       "name": "GordionTestToken",
       "role": "tEUR: 6-decimal test settlement token for the Fuji sandbox",
       "chainId": 43113,
-      "address": "0x433a680ee5c638f15801B2e6a60af2F57F9cb729",
-      "deployTx": "0x48218acb09dfb9546533ee331c111403072e66fff209b7d89c969c85c02f1b55",
+      "address": "0xda0e4723e31679daAA8d15569Cab31c78114fa42",
+      "deployTx": "0x1921c041d0e5c5168df905d8713a9a547824aeb1502810023bf0673d804fdbfb",
       "verified": true
     }
   ],
@@ -56,50 +56,50 @@
     {
       "what": "Pim vault wired to Gordion as its only borrower",
       "chainId": 43113,
-      "txHash": "0x6cfa3ef0901df1282d1f42ccb21244635412500704747f02c419f3d9b5d24c23"
+      "txHash": "0x56d0354a0a3a99bd4823263252874388eeee4eb5b2b8e64cb72a42106456da7d"
     },
     {
       "what": "Anchor liquidity: 1,000,000 tEUR deposited into the Pim vault (ERC-4626 shares minted)",
       "chainId": 43113,
-      "txHash": "0x3661aefa0d3ff1c971e321eb813637059c623c1e80e2ed1bfd117495aaa9e1cd"
+      "txHash": "0xceea9716ca0d9be1f592462ab71c38dd47fc5334adc7107ae245207431a8b7a7"
     },
     {
       "what": "Demo cluster created: six fictional textile firms, Pim vault bound to it for good",
       "chainId": 43113,
-      "txHash": "0x57d46d4e5829eb4d0e017c4e61495784f6ba99bdf6366aa9e518a044e5899d09"
+      "txHash": "0x3293b64cb6566134f6e0d02d8b07ef225b95fb5ebeddb864b80972157bb5aebd"
     },
     {
       "what": "Round 1: EUR 33,800 of invoices set off in one transaction, no cash moved (simulation on tEUR)",
       "chainId": 43113,
-      "txHash": "0x1a6791014aecc3801ecf4f8dc8d0050720a78745c891ab8c8b6df635e06dc2db"
+      "txHash": "0xa8321bb6a6419db7efa9799335ddb762a9c9b4b4f0164c0d8824d77c6f03379f"
     },
     {
       "what": "Round 2: EUR 133,900 closed with EUR 30,000 of Arasta's cash and a EUR 22,000 Pim draw inside the same settle",
       "chainId": 43113,
-      "txHash": "0xade20307c7eb0d5c37dc82497365f3c9ff20b60f41cadc5bc56e7a8f2d3bfd57"
+      "txHash": "0x8dc21977d072251019371d5bc5ad9506f6919e1e9485d9c1e869ea6ff4c5c2e8"
     },
     {
       "what": "Round 3: the remaining EUR 62,300 closed with EUR 44,000 of cash; every invoice of the demo is now paid",
       "chainId": 43113,
-      "txHash": "0x7ee4faa45569b67c4ca025808516d7ecabcc83e71623fb3dae0b630e64476d16"
+      "txHash": "0x087336a18ad6080f67b13247a6575972b46ed49447a5c4adc54f98cfbd7f875e"
     },
     {
-      "what": "Teyel's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee); the pimEUR share price rises",
+      "what": "Teyel's round-3 payout repays its Pim loan first (EUR 22,000 + EUR 110 fee, of which EUR 22 goes to the vault's loss reserve); the pimEUR share price rises",
       "chainId": 43113,
-      "txHash": "0x063d752399ffcc9f9ae59281d226d5042a50392e34c94a5a7f1a3ca45c1ca072"
+      "txHash": "0x59e1034e4ab1a6edb40ec78613de5548b7ae98bc4f0e0f258e42dce9db22138e"
     },
     {
       "what": "Round 4 opened and left open, so the sandbox can simulate settles against live state",
       "chainId": 43113,
-      "txHash": "0xcd794b8a48b072a2cfd41dafed2ac40f9ddf7952763cb9526ec6b97a3b6b5316"
+      "txHash": "0x5a5c376035d24677fb8849a78f0f895517cc8b3e4a3d808196c2349dd0c68db9"
     },
     {
-      "what": "Live page, round 2: EUR 133,900 closed with EUR 30,000 of cash and a EUR 22,000 Pim draw (a visitor's own cluster and vault)",
+      "what": "Live page, round 2: EUR 133,900 closed with EUR 30,000 of cash and a EUR 22,000 Pim draw (a visitor's own cluster and vault) (earlier run, on the v4 contracts)",
       "chainId": 43113,
       "txHash": "0xa67126a10f96439feee44b2476fbd9c502175c92841fdf1ba6cc1c0367d0f143"
     },
     {
-      "what": "Live page, round 3: the rest closed; the payout repays the visitor's Pim vault",
+      "what": "Live page, round 3: the rest closed; the payout repays the visitor's Pim vault (earlier run, on the v4 contracts)",
       "chainId": 43113,
       "txHash": "0x4ab14c8c3eabaa3b42404bb1b7a25a77cd62efbe0ee4dd5170fd8f2d06218f19"
     }

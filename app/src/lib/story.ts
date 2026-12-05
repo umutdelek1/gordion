@@ -1,7 +1,7 @@
 // The demo chain worked through with the real solver and the contract's credit rule, so the landing page shows the
 // same numbers the sandbox produces on chain. Simulation figures on a test token.
 import { solveRound } from "@gordion/solver";
-import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
+import { CLUSTER, FIRMS, INVOICES, RATED, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
 import { EUR } from "./format";
 
 const memberAddress = (k: FirmKey) => `0x${(FIRMS.findIndex((f) => f.key === k) + 1).toString(16).padStart(40, "0")}`;
@@ -26,7 +26,11 @@ function plan(
   principal: Partial<Record<FirmKey, bigint>> = {},
 ): StoryRound {
   const receivable = new Map<FirmKey, bigint>();
-  INVOICES.forEach((inv, i) => receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding[i] as bigint)));
+  // Collateral is what rated debtors still owe the seller (the contract's `receivables`).
+  INVOICES.forEach((inv, i) => {
+    if (!RATED.includes(inv.debtor)) return;
+    receivable.set(inv.seller, (receivable.get(inv.seller) ?? 0n) + (outstanding[i] as bigint));
+  });
   // The contract's rule: a draw is backed by receivables still open after the round (creditLineAfter).
   const cap = BigInt(CLUSTER.creditCapEur) * EUR;
   const limit = (rec: bigint) => {
@@ -53,6 +57,7 @@ function plan(
       seller: memberAddress(inv.seller),
       outstanding: outstanding[i] as bigint,
       daysOverdue: inv.daysOverdue,
+      collateral: RATED.includes(inv.debtor),
     })),
     budgets: budgetUnits,
     credit,

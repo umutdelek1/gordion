@@ -26,7 +26,7 @@ import {
 } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { gordionAbi, pimVaultAbi, testTokenAbi } from "../src/lib/abi.ts";
-import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "../src/lib/demo.ts";
+import { CLUSTER, FIRMS, INVOICES, RATED, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "../src/lib/demo.ts";
 import { STORY } from "../src/lib/story.ts";
 
 const [rpcUrl, outFile] = process.argv.slice(2);
@@ -167,7 +167,7 @@ for (const f of FIRMS) {
     `addMember ${f.key}`,
     operator,
     GORDION,
-    call(gordionAbi, "addMember", [clusterId, m.admin.address, m.ops.address, m.payout, vatHash(f.key), sig]),
+    call(gordionAbi, "addMember", [clusterId, m.admin.address, m.ops.address, m.payout, vatHash(f.key), RATED.includes(f.key), sig]),
   );
 }
 
@@ -242,7 +242,7 @@ await round(2, STORY.round2, ROUND2_BUDGETS, FUNDING_WINDOW);
 for (const f of FIRMS) {
   await send(`claim round 2 ${f.key}`, operator, GORDION, call(gordionAbi, "claim", [clusterId, 2n, firm[f.key].admin.address, firm[f.key].payout]));
 }
-const [principal, fee] = await read<readonly [bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.teyel.admin.address]);
+const [principal, fee] = await read<readonly [bigint, bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.teyel.admin.address]);
 check("Teyel owes the vault", principal + fee, STORY.owedAfterR2.teyel ?? 0n);
 
 const priceBefore = await read<bigint>(PIM, pimVaultAbi, "convertToAssets", [10n ** 18n]);
@@ -261,7 +261,7 @@ for (const f of FIRMS) {
     }
   }
 }
-const [p2, f2] = await read<readonly [bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.teyel.admin.address]);
+const [p2, f2] = await read<readonly [bigint, bigint, bigint]>(GORDION, gordionAbi, "loans", [clusterId, firm.teyel.admin.address]);
 check("Teyel owes the vault after round 3", p2 + f2, 0n);
 const priceAfter = await read<bigint>(PIM, pimVaultAbi, "convertToAssets", [10n ** 18n]);
 if (priceAfter <= priceBefore) throw new Error("share price did not rise");

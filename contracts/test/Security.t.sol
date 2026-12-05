@@ -421,8 +421,8 @@ contract SecurityTest is Base {
         bytes memory sx = _sig(xPk, ec, x, "x");
         bytes memory sy = _sig(yPk, ec, y, "y");
         vm.startPrank(eve);
-        g.addMember(ec, x, x, x, keccak256("x"), sx);
-        g.addMember(ec, y, y, y, keccak256("y"), sy);
+        g.addMember(ec, x, x, x, keccak256("x"), true, sx);
+        g.addMember(ec, y, y, y, keccak256("y"), true, sy);
         vm.stopPrank();
     }
 

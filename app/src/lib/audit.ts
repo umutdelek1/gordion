@@ -107,6 +107,7 @@ export async function loadAudit(client: PublicClient, run: RunRecord = RUN as un
   const clusterId = BigInt(run.clusterId);
   const wanted = [
     "createCluster",
+    ...stepsBy((l) => l.startsWith("addMember ")).map((s) => s.label),
     ...stepsBy((l) => l.startsWith("createInvoice ") || l.startsWith("acceptInvoice ")).map((s) => s.label),
     ...stepsBy((l) => l.startsWith("openRound ") || l.startsWith("deposit ") || l.startsWith("settle round ")).map((s) => s.label),
     ...stepsBy((l) => l.startsWith("claim round ")).map((s) => s.label),
@@ -124,6 +125,12 @@ export async function loadAudit(client: PublicClient, run: RunRecord = RUN as un
     if (!r) return [];
     return parseEventLogs({ abi: gordionAbi, logs: r.logs.filter((l) => l.address.toLowerCase() === ADDRESSES.gordion.toLowerCase()) });
   };
+
+  // Rated debtors, as the chain recorded them at joining: only invoices they owe back Pim credit.
+  const rated = new Set<string>();
+  for (const s of stepsBy((l) => l.startsWith("addMember "))) {
+    for (const e of events(s.label)) if (e.eventName === "DebtorRated") rated.add(e.args.member.toLowerCase());
+  }
 
   // Cluster rules, as created.
   const created = events("createCluster").find((e) => e.eventName === "ClusterCreated");
@@ -224,6 +231,7 @@ export async function loadAudit(client: PublicClient, run: RunRecord = RUN as un
           outstanding: outstanding.get(i.id.toLowerCase()) ?? 0n,
           dueTs: i.dueTs,
           acceptedAt: i.acceptedAt,
+          collateral: rated.has(adminOf(i.debtor).toLowerCase()),
         })),
         cutoff,
         rules,

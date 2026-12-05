@@ -29,6 +29,19 @@ export const gordionAbi = [
   },
   {
     "type": "function",
+    "name": "LOAN_TERM",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_ELIGIBILITY_DELAY",
     "inputs": [],
     "outputs": [
@@ -62,6 +75,32 @@ export const gordionAbi = [
         "name": "",
         "type": "uint16",
         "internalType": "uint16"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_MEMBERS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_WINDOW",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "stateMutability": "view"
@@ -151,6 +190,11 @@ export const gordionAbi = [
         "name": "vatHash",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "rated",
+        "type": "bool",
+        "internalType": "bool"
       },
       {
         "name": "adminSig",
@@ -621,6 +665,11 @@ export const gordionAbi = [
         "name": "fee",
         "type": "uint128",
         "internalType": "uint128"
+      },
+      {
+        "name": "since",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "stateMutability": "view"
@@ -721,6 +770,16 @@ export const gordionAbi = [
       },
       {
         "name": "exists",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "rated",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "defaulted",
         "type": "bool",
         "internalType": "bool"
       }
@@ -895,6 +954,24 @@ export const gordionAbi = [
   },
   {
     "type": "function",
+    "name": "setPayout",
+    "inputs": [
+      {
+        "name": "clusterId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "newPayout",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "settle",
     "inputs": [
       {
@@ -960,6 +1037,24 @@ export const gordionAbi = [
         "name": "id",
         "type": "bytes32",
         "internalType": "bytes32"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "writeOff",
+    "inputs": [
+      {
+        "name": "clusterId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "member",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "outputs": [],
@@ -1162,6 +1257,25 @@ export const gordionAbi = [
   },
   {
     "type": "event",
+    "name": "DebtorRated",
+    "inputs": [
+      {
+        "name": "clusterId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "member",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "InvoiceAccepted",
     "inputs": [
       {
@@ -1323,6 +1437,37 @@ export const gordionAbi = [
   },
   {
     "type": "event",
+    "name": "LoanWrittenOff",
+    "inputs": [
+      {
+        "name": "clusterId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "member",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "principal",
+        "type": "uint128",
+        "indexed": false,
+        "internalType": "uint128"
+      },
+      {
+        "name": "fee",
+        "type": "uint128",
+        "indexed": false,
+        "internalType": "uint128"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "MemberAdded",
     "inputs": [
       {
@@ -1425,6 +1570,31 @@ export const gordionAbi = [
       },
       {
         "name": "ops",
+        "type": "address",
+        "indexed": false,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PayoutSet",
+    "inputs": [
+      {
+        "name": "clusterId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "admin",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "payout",
         "type": "address",
         "indexed": false,
         "internalType": "address"
@@ -1566,6 +1736,11 @@ export const gordionAbi = [
   },
   {
     "type": "error",
+    "name": "ClusterFull",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "CreditExceeded",
     "inputs": [
       {
@@ -1634,6 +1809,11 @@ export const gordionAbi = [
   },
   {
     "type": "error",
+    "name": "LoanNotDue",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "MemberExists",
     "inputs": [
       {
@@ -1642,6 +1822,11 @@ export const gordionAbi = [
         "internalType": "address"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "NoLoan",
+    "inputs": []
   },
   {
     "type": "error",
@@ -1840,6 +2025,32 @@ export const pimVaultAbi = [
       }
     ],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "LP_LOCK",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "RESERVE_BPS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -2076,6 +2287,38 @@ export const pimVaultAbi = [
   },
   {
     "type": "function",
+    "name": "lockedUntil",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "lossReserve",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "maxDeposit",
     "inputs": [
       {
@@ -2198,6 +2441,19 @@ export const pimVaultAbi = [
       },
       {
         "name": "fee",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "onWriteOff",
+    "inputs": [
+      {
+        "name": "principal",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -2634,6 +2890,25 @@ export const pimVaultAbi = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "WrittenOff",
+    "inputs": [
+      {
+        "name": "principal",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "fromReserve",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "error",
     "name": "AlreadyBound",
     "inputs": []
@@ -2646,6 +2921,11 @@ export const pimVaultAbi = [
   {
     "type": "error",
     "name": "BorrowerNotSet",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DepositForOther",
     "inputs": []
   },
   {
@@ -2868,6 +3148,17 @@ export const pimVaultAbi = [
         "name": "token",
         "type": "address",
         "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "SharesLocked",
+    "inputs": [
+      {
+        "name": "until",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ]
   }

@@ -49,6 +49,11 @@ export interface Invoice {
   outstanding: bigint;
   /** Whole days past due at the round's cutoff, ≥ 0. */
   daysOverdue: number;
+  /**
+   * Whether the invoice backs Pim credit (the contract counts receivables from rated debtors only). Collecting it
+   * takes it out of the seller's collateral; collecting one that is not collateral does not. Default true.
+   */
+  collateral?: boolean;
 }
 
 export interface RoundInput {
@@ -360,6 +365,7 @@ export function solveRound(input: RoundInput): RoundPlan {
   // A plan that leaves a member's loan uncovered (collateral rule) lowers that member's sellable invoices in a
   // working copy instead; total outstanding falls by at least one cent each time, so this ends too.
   const sellerOf = new Map<Hex, Hex>(input.invoices.map((inv) => [toHex(inv.id), toHex(inv.seller)]));
+  const backsCredit = new Map<Hex, boolean>(input.invoices.map((inv) => [toHex(inv.id), inv.collateral !== false]));
   const credit = new Map<Hex, bigint>();
   for (const [k, v] of Object.entries(input.credit ?? {})) credit.set(toHex(k), v);
   const budget = new Map<Hex, bigint>();
@@ -371,6 +377,7 @@ export function solveRound(input: RoundInput): RoundPlan {
     const plan = solveFixed({ ...input, credit: Object.fromEntries(credit), invoices: working });
     const sold = new Map<Hex, bigint>();
     for (const leg of plan.legs) {
+      if (!backsCredit.get(toHex(leg.invoiceId))) continue;
       const seller = sellerOf.get(leg.invoiceId) as Hex;
       sold.set(seller, (sold.get(seller) ?? 0n) + leg.x);
     }

@@ -1,8 +1,8 @@
 // One round's plan from on-chain inputs alone: the audit page uses it to check a settled round, the live page to plan
 // the visitor's own round before settling it. Same rules as the contract: an invoice joins a round once it is due and
 // its debtor's veto window has passed before the cutoff; a draw is backed by the receivables still open after the
-// round (LTV, capped), less what the firm already owes the vault; a borrower that sells collateral keeps its loan
-// covered by what stays open plus its payout.
+// round (LTV, capped), less what the firm already owes the vault; only invoices owed by rated debtors are collateral;
+// a borrower that sells collateral keeps its loan covered by what stays open plus its payout.
 import { solveRound } from "@gordion/solver";
 
 type Addr = `0x${string}`;
@@ -16,6 +16,8 @@ export interface PlanInvoice {
   dueTs: bigint;
   /** Undefined while the debtor has not accepted it. */
   acceptedAt?: bigint;
+  /** Whether its debtor is rated, so it backs Pim credit (default true). */
+  collateral?: boolean;
 }
 
 export interface PlanInput {
@@ -43,7 +45,7 @@ export function planRound(input: PlanInput) {
   };
   const receivable = new Map<Addr, bigint>();
   for (const inv of input.invoices) {
-    if (inv.acceptedAt === undefined || inv.acceptedAt === 0n) continue;
+    if (inv.acceptedAt === undefined || inv.acceptedAt === 0n || inv.collateral === false) continue;
     receivable.set(lower(inv.seller), (receivable.get(lower(inv.seller)) ?? 0n) + inv.outstanding);
   }
   const limit = (rec: bigint) => {
@@ -72,6 +74,7 @@ export function planRound(input: PlanInput) {
       seller: i.seller,
       outstanding: i.outstanding,
       daysOverdue: Number((input.cutoff - i.dueTs) / DAY),
+      collateral: i.collateral !== false,
     })),
     budgets: Object.fromEntries(input.members.map((m) => [m, get(input.budgets, m)]).filter(([, v]) => (v as bigint) > 0n)),
     ...(input.credit

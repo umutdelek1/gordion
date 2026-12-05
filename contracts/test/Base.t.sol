@@ -59,6 +59,11 @@ abstract contract Base is Test {
     }
 
     function member(uint256 clusterId, string memory name) internal returns (address memberAdmin) {
+        return member(clusterId, name, true);
+    }
+
+    /// @param rated whether the member's debts back Pim credit (most tests rate every member, as before v5).
+    function member(uint256 clusterId, string memory name, bool rated) internal returns (address memberAdmin) {
         Who memory w = who[name];
         if (w.admin == address(0)) {
             (w.admin, w.adminPk) = makeAddrAndKey(string.concat(name, ".admin"));
@@ -69,7 +74,7 @@ abstract contract Base is Test {
         bytes32 vat = keccak256(abi.encode("VAT", name));
         bytes memory sig = signJoin(w.adminPk, clusterId, w.admin, w.ops, w.payout, vat);
         vm.prank(operator);
-        g.addMember(clusterId, w.admin, w.ops, w.payout, vat, sig);
+        g.addMember(clusterId, w.admin, w.ops, w.payout, vat, rated, sig);
         return w.admin;
     }
 
@@ -184,7 +189,7 @@ abstract contract Base is Test {
     }
 
     function loan(uint256 clusterId, string memory name) internal view returns (uint128 principal, uint128 fee) {
-        (principal, fee) = g.loans(clusterId, admin(name));
+        (principal, fee,) = g.loans(clusterId, admin(name));
     }
 
     function claim(uint256 clusterId, uint64 roundId, string memory name) internal {

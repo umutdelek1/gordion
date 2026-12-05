@@ -39,8 +39,9 @@ contract DemoParityTest is Base {
             uint128(vm.parseJsonUint(json, ".cluster.creditCapEur") * EUR),
             AGREEMENT
         );
+        // As on the live page and in the demo run: only the anchor retailer's debts back Pim credit.
         for (uint256 i = 0; i < firms.length; i++) {
-            member(c, firms[i]);
+            member(c, firms[i], keccak256(bytes(firms[i])) == keccak256("arasta"));
         }
         token.mint(lp, 1_000_000 * EUR);
         vm.startPrank(lp);

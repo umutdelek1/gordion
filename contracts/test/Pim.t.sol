@@ -87,12 +87,15 @@ contract PimTest is Base {
         assertEq(principal, 0);
         assertEq(fee, 0);
         assertEq(pim.totalLent(), 0);
-        assertEq(pim.totalAssets(), lpAssetsBefore + 100 * EUR * 50 / 10_000, "LPs earn the fee");
+        uint256 fee_ = 100 * EUR * 50 / 10_000;
+        uint256 toReserve = fee_ * pim.RESERVE_BPS() / 10_000;
+        assertEq(pim.lossReserve(), toReserve, "a fifth of the fee goes to the loss reserve");
+        assertEq(pim.totalAssets(), lpAssetsBefore + fee_ - toReserve, "LPs earn the rest of the fee");
         assertApproxEqAbs(
             pim.convertToAssets(pim.balanceOf(lp)),
-            1_000 * EUR + 100 * EUR * 50 / 10_000,
+            1_000 * EUR + fee_ - toReserve,
             1,
-            "LP share value includes the fee"
+            "LP share value includes the LPs' part of the fee"
         );
     }
 
@@ -113,6 +116,7 @@ contract PimTest is Base {
     }
 
     function test_vault_without_liquidity_blocks_settle() public {
+        vm.warp(block.timestamp + pim.LP_LOCK());
         vm.startPrank(lp);
         pim.redeem(pim.balanceOf(lp), lp, lp);
         vm.stopPrank();

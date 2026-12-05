@@ -54,6 +54,13 @@ export const INVOICES: DemoInvoice[] = [
 ];
 
 /** Cluster settings the sandbox creates (same rules as the contract). */
+/**
+ * Firms whose debts back Pim credit (the contract's "rated" debtors): the anchor retailer. Invoices owed by the others
+ * close in rounds like any other but are not collateral, so two members cannot borrow against invoices they wrote
+ * each other.
+ */
+export const RATED: readonly FirmKey[] = ["arasta"];
+
 export const CLUSTER = {
   eligibilityDelay: 15,
   ltvBps: 5_000,

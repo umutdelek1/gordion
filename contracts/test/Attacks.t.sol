@@ -349,6 +349,8 @@ contract AttacksTest is Base {
         uint64 r = openAfterDelay(c);
         closeFunding();
         settleAs(solver, c, r, one(aOwesB, 50 * EUR));
+        assertEq(pim.maxWithdraw(lp), 0, "a fresh deposit is locked");
+        vm.warp(block.timestamp + pim.LP_LOCK());
         assertEq(pim.maxWithdraw(lp), 950 * EUR);
         vm.prank(lp);
         vm.expectRevert(abi.encodeWithSelector(ERC4626.ERC4626ExceededMaxWithdraw.selector, lp, 1_000 * EUR, 950 * EUR));
@@ -395,20 +397,20 @@ contract AttacksTest is Base {
         bytes memory badSig = signJoin(otherPk, c, d, d, d, vat);
         vm.prank(operator);
         vm.expectRevert(Gordion.BadSignature.selector);
-        g.addMember(c, d, d, d, vat, badSig);
+        g.addMember(c, d, d, d, vat, true, badSig);
         // Only the operator adds members.
         bytes memory sig = signJoin(dPk, c, d, d, d, vat);
         vm.prank(d);
         vm.expectRevert(Gordion.Unauthorized.selector);
-        g.addMember(c, d, d, d, vat, sig);
+        g.addMember(c, d, d, d, vat, true, sig);
         // Same VAT number twice.
         vm.prank(operator);
-        g.addMember(c, d, d, d, vat, sig);
+        g.addMember(c, d, d, d, vat, true, sig);
         (address e, uint256 ePk) = makeAddrAndKey("E.admin");
         bytes memory sigE = signJoin(ePk, c, e, e, e, vat);
         vm.prank(operator);
         vm.expectRevert(Gordion.VatTaken.selector);
-        g.addMember(c, e, e, e, vat, sigE);
+        g.addMember(c, e, e, e, vat, true, sigE);
         assertEq(g.memberList(c).length, 4);
     }
 }

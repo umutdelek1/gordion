@@ -19,7 +19,7 @@ import {
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { gordionAbi, pimVaultAbi, testTokenAbi } from "./abi";
 import { pimVaultBytecode } from "./bytecode";
-import { CLUSTER, FIRMS, INVOICES, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
+import { CLUSTER, FIRMS, INVOICES, RATED, ROUND2_BUDGETS, ROUND3_BUDGETS, type FirmKey } from "./demo";
 import { ADDRESSES, EUR } from "./format";
 import { planRound } from "./plan";
 import { walletSend, walletSignRaw } from "./wallet";
@@ -472,7 +472,7 @@ export async function setUpCluster(client: PublicClient, save: LiveSave, report:
       label: `addMember ${f.key}`,
       from: op,
       to: ADDRESSES.gordion,
-      data: call(gordionAbi, "addMember", [clusterId, m.address, w.ops[f.key].address, w.payout[f.key], vatHash(f.key, op.address), sig]),
+      data: call(gordionAbi, "addMember", [clusterId, m.address, w.ops[f.key].address, w.payout[f.key], vatHash(f.key, op.address), RATED.includes(f.key), sig]),
     });
   }
   if (members.length) await sendAll(client, save, members, report);
@@ -692,7 +692,7 @@ export interface Loan {
 export async function readLoans(client: PublicClient, save: LiveSave): Promise<Loan[]> {
   const w = who(save);
   const rows = await Promise.all(
-    FIRMS.map((f) => read<readonly [bigint, bigint]>(client, ADDRESSES.gordion, gordionAbi, "loans", [BigInt(save.clusterId!), w.firm[f.key].address])),
+    FIRMS.map((f) => read<readonly [bigint, bigint, bigint]>(client, ADDRESSES.gordion, gordionAbi, "loans", [BigInt(save.clusterId!), w.firm[f.key].address])),
   );
   return FIRMS.map((f, i) => ({ firm: f.key, principal: rows[i]![0], fee: rows[i]![1] })).filter((l) => l.principal + l.fee > 0n);
 }
@@ -739,7 +739,15 @@ export async function planLive(client: PublicClient, save: LiveSave, n: number):
     members: FIRMS.map((f) => addr(f.key)),
     invoices: invoices
       .filter((i) => i.status === 2)
-      .map((i) => ({ id: i.id, seller: addr(i.seller), debtor: addr(i.debtor), outstanding: i.outstanding, dueTs: i.dueTs, acceptedAt: i.acceptedAt })),
+      .map((i) => ({
+        id: i.id,
+        seller: addr(i.seller),
+        debtor: addr(i.debtor),
+        outstanding: i.outstanding,
+        dueTs: i.dueTs,
+        acceptedAt: i.acceptedAt,
+        collateral: RATED.includes(i.debtor),
+      })),
     cutoff: round.cutoff,
     rules: { eligibilityDelay: BigInt(CLUSTER.eligibilityDelay), ltvBps: CLUSTER.ltvBps, creditCap: BigInt(CLUSTER.creditCapEur) * EUR },
     budgets: Object.fromEntries(FIRMS.map((f, i) => [addr(f.key), budgets[i]![0]])),

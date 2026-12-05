@@ -207,6 +207,19 @@ export const gordionAbi = [
   },
   {
     "type": "function",
+    "name": "cancelPayoutSignatures",
+    "inputs": [
+      {
+        "name": "clusterId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "claim",
     "inputs": [
       {
@@ -843,6 +856,11 @@ export const gordionAbi = [
         "name": "newPayout",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "deadline",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "outputs": [
@@ -1033,6 +1051,11 @@ export const gordionAbi = [
         "name": "newPayout",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "deadline",
+        "type": "uint64",
+        "internalType": "uint64"
       },
       {
         "name": "adminSig",

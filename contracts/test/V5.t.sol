@@ -258,22 +258,37 @@ contract V5Test is Base {
         settleAs(solver, c, r, one(aOwesB, 100 * EUR));
 
         address fresh = makeAddr("B.newPayout");
-        bytes memory sig = signPayout("B", c, fresh);
+        uint64 dl = uint64(block.timestamp + 1 days);
+        bytes memory sig = signPayout("B", c, fresh, dl);
         // The admin key alone cannot redirect payouts.
         vm.prank(admin("B"));
         vm.expectRevert(Gordion.Unauthorized.selector);
-        g.setPayout(c, admin("B"), fresh, sig);
+        g.setPayout(c, admin("B"), fresh, dl, sig);
         // The operator cannot without the admin's signature (here: signed for another account).
-        bytes memory wrong = signPayout("B", c, eve);
+        bytes memory wrong = signPayout("B", c, eve, dl);
         vm.prank(operator);
         vm.expectRevert(Gordion.BadSignature.selector);
-        g.setPayout(c, admin("B"), fresh, wrong);
+        g.setPayout(c, admin("B"), fresh, dl, wrong);
+        // A signature the admin cancelled is dead.
+        vm.prank(admin("B"));
+        g.cancelPayoutSignatures(c);
         vm.prank(operator);
-        g.setPayout(c, admin("B"), fresh, sig);
+        vm.expectRevert(Gordion.BadSignature.selector);
+        g.setPayout(c, admin("B"), fresh, dl, sig);
+        sig = signPayout("B", c, fresh, dl);
+        // Past its deadline a signature is dead too.
+        vm.warp(dl + 1);
+        vm.prank(operator);
+        vm.expectRevert(Gordion.DeadlinePassed.selector);
+        g.setPayout(c, admin("B"), fresh, dl, sig);
+        dl = uint64(block.timestamp + 1 days);
+        sig = signPayout("B", c, fresh, dl);
+        vm.prank(operator);
+        g.setPayout(c, admin("B"), fresh, dl, sig);
         // Each signature is good once.
         vm.prank(operator);
         vm.expectRevert(Gordion.BadSignature.selector);
-        g.setPayout(c, admin("B"), fresh, sig);
+        g.setPayout(c, admin("B"), fresh, dl, sig);
 
         vm.prank(operator);
         vm.expectRevert(Gordion.WrongPayoutAccount.selector);
@@ -355,6 +370,40 @@ contract V5Test is Base {
         assertEq(g.creditLine(c, admin("E")), 0);
         (,,,,,,,, bool collateral) = g.invoices(aOwesE);
         assertFalse(collateral);
+    }
+
+    /// After a write-off, A cannot net D's payment against a new payable to an accomplice and leave the vault nothing.
+    function test_defaulted_member_cannot_net_its_collateral_away() public {
+        (address a,) = _borrowerWithLoan();
+        vm.warp(block.timestamp + g.LOAN_TERM());
+        vm.prank(operator);
+        g.writeOff(c, a);
+        member(c, "C", false);
+        bytes32 aOwesC = invoice(c, "C", "A", "C-9", 300 * EUR, 0);
+        accept(aOwesC, "A");
+        bytes32 dOwesA = g.invoiceId(c, admin("A"), keccak256("A-1"));
+        (,,,,, uint64 due,,,) = g.invoices(dOwesA);
+        if (block.timestamp < due) vm.warp(due);
+        uint64 r = openAfterDelay(c);
+        deposit(c, "D", 300 * EUR);
+        closeFunding();
+        vm.prank(solver);
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, a));
+        g.settle(c, r, two(dOwesA, 300 * EUR, aOwesC, 300 * EUR));
+        // Taking D's payment as payout is fine: the claim recovers the debt first.
+        settleAs(solver, c, r, one(dOwesA, 300 * EUR));
+    }
+
+    /// After a write-off, A cannot write its collateral down with a credit note.
+    function test_defaulted_member_cannot_reduce_its_collateral() public {
+        (address a,) = _borrowerWithLoan();
+        vm.warp(block.timestamp + g.LOAN_TERM());
+        vm.prank(operator);
+        g.writeOff(c, a);
+        bytes32 dOwesA = g.invoiceId(c, admin("A"), keccak256("A-1"));
+        vm.prank(ops("A"));
+        vm.expectRevert(abi.encodeWithSelector(Gordion.CreditExceeded.selector, a));
+        g.reduceInvoice(dOwesA, uint128(300 * EUR));
     }
 
     function _dPaysA() internal {

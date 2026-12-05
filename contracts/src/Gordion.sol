@@ -371,7 +371,11 @@ contract Gordion is ReentrancyGuard {
 
     /// @notice The message a member admin signs to move its payouts to `newPayout`. The nonce makes each signature
     ///         good for one change only.
-    function payoutMessage(uint256 clusterId, address admin, address newPayout) public view returns (bytes32) {
+    function payoutMessage(uint256 clusterId, address admin, address newPayout, uint64 deadline)
+        public
+        view
+        returns (bytes32)
+    {
         return keccak256(
             abi.encode(
                 "Gordion payout",
@@ -380,20 +384,30 @@ contract Gordion is ReentrancyGuard {
                 clusterId,
                 admin,
                 newPayout,
+                deadline,
                 payoutNonce[clusterId][admin]
             )
         );
     }
 
+    /// @notice A member admin cancels every payout change it has signed and not yet seen used.
+    function cancelPayoutSignatures(uint256 clusterId) external {
+        if (!members[clusterId][msg.sender].exists) revert NotMember(msg.sender);
+        payoutNonce[clusterId][msg.sender]++;
+    }
+
     /// @notice Moves a member's payouts to another account (e.g. when a token blocks the old one). Needs both the
     ///         operator (who sends it) and the member admin's signature: a stolen admin key alone cannot redirect
     ///         payouts, and neither can the operator.
-    function setPayout(uint256 clusterId, address admin, address newPayout, bytes calldata adminSig) external {
+    function setPayout(uint256 clusterId, address admin, address newPayout, uint64 deadline, bytes calldata adminSig)
+        external
+    {
         if (msg.sender != clusters[clusterId].operator) revert Unauthorized();
+        if (block.timestamp > deadline) revert DeadlinePassed();
         Member storage m = members[clusterId][admin];
         if (!m.exists) revert NotMember(admin);
         if (newPayout == address(0)) revert InvalidParam();
-        bytes32 digest = MessageHashUtils.toEthSignedMessageHash(payoutMessage(clusterId, admin, newPayout));
+        bytes32 digest = MessageHashUtils.toEthSignedMessageHash(payoutMessage(clusterId, admin, newPayout, deadline));
         if (ECDSA.recover(digest, adminSig) != admin) revert BadSignature();
         payoutNonce[clusterId][admin]++;
         m.payout = newPayout;
@@ -490,6 +504,8 @@ contract Gordion is ReentrancyGuard {
         if (amount > inv.outstanding) revert ExceedsOutstanding();
         inv.outstanding -= amount;
         if (inv.status == InvoiceStatus.Accepted && inv.collateral) {
+            // A written-off member's collateral is the vault's recovery: no credit notes on it.
+            if (loans[inv.clusterId][inv.seller].writtenOff > 0) revert CreditExceeded(inv.seller);
             receivables[inv.clusterId][inv.seller] -= amount;
             // Still inside the veto window: the amount is also part of the young bucket.
             if (block.timestamp < uint256(inv.acceptedAt) + clusters[inv.clusterId].eligibilityDelay) {
@@ -698,10 +714,17 @@ contract Gordion is ReentrancyGuard {
         view
     {
         if (p.sold == 0 && draw == 0) return;
-        uint256 principal = loans[clusterId][p.member].principal;
-        if (principal == 0) return;
+        Loan storage l = loans[clusterId][p.member];
         // settle guarantees budget + net + draw >= 0
         uint256 payoutAmount = (int256(uint256(mr.budget)) + p.net + draw.toInt256()).toUint256();
+        // A written-off member that sells collateral must take it as payout (recovered by claim) up to what it still
+        // owes: it cannot net its receivables against new payables and leave the vault nothing.
+        if (l.writtenOff > 0 && p.sold > 0) {
+            uint256 need = p.sold < l.writtenOff ? p.sold : l.writtenOff;
+            if (payoutAmount < need) revert CreditExceeded(p.member);
+        }
+        uint256 principal = l.principal;
+        if (principal == 0) return;
         if (principal > creditLimit(clusterId, p.member, p.sold) + payoutAmount) revert CreditExceeded(p.member);
     }
 

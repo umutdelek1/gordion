@@ -78,8 +78,13 @@ abstract contract Base is Test {
         return w.admin;
     }
 
-    function signPayout(string memory name, uint256 clusterId, address newPayout) internal view returns (bytes memory) {
-        bytes32 digest = MessageHashUtils.toEthSignedMessageHash(g.payoutMessage(clusterId, admin(name), newPayout));
+    function signPayout(string memory name, uint256 clusterId, address newPayout, uint64 deadline)
+        internal
+        view
+        returns (bytes memory)
+    {
+        bytes32 digest =
+            MessageHashUtils.toEthSignedMessageHash(g.payoutMessage(clusterId, admin(name), newPayout, deadline));
         (uint8 v, bytes32 r, bytes32 s_) = vm.sign(who[name].adminPk, digest);
         return abi.encodePacked(r, s_, v);
     }
